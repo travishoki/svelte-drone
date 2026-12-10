@@ -33,8 +33,8 @@
 	import { arrangeCharacters } from '#lib/lego-friend.utils.ts';
 	import { isHired } from '#lib/scene.utils.ts';
 	import { onMount, untrack } from 'svelte';
-	import { BAD_CHOICE_SAYINGS } from '#lib/bad-choice.constants.ts';
-	import { pickSaying } from '#lib/bad-choice.utils.ts';
+	import { BAD_CHOICE_SAYINGS, GOOD_CHOICE_SAYINGS } from '#lib/sayings.constants.ts';
+	import { pickSaying } from '#lib/sayings.utils.ts';
 	import { fade } from 'svelte/transition';
 
 	const MS_PER_SECOND = 1000;
@@ -128,6 +128,24 @@
 			untrack(() => badChoiceSaying)
 		);
 	});
+
+	/** The last good choice whose message has already hidden itself. */
+	let seenGoodChoices = $state(0);
+
+	/** What the page says about the latest good choice, picked at random each time. */
+	let goodChoiceSaying = $state<string>(GOOD_CHOICE_SAYINGS[0]);
+
+	$effect(() => {
+		if (scene.goodChoices === 0) return;
+		// Only a new good choice picks again; reading the old saying doesn't count.
+		goodChoiceSaying = pickSaying(
+			GOOD_CHOICE_SAYINGS,
+			untrack(() => goodChoiceSaying)
+		);
+	});
+
+	/** Whether a "Nice!"-style message is up. */
+	const showGoodChoice = $derived(scene.goodChoices > seenGoodChoices);
 
 	onMount(() => {
 		scene.place(arrangeCharacters());
@@ -285,14 +303,27 @@
 	{/if}
 
 	<!-- Once everyone is where they belong, cheers and points to the portfolio. It waits
-	     for "Hired!" to hide first so the two don't overlap. -->
-	{#if scene.allPlaced && !showHired}
+	     for "Hired!" or "Nice!" to hide first so they don't overlap. -->
+	{#if scene.allPlaced && !showHired && !showGoodChoice}
 		<Finale />
 	{/if}
 
 	<!-- Celebrates the main character landing on the pedestal, then hides itself. -->
 	{#if showHired}
 		<Shout text="Hired!" tone="good" duration={2500} onclose={() => (showHired = false)} />
+	{/if}
+
+	<!-- Cheers a friend thrown in the trash with a random green saying, then hides itself.
+	     Each new one starts it over with a different saying. -->
+	{#if showGoodChoice}
+		{#key scene.goodChoices}
+			<Shout
+				text={goodChoiceSaying}
+				tone="good"
+				duration={1500}
+				onclose={() => (seenGoodChoices = scene.goodChoices)}
+			/>
+		{/key}
 	{/if}
 
 	<!-- Scolds a try to throw away the main character or put a friend on the pedestal

@@ -74,6 +74,12 @@ export class Scene {
 	 */
 	badChoices = $state(0);
 
+	/**
+	 * How many friends have been thrown in the trash can, the right place for them. Goes up
+	 * by one each time, so the page can say "Nice!".
+	 */
+	goodChoices = $state(0);
+
 	#carriedId = $state<CharacterId | null>(null);
 	#drone: Drone;
 
@@ -190,7 +196,7 @@ export class Scene {
 	 * onto the pedestal if the drone is over one, otherwise to the ground right below.
 	 * The main character can't be thrown away, and only the main character can be hired
 	 * (put on the pedestal), so over the wrong one the drone holds on, and the try counts
-	 * as a bad choice.
+	 * as a bad choice. A friend thrown in the trash counts as a good choice.
 	 */
 	release() {
 		const carried = this.carried;
@@ -200,6 +206,8 @@ export class Scene {
 			this.badChoices++;
 			return;
 		}
+		// The main character on the pedestal gets "Hired!" instead.
+		if (target === 'trash') this.goodChoices++;
 		this.#carriedId = null;
 
 		const drone = this.#drone;

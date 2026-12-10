@@ -380,6 +380,37 @@ describe('Scene', () => {
 		expect(scene.readyTarget).toBe('pedestal');
 	});
 
+	it('counts a good choice for each friend thrown in the trash, and nothing else', () => {
+		const { drone, scene } = makeScene();
+		expect(scene.goodChoices).toBe(0);
+
+		// A friend dropped on the ground doesn't count.
+		pickUpRed(drone, scene);
+		flyTo(drone, scene, SPACING * 2);
+		scene.keyDown(' ');
+		run(drone, scene, 2);
+		expect(scene.goodChoices).toBe(0);
+
+		// Refused over the pedestal doesn't count either.
+		dive(drone, scene);
+		flyTo(drone, scene, PEDESTAL);
+		scene.keyDown(' ');
+		expect(scene.goodChoices).toBe(0);
+
+		// Thrown in the trash does.
+		flyTo(drone, scene, TRASH);
+		scene.keyDown(' ');
+		expect(scene.goodChoices).toBe(1);
+		run(drone, scene, 2);
+
+		// The main character hired on the pedestal gets "Hired!" instead.
+		flyTo(drone, scene, 0);
+		dive(drone, scene);
+		flyTo(drone, scene, PEDESTAL);
+		scene.keyDown(' ');
+		expect(scene.goodChoices).toBe(1);
+	});
+
 	it('knows when the carried character is over the wrong target', () => {
 		const { drone, scene } = makeScene();
 		expect(scene.wrongTarget).toBeNull();

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { BAD_CHOICE_SAYINGS } from './bad-choice.constants';
-import { pickSaying } from './bad-choice.utils';
+import { BAD_CHOICE_SAYINGS, GOOD_CHOICE_SAYINGS } from './sayings.constants';
+import { pickSaying } from './sayings.utils';
 
 /** A stand-in for Math.random that always returns the same number, for a predictable pick. */
 const always = (value: number) => () => value;
@@ -9,6 +9,7 @@ describe('pickSaying', () => {
 	it('picks one of the sayings', () => {
 		for (let i = 0; i < 20; i++) {
 			expect(BAD_CHOICE_SAYINGS).toContain(pickSaying(BAD_CHOICE_SAYINGS));
+			expect(GOOD_CHOICE_SAYINGS).toContain(pickSaying(GOOD_CHOICE_SAYINGS));
 		}
 	});
 
