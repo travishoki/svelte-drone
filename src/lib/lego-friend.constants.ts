@@ -8,14 +8,14 @@ export const HAIR_COLORS: Record<HairColor, { fill: string; stroke: string; brow
 	brunette: { fill: '#5C3A21', stroke: '#3E2614', brows: '#3E2614' }
 };
 
-/** The friends standing around the main character, one per hair color. Their order is shuffled. */
+/** The friends standing with the main character, one per hair color. */
 export const FRIEND_HAIRS: readonly HairColor[] = ['red', 'black', 'blonde', 'brunette'];
 
 /**
- * Where the friends stand, left to right: how many places from the middle each spot is.
- * Negative is left, positive is right; 0 is the main character, so it's skipped.
+ * Where the characters stand, left to right: how many places from the middle each spot is.
+ * Negative is left, positive is right. Who stands where is shuffled.
  */
-export const FRIEND_SLOTS: readonly number[] = [-2, -1, 1, 2];
+export const CHARACTER_SLOTS: readonly number[] = [-2, -1, 0, 1, 2];
 
 /** Milliseconds the characters (the main one and the friends) take to fade in when the page loads. */
 export const CHARACTER_FADE_DURATION = 400;

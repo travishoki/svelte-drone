@@ -14,7 +14,7 @@ import type { Drone } from './drone.svelte';
 import { actionForKey, approach } from './drone.utils';
 import { CHARACTER_WIDTH, PEDESTAL_HEIGHT, TRASH_SINK } from './layout.constants';
 import type { HairColor } from './lego-friend.constants';
-import type { Friend } from './lego-friend.utils';
+import type { Placement } from './lego-friend.utils';
 
 /** Which character: `'me'` is the main character; the friends go by their hair color. */
 export type CharacterId = 'me' | HairColor;
@@ -92,9 +92,9 @@ export class Scene {
 		);
 	}
 
-	/** Lines up the main character in the middle with the friends in their spots. */
-	place(friends: readonly Friend[]) {
-		this.characters = lineUp(friends);
+	/** Lines the characters up in their spots. */
+	place(placements: readonly Placement[]) {
+		this.characters = lineUp(placements);
 		this.#carriedId = null;
 	}
 

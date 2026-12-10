@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { FRIEND_HAIRS, FRIEND_SLOTS } from './lego-friend.constants';
-import { arrangeFriends, shuffle } from './lego-friend.utils';
+import { CHARACTER_SLOTS, FRIEND_HAIRS } from './lego-friend.constants';
+import { arrangeCharacters, shuffle } from './lego-friend.utils';
 
 /** A stand-in for Math.random that always returns the same number, for a predictable order. */
 const always = (value: number) => () => value;
@@ -28,18 +28,28 @@ describe('shuffle', () => {
 	});
 });
 
-describe('arrangeFriends', () => {
-	it('fills every spot around the main character, left to right', () => {
-		expect(arrangeFriends().map((friend) => friend.slot)).toEqual(FRIEND_SLOTS);
+describe('arrangeCharacters', () => {
+	it('fills every spot, left to right', () => {
+		expect(arrangeCharacters().map((placement) => placement.slot)).toEqual(CHARACTER_SLOTS);
 	});
 
-	it('includes every friend exactly once', () => {
-		const hairs = arrangeFriends().map((friend) => friend.hair);
-		expect([...hairs].sort()).toEqual([...FRIEND_HAIRS].sort());
+	it('includes the main character and every friend exactly once', () => {
+		const ids = arrangeCharacters().map((placement) => placement.id);
+		expect([...ids].sort()).toEqual(['me', ...FRIEND_HAIRS].sort());
 	});
 
-	it('puts the friends in the shuffled order', () => {
-		const hairs = arrangeFriends(always(0)).map((friend) => friend.hair);
-		expect(hairs).toEqual(shuffle(FRIEND_HAIRS, always(0)));
+	it('puts everyone, the main character included, in the shuffled order', () => {
+		const ids = arrangeCharacters(always(0)).map((placement) => placement.id);
+		expect(ids).toEqual(shuffle(['me', ...FRIEND_HAIRS], always(0)));
+		// With this order the main character isn't in the middle.
+		expect(ids[2]).not.toBe('me');
+	});
+
+	it('can put the main character in any spot', () => {
+		const spots = new Set<number>();
+		for (let i = 0; i < 200; i++) {
+			spots.add(arrangeCharacters().find((placement) => placement.id === 'me')!.slot);
+		}
+		expect([...spots].sort()).toEqual([...CHARACTER_SLOTS].sort());
 	});
 });

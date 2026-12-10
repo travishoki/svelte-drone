@@ -18,7 +18,7 @@
 	import LegoTrash from '#lib/components/LegoTrash.svelte';
 	import Pedestal from '#lib/components/Pedestal.svelte';
 	import { CHARACTER_FADE_DURATION } from '#lib/lego-friend.constants.ts';
-	import { arrangeFriends } from '#lib/lego-friend.utils.ts';
+	import { arrangeCharacters } from '#lib/lego-friend.utils.ts';
 	import { onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
 
@@ -43,7 +43,7 @@
 	const PEDESTAL_TOP = `calc(50% + ${dvh(CHARACTER_GAP + CHARACTER_HEIGHT - PEDESTAL_HEIGHT)})`;
 
 	/*
-	 * The characters, with the friends in a random order. The page is built once ahead of
+	 * The characters, in a random order. The page is built once ahead of
 	 * time (it's a static site), so the shuffle has to happen in the browser. They're left
 	 * out of the built HTML and all fade in together once shuffled; otherwise visitors
 	 * would briefly see one order, then watch the characters swap places.
@@ -61,7 +61,7 @@
 	}
 
 	onMount(() => {
-		scene.place(arrangeFriends());
+		scene.place(arrangeCharacters());
 	});
 
 	function handleKeydown(event: KeyboardEvent) {
@@ -123,8 +123,8 @@
 	/>
 
 	<!--
-		The characters, standing on the same ground with the main character in the middle and
-		the friends in grey shirts spaced evenly on either side. A dive picks up the one under
+		The characters, the main one and the friends in grey shirts, in a random order, spaced
+		evenly and standing on the same ground. A dive picks up the one under
 		the drone, which hangs from the top of its head; only one at a time. Space lets go, and
 		it falls straight down: into the trash can or onto the pedestal if it's over one,
 		otherwise to the ground.

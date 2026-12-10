@@ -32,8 +32,9 @@ function makeScene() {
 
 	const scene = new Scene(drone);
 	scene.place([
-		{ hair: 'red', slot: -1 },
-		{ hair: 'black', slot: 1 }
+		{ id: 'me', slot: 0 },
+		{ id: 'red', slot: -1 },
+		{ id: 'black', slot: 1 }
 	]);
 	return { drone, scene };
 }
@@ -65,7 +66,7 @@ function find(scene: Scene, id: string) {
 }
 
 describe('Scene', () => {
-	it('lines up the main character in the middle with the friends around it', () => {
+	it('lines the characters up in their spots', () => {
 		const { scene } = makeScene();
 		expect(scene.characters.map((c) => [c.id, c.x, c.standsOn])).toEqual([
 			['me', 0, 'ground'],

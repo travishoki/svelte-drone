@@ -87,20 +87,24 @@ describe('isOverTrash', () => {
 });
 
 describe('lineUp', () => {
-	it('puts the main character in the middle and the friends in their spots', () => {
+	it('puts each character in its spot, wherever that is', () => {
 		const characters = lineUp([
-			{ hair: 'red', slot: -2 },
-			{ hair: 'blonde', slot: 1 }
+			{ id: 'red', slot: -2 },
+			{ id: 'me', slot: 1 },
+			{ id: 'blonde', slot: 0 }
 		]);
 		expect(characters.map((c) => [c.id, c.x])).toEqual([
-			['me', 0],
 			['red', -2 * FRIEND_SPACING],
-			['blonde', FRIEND_SPACING]
+			['me', FRIEND_SPACING],
+			['blonde', 0]
 		]);
 	});
 
 	it('starts everyone standing still on the ground, out of the trash', () => {
-		for (const character of lineUp([{ hair: 'black', slot: 1 }])) {
+		for (const character of lineUp([
+			{ id: 'me', slot: 0 },
+			{ id: 'black', slot: 1 }
+		])) {
 			expect(character).toMatchObject({
 				standsOn: 'ground',
 				offset: 0,

@@ -5,8 +5,8 @@ import {
 	TRASH_CENTER,
 	TRASH_WIDTH
 } from './layout.constants';
-import type { Friend } from './lego-friend.utils';
-import type { Character, CharacterId } from './scene.svelte';
+import type { Placement } from './lego-friend.utils';
+import type { Character } from './scene.svelte';
 
 /**
  * The character standing closest to sideways position `x`, or `undefined` if nobody's
@@ -64,14 +64,11 @@ export function isOverPedestal(x: number, screenWidth: number, screenHeight: num
 	return Math.abs(x - pedestalX(screenWidth, screenHeight)) <= (PEDESTAL_WIDTH * screenHeight) / 2;
 }
 
-/** The characters at the start: the main character in the middle and the friends in their spots, all standing still. */
-export function lineUp(friends: readonly Friend[]): Character[] {
-	const standing: { id: CharacterId; x: number }[] = [
-		{ id: 'me', x: 0 },
-		...friends.map((friend) => ({ id: friend.hair, x: friend.slot * FRIEND_SPACING }))
-	];
-	return standing.map((character) => ({
-		...character,
+/** The characters at the start, each in its spot, all standing still on the ground. */
+export function lineUp(placements: readonly Placement[]): Character[] {
+	return placements.map(({ id, slot }) => ({
+		id,
+		x: slot * FRIEND_SPACING,
 		standsOn: 'ground' as const,
 		offset: 0,
 		height: 0,
