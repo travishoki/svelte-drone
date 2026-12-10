@@ -21,7 +21,7 @@
 		in:fly={{ y: 24, duration: APPEAR_DURATION }}
 	>
 		<p class="text-3xl text-green-600 sm:text-4xl">Yay! You hired the correct candidate!</p>
-		<p class="text-5xl text-stone-800 sm:text-7xl">Go checkout Travis Hoki's Portfolio!</p>
+		<p class="text-5xl text-stone-800 sm:text-7xl">Go checkout<br />Travis Hoki's Portfolio!</p>
 	</div>
 	<a
 		href="https://travishoki.com"
