@@ -57,6 +57,17 @@ export class Scene {
 		return isOverTrash(drone.x, drone.containerWidth, drone.containerHeight);
 	}
 
+	/**
+	 * Whether the trash can's lid is open: while a character is carried, and until one
+	 * thrown away has landed inside.
+	 */
+	get trashOpen() {
+		return (
+			this.carried !== undefined ||
+			this.characters.some((character) => character.trashed && character.height > 0)
+		);
+	}
+
 	/** Lines up the main character in the middle with the friends in their spots. */
 	place(friends: readonly Friend[]) {
 		this.characters = lineUp(friends);

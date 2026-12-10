@@ -1,13 +1,18 @@
 <script lang="ts">
 	import type { SVGAttributes } from 'svelte/elements';
 
-	let { ...rest }: SVGAttributes<SVGSVGElement> = $props();
+	type Props = SVGAttributes<SVGSVGElement> & {
+		/** Whether the lid is swung open. It swings open and shut when this changes. */
+		open?: boolean;
+	};
+
+	let { open = false, ...rest }: Props = $props();
 </script>
 
 <!--
-	A LEGO trash can with its lid swung all the way open on a hinge at the left. The size you
-	give it is the can itself; the open lid sticks up above it (and a little to the left),
-	outside that box. Extra attributes (class, style) go on the <svg>.
+	A LEGO trash can with a lid on a hinge at the left. The size you give it is the can
+	itself; when open, the lid sticks up above it (and a little to the left), outside that
+	box. Extra attributes (class, style) go on the <svg>.
 -->
 <svg
 	xmlns="http://www.w3.org/2000/svg"
@@ -17,8 +22,28 @@
 	{...rest}
 >
 	<title>LEGO trash can</title>
-	<!-- Lid: a 2-stud plate with a handle, swung up past upright on a hinge at the left -->
-	<g transform="rotate(-100 16 96)">
+	<!-- Body, narrowing toward the bottom -->
+	<path
+		d="M20 98 H215 L200 420 H35 Z"
+		fill="#5A5E63"
+		stroke="#3E4247"
+		stroke-width="3"
+		stroke-linejoin="round"
+	/>
+	<!-- The open top: the rim, and the dark inside of the can -->
+	<rect
+		x="16"
+		y="96"
+		width="203"
+		height="16"
+		rx="4"
+		fill="#6B7075"
+		stroke="#3E4247"
+		stroke-width="3"
+	/>
+	<rect x="24" y="100" width="187" height="8" rx="3" fill="#1F2124" />
+	<!-- Lid: a 2-stud plate with a handle. Open, it's swung up past upright on its hinge. -->
+	<g class="lid" class:open>
 		<rect
 			x="44"
 			y="70"
@@ -61,26 +86,6 @@
 		/>
 		<rect x="22" y="85" width="191" height="4" rx="2" fill="#8A8F94" />
 	</g>
-	<!-- Body, narrowing toward the bottom -->
-	<path
-		d="M20 98 H215 L200 420 H35 Z"
-		fill="#5A5E63"
-		stroke="#3E4247"
-		stroke-width="3"
-		stroke-linejoin="round"
-	/>
-	<!-- The open top: the rim, and the dark inside of the can -->
-	<rect
-		x="16"
-		y="96"
-		width="203"
-		height="16"
-		rx="4"
-		fill="#6B7075"
-		stroke="#3E4247"
-		stroke-width="3"
-	/>
-	<rect x="24" y="100" width="187" height="8" rx="3" fill="#1F2124" />
 	<!-- Hinge -->
 	<circle cx="18" cy="97" r="6" fill="#4A4E53" stroke="#3E4247" stroke-width="2" />
 	<!-- Ridges -->
@@ -103,3 +108,14 @@
 		stroke-width="2"
 	/>
 </svg>
+
+<style>
+	.lid {
+		transform-origin: 16px 96px;
+		transition: transform 250ms ease-out;
+	}
+
+	.lid.open {
+		transform: rotate(-100deg);
+	}
+</style>

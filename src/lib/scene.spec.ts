@@ -194,6 +194,33 @@ describe('Scene', () => {
 		expect(scene.carried).toBeUndefined();
 	});
 
+	it('keeps the trash can shut until a character is picked up', () => {
+		const { drone, scene } = makeScene();
+		expect(scene.trashOpen).toBe(false);
+		dive(drone, scene);
+		expect(scene.trashOpen).toBe(true);
+	});
+
+	it('shuts the trash can once a thrown-away character lands inside', () => {
+		const { drone, scene } = makeScene();
+		dive(drone, scene);
+		flyTo(drone, scene, TRASH);
+		scene.keyDown(' ');
+		// Still falling, so still open...
+		expect(scene.trashOpen).toBe(true);
+		run(drone, scene, 2);
+		// ...then shut.
+		expect(scene.trashOpen).toBe(false);
+	});
+
+	it('shuts the trash can when a character is dropped somewhere else', () => {
+		const { drone, scene } = makeScene();
+		dive(drone, scene);
+		flyTo(drone, scene, SPACING / 2);
+		scene.keyDown(' ');
+		expect(scene.trashOpen).toBe(false);
+	});
+
 	it('ignores Space when nothing is carried', () => {
 		const { scene } = makeScene();
 		expect(scene.keyDown(' ')).toBe(true);

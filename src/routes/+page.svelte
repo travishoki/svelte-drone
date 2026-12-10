@@ -123,8 +123,10 @@
 		</div>
 	{/each}
 
-	<!-- The trash can, drawn in front so characters dropped in it disappear inside. -->
+	<!-- The trash can, drawn in front so characters dropped in it disappear inside. Its lid
+	     opens while a character is carried and shuts once one has been thrown away. -->
 	<LegoTrash
+		open={scene.trashOpen}
 		class="pointer-events-none absolute -translate-x-1/2"
 		style="top: {TRASH_TOP}; left: {dvh(TRASH_CENTER)}; width: {dvh(TRASH_WIDTH)}; height: {dvh(
 			TRASH_HEIGHT
