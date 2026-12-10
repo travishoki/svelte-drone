@@ -23,5 +23,5 @@ export const FRIEND_HAIRS: readonly HairColor[] = ['red', 'black', 'blonde', 'br
  */
 export const FRIEND_SLOTS: readonly number[] = [-2, -1, 1, 2];
 
-/** Milliseconds the friends take to fade in once they've been shuffled. */
-export const FRIEND_FADE_DURATION = 400;
+/** Milliseconds the characters (the main one and the friends) take to fade in when the page loads. */
+export const CHARACTER_FADE_DURATION = 400;

@@ -2,7 +2,7 @@
 	import { Drone } from '#lib/drone.svelte.ts';
 	import { DIVE_DEPTH } from '#lib/drone.constants.ts';
 	import LegoFriend from '#lib/components/LegoFriend.svelte';
-	import { FRIEND_FADE_DURATION, FRIEND_SPACING } from '#lib/lego-friend.constants.ts';
+	import { CHARACTER_FADE_DURATION, FRIEND_SPACING } from '#lib/lego-friend.constants.ts';
 	import { arrangeFriends, type Friend } from '#lib/lego-friend.utils.ts';
 	import { onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
@@ -28,8 +28,12 @@
 	 */
 	let friends = $state<Friend[]>([]);
 
+	/** True once the page is running in the browser, so every character fades in together. */
+	let mounted = $state(false);
+
 	onMount(() => {
 		friends = arrangeFriends();
+		mounted = true;
 	});
 
 	function handleKeydown(event: KeyboardEvent) {
@@ -75,19 +79,23 @@
 	/>
 
 	<!-- Top of the character's head lines up with the bottom of the drone at the end of a dive. -->
-	<img
-		src="/lego-character.svg"
-		alt="LEGO character in a maroon cap and hoodie"
-		class="pointer-events-none absolute left-1/2 h-60 max-w-none -translate-x-1/2"
-		style:top={CHARACTER_TOP}
-	/>
+	<!-- Fades in with the friends, so all the characters appear together. -->
+	{#if mounted}
+		<img
+			src="/lego-character.svg"
+			alt="LEGO character in a maroon cap and hoodie"
+			class="pointer-events-none absolute left-1/2 h-60 max-w-none -translate-x-1/2"
+			style:top={CHARACTER_TOP}
+			in:fade={{ duration: CHARACTER_FADE_DURATION }}
+		/>
+	{/if}
 
 	<!-- Friends in grey shirts, in a random order, spaced evenly on either side, standing on the same ground. -->
 	{#each friends as friend (friend.slot)}
 		<div
 			class="pointer-events-none absolute -translate-x-1/2"
 			style="top: {CHARACTER_TOP}; left: calc(50% + {friend.slot * FRIEND_SPACING}px)"
-			in:fade={{ duration: FRIEND_FADE_DURATION }}
+			in:fade={{ duration: CHARACTER_FADE_DURATION }}
 		>
 			<LegoFriend hair={friend.hair} class="h-60 w-auto max-w-none" />
 		</div>
