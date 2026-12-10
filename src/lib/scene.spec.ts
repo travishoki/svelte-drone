@@ -198,11 +198,17 @@ describe('Scene', () => {
 		expect(scene.keyDown(' ')).toBe(true);
 		expect(scene.carried?.id).toBe('me');
 		expect(find(scene, 'me').standsOn).toBe('ground');
+		expect(scene.badChoices).toBe(1);
 
-		// Away from the trash can, Space lets go as usual.
+		// Each try counts.
+		scene.keyDown(' ');
+		expect(scene.badChoices).toBe(2);
+
+		// Away from the trash can, Space lets go as usual, and that's not a bad choice.
 		flyTo(drone, scene, -SPACING * 2);
 		scene.keyDown(' ');
 		expect(scene.carried).toBeUndefined();
+		expect(scene.badChoices).toBe(2);
 	});
 
 	it('sinks a trashed character just far enough to hide its head', () => {
@@ -263,6 +269,7 @@ describe('Scene', () => {
 		pickUpRed(drone, scene);
 		flyTo(drone, scene, TRASH);
 		scene.keyDown(' ');
+		expect(scene.badChoices).toBe(0);
 		run(drone, scene, 2);
 
 		// Diving over the empty spot and the trash can picks up nobody.

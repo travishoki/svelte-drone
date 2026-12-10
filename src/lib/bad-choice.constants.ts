@@ -1,4 +1,7 @@
-/** What the page says, picked at random, when a friend is held over the pedestal. */
+/**
+ * What the page says, picked at random, after a bad choice: trying to throw away the main
+ * character, or to put a friend on the pedestal.
+ */
 export const BAD_CHOICE_SAYINGS = [
 	'Bad Choice!',
 	'Think Again!',

@@ -63,8 +63,9 @@ export class Scene {
 	characters = $state<Character[]>([]);
 
 	/**
-	 * How many times a friend has been refused at the pedestal (only the main character
-	 * can be hired). Goes up by one each time, so the page can say "Bad Choice!".
+	 * How many bad choices have been tried: throwing away the main character, or putting a
+	 * friend on the pedestal (only the main character can be hired). Goes up by one each
+	 * time, so the page can say "Bad Choice!".
 	 */
 	badChoices = $state(0);
 
@@ -151,14 +152,16 @@ export class Scene {
 	 * Lets go of the carried character, which falls straight down: into the trash can or
 	 * onto the pedestal if the drone is over one, otherwise to the ground right below.
 	 * The main character can't be thrown away, and only the main character can be hired
-	 * (put on the pedestal), so over the wrong one the drone holds on. Trying to put a
-	 * friend on the pedestal counts as a bad choice.
+	 * (put on the pedestal), so over the wrong one the drone holds on, and the try counts
+	 * as a bad choice.
 	 */
 	release() {
 		const carried = this.carried;
 		if (!carried) return;
-		if (this.overTrash && !isTrashable(carried.id)) return;
-		if (this.overPedestal && !isHireable(carried.id)) {
+		if (
+			(this.overTrash && !isTrashable(carried.id)) ||
+			(this.overPedestal && !isHireable(carried.id))
+		) {
 			this.badChoices++;
 			return;
 		}

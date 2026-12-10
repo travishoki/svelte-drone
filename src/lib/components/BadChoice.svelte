@@ -22,9 +22,9 @@
 </script>
 
 <!--
-	A big red saying, like "Bad Choice!", in the middle of the screen when a friend is held
-	over the pedestal (only the main character can be hired). It hides itself after a moment
-	and doesn't block anything. Screen readers announce it when it appears.
+	A big red saying, like "Bad Choice!", in the middle of the screen after a bad choice:
+	trying to throw away the main character, or to put a friend on the pedestal (only the
+	main character can be hired). It hides itself after a moment and doesn't block anything. Screen readers announce it when it appears.
 -->
 <div
 	class="pointer-events-none fixed inset-0 flex items-center justify-center px-4"

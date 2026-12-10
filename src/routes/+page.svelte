@@ -206,8 +206,8 @@
 		<HiredModal onclose={() => (showHired = false)} />
 	{/if}
 
-	<!-- Scolds a try to put a friend on the pedestal with a random saying, then hides
-	     itself. Each new try starts it over with a different saying. -->
+	<!-- Scolds a try to throw away the main character or put a friend on the pedestal
+	     with a random saying, then hides itself. Each new try starts it over with a different saying. -->
 	{#if scene.badChoices > seenBadChoices}
 		{#key scene.badChoices}
 			<BadChoice saying={badChoiceSaying} onclose={() => (seenBadChoices = scene.badChoices)} />
