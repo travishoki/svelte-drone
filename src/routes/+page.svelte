@@ -2,6 +2,7 @@
 	import { Scene, type Character, type Target } from '#lib/scene.svelte.ts';
 	import { Drone } from '#lib/drone.svelte.ts';
 	import {
+		CHARACTER_DROP,
 		CHARACTER_GAP,
 		CHARACTER_HEIGHT,
 		DRONE_GAP,
@@ -9,10 +10,12 @@
 		GROUND_BRICK_WIDTH,
 		GROUND_HEIGHT,
 		GROUND_STUD_HEIGHT,
+		PEDESTAL_DROP,
 		PEDESTAL_HEIGHT,
 		PEDESTAL_MARGIN,
 		PEDESTAL_WIDTH,
 		TRASH_CENTER,
+		TRASH_DROP,
 		TRASH_HEIGHT,
 		TRASH_WIDTH,
 		dvh
@@ -46,20 +49,23 @@
 	 * Layout: the page is one screen tall, so `50%` is the center line halfway down it.
 	 * Every size is a share of the screen's height (see layout.constants.ts), so the scene
 	 * keeps its proportions on any screen. The drone's bottom sits one character above the
-	 * line and the characters' heads start half a character below it; a dive covers both,
-	 * landing the drone on the main character's head. Plain CSS, so it's right from the
-	 * very first paint.
+	 * line and the characters' heads start half a character below it (plus a touch, so their
+	 * shoes sit snug on the bricks); a dive covers both, landing the drone on the main
+	 * character's head. Plain CSS, so it's right from the very first paint.
 	 */
 	const DRONE_BOTTOM = `calc(50% + ${dvh(DRONE_GAP)})`;
-	const CHARACTER_TOP = `calc(50% + ${dvh(CHARACTER_GAP)})`;
-	/** The trash can stands on the same ground as the characters, near the left edge. */
-	const TRASH_TOP = `calc(50% + ${dvh(CHARACTER_GAP + CHARACTER_HEIGHT - TRASH_HEIGHT)})`;
+	const CHARACTER_TOP = `calc(50% + ${dvh(CHARACTER_GAP + CHARACTER_DROP)})`;
+	/**
+	 * The trash can stands on the same ground as the characters, near the left edge,
+	 * lowered a touch so it sits snug on the bricks.
+	 */
+	const TRASH_TOP = `calc(50% + ${dvh(CHARACTER_GAP + CHARACTER_HEIGHT - TRASH_HEIGHT + TRASH_DROP)})`;
 	/** The ground everyone stands on starts where the characters' feet are. */
 	const GROUND_TOP = `calc(50% + ${dvh(CHARACTER_GAP + CHARACTER_HEIGHT)})`;
 	/** The "Powered by" line sits under the ground. */
 	const CREDITS_TOP = `calc(50% + ${dvh(CHARACTER_GAP + CHARACTER_HEIGHT + GROUND_HEIGHT)})`;
-	/** The pedestal stands on the same ground too, near the right edge. */
-	const PEDESTAL_TOP = `calc(50% + ${dvh(CHARACTER_GAP + CHARACTER_HEIGHT - PEDESTAL_HEIGHT)})`;
+	/** The pedestal stands on the same ground too, near the right edge, also lowered a touch. */
+	const PEDESTAL_TOP = `calc(50% + ${dvh(CHARACTER_GAP + CHARACTER_HEIGHT - PEDESTAL_HEIGHT + PEDESTAL_DROP)})`;
 
 	/*
 	 * The characters, in a random order. The page is built once ahead of

@@ -16,6 +16,13 @@ export const DRONE_GAP = CHARACTER_HEIGHT;
 /** How far below the center line the characters' heads start: half a character's height. */
 export const CHARACTER_GAP = CHARACTER_HEIGHT / 2;
 
+/**
+ * How far the characters are lowered so they stand snug on the ground's bricks: their
+ * drawings have a little empty space under the shoes (4 units of their 342), which would
+ * otherwise leave them hovering.
+ */
+export const CHARACTER_DROP = CHARACTER_HEIGHT * (4 / 342);
+
 /** Width of the drone. Keeps the drone the same size next to the characters as before (224px to 240px). */
 export const DRONE_WIDTH = CHARACTER_HEIGHT * (224 / 240);
 
@@ -33,10 +40,17 @@ export const TRASH_WIDTH = CHARACTER_WIDTH * 1.25;
 export const TRASH_RIM_DEPTH = 112 / 428;
 
 /**
+ * How far the trash can is lowered so it sits snug on the ground's bricks: its drawing
+ * has a little empty space under the can (8 units of its 428), which would otherwise
+ * leave it hovering.
+ */
+export const TRASH_DROP = TRASH_HEIGHT * (8 / 428);
+
+/**
  * How far below the ground a character sinks into the trash can, so its head ends up
  * just inside the rim, out of sight.
  */
-export const TRASH_SINK = CHARACTER_HEIGHT - TRASH_HEIGHT * (1 - TRASH_RIM_DEPTH);
+export const TRASH_SINK = CHARACTER_HEIGHT - TRASH_HEIGHT * (1 - TRASH_RIM_DEPTH) + TRASH_DROP;
 
 /** Space between the left edge of the screen and the trash can. */
 export const TRASH_MARGIN = CHARACTER_WIDTH / 2;
@@ -47,6 +61,19 @@ export const TRASH_CENTER = TRASH_MARGIN + TRASH_WIDTH / 2;
 /** Size of the fancy pedestal: as wide as the trash can is tall, and half that high. */
 export const PEDESTAL_WIDTH = TRASH_HEIGHT;
 export const PEDESTAL_HEIGHT = PEDESTAL_WIDTH / 2;
+
+/**
+ * How far the pedestal is lowered so it sits snug on the ground's bricks: its drawing has
+ * a little empty space under it (2 units of its 100), which would otherwise leave it
+ * hovering.
+ */
+export const PEDESTAL_DROP = PEDESTAL_HEIGHT * (2 / 100);
+
+/**
+ * How high the pedestal's top surface is above the ground, where a hired character stands.
+ * The drawing's top starts 2 units down and its bottom ends 2 units up, of its 100.
+ */
+export const PEDESTAL_STAND_HEIGHT = PEDESTAL_HEIGHT * (96 / 100);
 
 /** Space between the right edge of the screen and the pedestal, matching the trash can's margin. */
 export const PEDESTAL_MARGIN = TRASH_MARGIN;

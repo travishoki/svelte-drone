@@ -6,7 +6,7 @@ import {
 	CHARACTER_HEIGHT,
 	CHARACTER_WIDTH,
 	FRIEND_SPACING,
-	PEDESTAL_HEIGHT,
+	PEDESTAL_STAND_HEIGHT,
 	TRASH_SINK
 } from './layout.constants';
 
@@ -298,7 +298,7 @@ describe('Scene', () => {
 		expect(me.height).toBeGreaterThan(0);
 
 		run(drone, scene, 2);
-		const top = -PEDESTAL_HEIGHT * SCREEN_HEIGHT;
+		const top = -PEDESTAL_STAND_HEIGHT * SCREEN_HEIGHT;
 		expect(scene.transform(me)).toBe(`translate(0px, ${top}px) rotate(0deg)`);
 		expect(scene.clip(me)).toBe('none');
 		expect(scene.trashOpen).toBe(false);

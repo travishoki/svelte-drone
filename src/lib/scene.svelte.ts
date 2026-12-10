@@ -16,7 +16,7 @@ import {
 } from './scene.utils';
 import type { Drone } from './drone.svelte';
 import { actionForKey, approach } from './drone.utils';
-import { CHARACTER_WIDTH, PEDESTAL_HEIGHT, TRASH_SINK } from './layout.constants';
+import { CHARACTER_WIDTH, PEDESTAL_STAND_HEIGHT, TRASH_SINK } from './layout.constants';
 import type { HairColor } from './lego-friend.constants';
 import type { Placement } from './lego-friend.utils';
 
@@ -271,7 +271,7 @@ export class Scene {
 			case 'trash':
 				return TRASH_SINK * screenHeight;
 			case 'pedestal':
-				return -PEDESTAL_HEIGHT * screenHeight;
+				return -PEDESTAL_STAND_HEIGHT * screenHeight;
 			default:
 				return 0;
 		}
