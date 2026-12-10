@@ -20,6 +20,7 @@
 		TRASH_WIDTH,
 		dvh
 	} from '#lib/layout.constants.ts';
+	import KeyGuide from '#lib/components/KeyGuide.svelte';
 	import LegoChampion from '#lib/components/LegoChampion.svelte';
 	import LegoClaw from '#lib/components/LegoClaw.svelte';
 	import LegoFriend from '#lib/components/LegoFriend.svelte';
@@ -300,6 +301,12 @@
 	<!-- The top text says what to do next, until there's nothing left to do. -->
 	{#if !scene.allPlaced}
 		<Instructions carrying={scene.carried !== undefined} />
+	{/if}
+
+	<!-- Which keys fly the drone, in the top left, until the game is over and they stop
+	     working. -->
+	{#if !scene.allPlaced}
+		<KeyGuide />
 	{/if}
 
 	<!-- Once everyone is where they belong, cheers and points to the portfolio. It waits
