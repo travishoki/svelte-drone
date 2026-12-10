@@ -15,6 +15,7 @@
 		dvh
 	} from '#lib/layout.constants.ts';
 	import LegoChampion from '#lib/components/LegoChampion.svelte';
+	import LegoClaw from '#lib/components/LegoClaw.svelte';
 	import LegoFriend from '#lib/components/LegoFriend.svelte';
 	import LegoTrash from '#lib/components/LegoTrash.svelte';
 	import Finale from '#lib/components/Finale.svelte';
@@ -34,6 +35,9 @@
 
 	const drone = new Drone();
 	const scene = new Scene(drone);
+
+	/** Moves and tips the drone, and the claw under it along with it. */
+	const droneTransform = $derived(`translate(${drone.x}px, ${drone.y}px) rotate(${drone.tilt}deg)`);
 
 	/*
 	 * Layout: the page is one screen tall, so `50%` is the center line halfway down it.
@@ -143,7 +147,7 @@
 			width="476"
 			height="176"
 			class="w-full"
-			style:transform="translate({drone.x}px, {drone.y}px) rotate({drone.tilt}deg)"
+			style:transform={droneTransform}
 			bind:clientWidth={drone.width}
 		/>
 	</div>
@@ -191,6 +195,21 @@
 			/>
 		</div>
 	{/each}
+
+	<!--
+		The claw under the drone, drawn in front of the characters so it grips the carried
+		one's head. It's open until a character is picked up, and closes around it. It sits in
+		a box the drone's size that moves and tips the same way, so it stays attached.
+	-->
+	<div
+		class="pointer-events-none absolute left-1/2 -translate-x-1/2"
+		style:bottom={DRONE_BOTTOM}
+		style:width={dvh(DRONE_WIDTH)}
+	>
+		<div class="relative aspect-[476/176] w-full" style:transform={droneTransform}>
+			<LegoClaw closed={scene.carried !== undefined} class="absolute top-0 left-0 w-full" />
+		</div>
+	</div>
 
 	<!-- The trash can, drawn in front so characters dropped in it disappear inside. Its lid
 	     opens while a character is carried and shuts once one has been thrown away. -->
