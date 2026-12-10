@@ -1,18 +1,34 @@
 <script lang="ts">
-	import { Drone, directionForKey } from '#lib/drone.svelte.ts';
+	import { Drone } from '#lib/drone.svelte.ts';
+
+	const MS_PER_SECOND = 1000;
 
 	const drone = new Drone();
 
 	function handleKeydown(event: KeyboardEvent) {
-		const direction = directionForKey(event.key);
-		if (direction === null) return;
-
-		event.preventDefault();
-		drone.move(direction);
+		if (drone.keyDown(event.key, event.repeat)) event.preventDefault();
 	}
+
+	$effect(() => {
+		let frame: number;
+		let last = performance.now();
+
+		function tick(now: number) {
+			drone.update((now - last) / MS_PER_SECOND);
+			last = now;
+			frame = requestAnimationFrame(tick);
+		}
+
+		frame = requestAnimationFrame(tick);
+		return () => cancelAnimationFrame(frame);
+	});
 </script>
 
-<svelte:window bind:innerWidth={drone.containerWidth} onkeydown={handleKeydown} />
+<svelte:window
+	bind:innerWidth={drone.containerWidth}
+	bind:innerHeight={drone.containerHeight}
+	onkeydown={handleKeydown}
+/>
 
 <h1>Welcome to SvelteKit</h1>
 <p>Visit <a href="https://svelte.dev/docs/kit">svelte.dev/docs/kit</a> to read the documentation</p>
@@ -21,6 +37,6 @@
 	src="/lego-drone.svg"
 	alt="LEGO-style drone"
 	class="mx-auto my-8 w-full max-w-xs"
-	style:transform="translateX({drone.x}px)"
+	style:transform="translate({drone.x}px, {drone.y}px)"
 	bind:clientWidth={drone.width}
 />
