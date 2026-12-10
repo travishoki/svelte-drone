@@ -16,9 +16,8 @@
 	} from '#lib/layout.constants.ts';
 	import LegoFriend from '#lib/components/LegoFriend.svelte';
 	import LegoTrash from '#lib/components/LegoTrash.svelte';
-	import BadChoice from '#lib/components/BadChoice.svelte';
-	import HiredModal from '#lib/components/HiredModal.svelte';
 	import Instructions from '#lib/components/Instructions.svelte';
+	import Shout from '#lib/components/Shout.svelte';
 	import ShirtLabel from '#lib/components/ShirtLabel.svelte';
 	import Pedestal from '#lib/components/Pedestal.svelte';
 	import { CHARACTER_FADE_DURATION } from '#lib/lego-friend.constants.ts';
@@ -66,11 +65,11 @@
 		}
 	}
 
-	/** Whether the "Hired!" modal is up. It pops up when the main character is hired. */
+	/** Whether the "Hired!" text is up. It pops up when the main character is hired. */
 	let showHired = $state(false);
 
 	// Through $derived, the effect only runs when hired changes, not whenever a character
-	// moves, so the modal pops up once instead of again after it hides.
+	// moves, so the text pops up once instead of again after it hides.
 	const hired = $derived(scene.hired);
 
 	$effect(() => {
@@ -203,14 +202,20 @@
 
 	<!-- Celebrates the main character landing on the pedestal, then hides itself. -->
 	{#if showHired}
-		<HiredModal onclose={() => (showHired = false)} />
+		<Shout text="Hired!" tone="good" duration={2500} onclose={() => (showHired = false)} />
 	{/if}
 
 	<!-- Scolds a try to throw away the main character or put a friend on the pedestal
-	     with a random saying, then hides itself. Each new try starts it over with a different saying. -->
+	     with a random saying, then hides itself. Each new try starts it over with a
+	     different saying. -->
 	{#if scene.badChoices > seenBadChoices}
 		{#key scene.badChoices}
-			<BadChoice saying={badChoiceSaying} onclose={() => (seenBadChoices = scene.badChoices)} />
+			<Shout
+				text={badChoiceSaying}
+				tone="bad"
+				duration={1500}
+				onclose={() => (seenBadChoices = scene.badChoices)}
+			/>
 		{/key}
 	{/if}
 
