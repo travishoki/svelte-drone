@@ -1,5 +1,7 @@
 <script lang="ts">
 	import type { SVGAttributes } from 'svelte/elements';
+	import { TRASH_HEIGHT, TRASH_LID_STUDS } from '#lib/layout.constants.ts';
+	import { studCenters, studRects, studSize } from '#lib/stud.utils.ts';
 
 	type Props = SVGAttributes<SVGSVGElement> & {
 		/** Whether the lid is swung open. It swings open and shut when this changes. */
@@ -7,6 +9,19 @@
 	};
 
 	let { open = false, ...rest }: Props = $props();
+
+	/** How much of the screen's height one unit of this drawing is (it's 428 units tall). */
+	const UNIT = TRASH_HEIGHT / 428;
+
+	/** Where the lid's top and left edges are, in the drawing. */
+	const LID_TOP = 82;
+	const LID_LEFT = 16;
+
+	/** The lid's LEGO studs, the same size and spacing as the ground's. */
+	const STUD_SIZE = studSize(UNIT);
+	const STUDS = studCenters(LID_LEFT, TRASH_LID_STUDS, STUD_SIZE.spacing).map((x) =>
+		studRects(x, LID_TOP, STUD_SIZE)
+	);
 </script>
 
 <!--
@@ -42,38 +57,12 @@
 		stroke-width="3"
 	/>
 	<rect x="24" y="100" width="187" height="8" rx="3" fill="#1F2124" />
-	<!-- Lid: a 2-stud plate with a handle. Open, it's swung up past upright on its hinge. -->
+	<!-- Lid: a plate with a row of studs. Open, it's swung up past upright on its hinge. -->
 	<g class="lid" class:open>
-		<rect
-			x="44"
-			y="70"
-			width="30"
-			height="13"
-			rx="3"
-			fill="#6B7075"
-			stroke="#3E4247"
-			stroke-width="2"
-		/>
-		<rect
-			x="161"
-			y="70"
-			width="30"
-			height="13"
-			rx="3"
-			fill="#6B7075"
-			stroke="#3E4247"
-			stroke-width="2"
-		/>
-		<rect
-			x="99"
-			y="72"
-			width="36"
-			height="11"
-			rx="3"
-			fill="#4A4E53"
-			stroke="#3E4247"
-			stroke-width="2"
-		/>
+		{#each STUDS as { body, highlight }, i (i)}
+			<rect {...body} rx="3" fill="#6B7075" stroke="#3E4247" stroke-width="2" />
+			<rect {...highlight} rx="2" fill="#8A8F94" />
+		{/each}
 		<rect
 			x="16"
 			y="82"

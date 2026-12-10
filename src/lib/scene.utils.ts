@@ -1,6 +1,7 @@
 import {
 	FRIEND_SPACING,
-	PEDESTAL_MARGIN,
+	GROUND_STUD_SPACING,
+	PEDESTAL_INSET,
 	PEDESTAL_WIDTH,
 	TRASH_CENTER,
 	TRASH_WIDTH
@@ -43,9 +44,23 @@ export function fall(height: number, speed: number, gravity: number, seconds: nu
 	return nextHeight <= 0 ? { height: 0, speed: 0 } : { height: nextHeight, speed: nextSpeed };
 }
 
-/** Where the middle of the pedestal is, in pixels from the center of the screen (it's on the right, so positive). */
+/**
+ * Where the screen's last full stud of the ground ends, in pixels from its left edge: its
+ * width rounded down to a whole number of studs. (A hair is added first so a width that's
+ * exactly a whole number of studs isn't rounded down a stud by a rounding error; CSS
+ * rounds it the same way in pedestalLeft on the page.)
+ */
+export function lastStudLine(screenWidth: number, screenHeight: number) {
+	const stud = GROUND_STUD_SPACING * screenHeight;
+	return Math.floor(screenWidth / stud + 1e-9) * stud;
+}
+
+/**
+ * Where the middle of the pedestal is, in pixels from the center of the screen (it's on the
+ * right, so positive). It's lined up with the ground's studs, near the right edge.
+ */
 export function pedestalX(screenWidth: number, screenHeight: number) {
-	return screenWidth / 2 - (PEDESTAL_MARGIN + PEDESTAL_WIDTH / 2) * screenHeight;
+	return lastStudLine(screenWidth, screenHeight) - PEDESTAL_INSET * screenHeight - screenWidth / 2;
 }
 
 /**

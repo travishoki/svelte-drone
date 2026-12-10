@@ -10,9 +10,10 @@
 		GROUND_BRICK_WIDTH,
 		GROUND_HEIGHT,
 		GROUND_STUD_HEIGHT,
+		GROUND_STUD_SPACING,
 		PEDESTAL_DROP,
 		PEDESTAL_HEIGHT,
-		PEDESTAL_MARGIN,
+		PEDESTAL_INSET,
 		PEDESTAL_WIDTH,
 		TRASH_CENTER,
 		TRASH_DROP,
@@ -74,13 +75,20 @@
 	 * out of the built HTML and all fade in together once shuffled; otherwise visitors
 	 * would briefly see one order, then watch the characters swap places.
 	 */
+	/**
+	 * CSS `left` for the middle of the pedestal: the screen's width rounded down to whole
+	 * studs of the ground, less the pedestal's inset, so its studs line up over the ground's
+	 * (pedestalX in scene.utils.ts works it out the same way for the game).
+	 */
+	const PEDESTAL_LEFT = `calc(round(down, 100%, ${dvh(GROUND_STUD_SPACING)}) - ${dvh(PEDESTAL_INSET)})`;
+
 	/** CSS `left` for where a character stands: its own spot, or the middle of the trash can or pedestal. */
 	function standingLeft(character: Character) {
 		switch (character.standsOn) {
 			case 'trash':
 				return dvh(TRASH_CENTER);
 			case 'pedestal':
-				return `calc(100% - ${dvh(PEDESTAL_MARGIN + PEDESTAL_WIDTH / 2)})`;
+				return PEDESTAL_LEFT;
 			default:
 				return `calc(50% + ${dvh(character.x)})`;
 		}
@@ -228,10 +236,10 @@
 	     the main character is held over it, and red while a friend is, since only the main
 	     character can be hired. -->
 	<Pedestal
-		class="pointer-events-none absolute {targetClasses('pedestal')}"
-		style="top: {PEDESTAL_TOP}; right: {dvh(PEDESTAL_MARGIN)}; width: {dvh(
-			PEDESTAL_WIDTH
-		)}; height: {dvh(PEDESTAL_HEIGHT)}"
+		class="pointer-events-none absolute -translate-x-1/2 {targetClasses('pedestal')}"
+		style="top: {PEDESTAL_TOP}; left: {PEDESTAL_LEFT}; width: {dvh(PEDESTAL_WIDTH)}; height: {dvh(
+			PEDESTAL_HEIGHT
+		)}"
 	/>
 
 	<!--

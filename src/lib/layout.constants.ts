@@ -29,9 +29,35 @@ export const DRONE_WIDTH = CHARACTER_HEIGHT * (224 / 240);
 /** Distance between the centers of neighboring characters (270px to 240px, as before). */
 export const FRIEND_SPACING = CHARACTER_HEIGHT * (270 / 240);
 
-/** Size of the trash can: a quarter bigger than a character each way. */
-export const TRASH_HEIGHT = CHARACTER_HEIGHT * 1.25;
-export const TRASH_WIDTH = CHARACTER_WIDTH * 1.25;
+/**
+ * How thick the ground is: a row of LEGO bricks across the whole screen that everyone
+ * stands on. This is the bricks' height; their studs stick up above it. It's to scale
+ * with the characters, as a real minifigure is about four bricks tall.
+ */
+export const GROUND_HEIGHT = CHARACTER_HEIGHT / 4;
+
+/**
+ * The ground's brick drawing (lego-ground.svg) is one 1x4 brick, 320 wide and 96 tall with
+ * studs on top that are 48 wide, 17 tall and one every 80. These scale it to the ground's
+ * height. Every LEGO piece uses this stud grid: the trash can's lid and the pedestal's top
+ * are a whole number of studs wide, with studs this size and this far apart, so all the
+ * pieces are the same scale and would fit together.
+ */
+export const GROUND_STUD_HEIGHT = GROUND_HEIGHT * (17 / 96);
+export const GROUND_STUD_WIDTH = GROUND_HEIGHT * (48 / 96);
+export const GROUND_STUD_SPACING = GROUND_HEIGHT * (80 / 96);
+export const GROUND_BRICK_WIDTH = GROUND_HEIGHT * (320 / 96);
+
+/** How many studs wide the trash can's lid is. */
+export const TRASH_LID_STUDS = 3;
+
+/**
+ * Size of the trash can, a little bigger than a character, set so its lid is exactly
+ * TRASH_LID_STUDS studs wide (the lid is 203 units of the drawing's 235 wide, and the
+ * drawing is 428 tall).
+ */
+export const TRASH_WIDTH = TRASH_LID_STUDS * GROUND_STUD_SPACING * (235 / 203);
+export const TRASH_HEIGHT = TRASH_WIDTH * (428 / 235);
 
 /**
  * How far down the trash can its rim goes, as a share of the can's height (the drawing's
@@ -52,14 +78,23 @@ export const TRASH_DROP = TRASH_HEIGHT * (8 / 428);
  */
 export const TRASH_SINK = CHARACTER_HEIGHT - TRASH_HEIGHT * (1 - TRASH_RIM_DEPTH) + TRASH_DROP;
 
-/** Space between the left edge of the screen and the trash can. */
-export const TRASH_MARGIN = CHARACTER_WIDTH / 2;
+/**
+ * How many studs of the ground are left of the trash can's lid. The ground's bricks start
+ * at the left edge of the screen, so this lines the lid's studs up over the ground's.
+ */
+export const TRASH_MARGIN_STUDS = 1;
 
-/** How far the middle of the trash can is from the left edge of the screen. */
-export const TRASH_CENTER = TRASH_MARGIN + TRASH_WIDTH / 2;
+/** How far the middle of the trash can (and its lid) is from the left edge of the screen. */
+export const TRASH_CENTER = (TRASH_MARGIN_STUDS + TRASH_LID_STUDS / 2) * GROUND_STUD_SPACING;
 
-/** Size of the fancy pedestal: as wide as the trash can is tall, and half that high. */
-export const PEDESTAL_WIDTH = TRASH_HEIGHT;
+/** How many studs wide the pedestal's top slab is. */
+export const PEDESTAL_STUDS = 6;
+
+/**
+ * Size of the fancy pedestal, set so its top slab is exactly PEDESTAL_STUDS studs wide (the
+ * slab is 192 units of the drawing's 200 wide), and half as high as it is wide.
+ */
+export const PEDESTAL_WIDTH = PEDESTAL_STUDS * GROUND_STUD_SPACING * (200 / 192);
 export const PEDESTAL_HEIGHT = PEDESTAL_WIDTH / 2;
 
 /**
@@ -75,22 +110,15 @@ export const PEDESTAL_DROP = PEDESTAL_HEIGHT * (2 / 100);
  */
 export const PEDESTAL_STAND_HEIGHT = PEDESTAL_HEIGHT * (96 / 100);
 
-/** Space between the right edge of the screen and the pedestal, matching the trash can's margin. */
-export const PEDESTAL_MARGIN = TRASH_MARGIN;
-
 /**
- * How thick the ground is: a row of LEGO bricks across the whole screen that everyone
- * stands on. This is the bricks' height; their studs stick up above it. It's to scale
- * with the characters, as a real minifigure is about four bricks tall.
+ * The fewest studs of the ground right of the pedestal's top, matching the trash can's
+ * margin. The screen rarely ends on a whole stud, so the pedestal sits this many whole
+ * studs in from the last full one, which lines its studs up over the ground's.
  */
-export const GROUND_HEIGHT = CHARACTER_HEIGHT / 4;
+export const PEDESTAL_MARGIN_STUDS = TRASH_MARGIN_STUDS;
 
-/**
- * The ground's brick drawing (lego-ground.svg) is one 1x4 brick, 320 wide and 96 tall with
- * 17-tall studs on top. These scale it to the ground's height.
- */
-export const GROUND_STUD_HEIGHT = GROUND_HEIGHT * (17 / 96);
-export const GROUND_BRICK_WIDTH = GROUND_HEIGHT * (320 / 96);
+/** How far the middle of the pedestal is left of the screen's last full stud. */
+export const PEDESTAL_INSET = (PEDESTAL_MARGIN_STUDS + PEDESTAL_STUDS / 2) * GROUND_STUD_SPACING;
 
 /** Turns a fraction of the screen height into a CSS length, e.g. 0.2 → "20dvh". */
 export function dvh(fraction: number) {

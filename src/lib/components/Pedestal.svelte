@@ -1,14 +1,37 @@
 <script lang="ts">
 	import type { SVGAttributes } from 'svelte/elements';
+	import { PEDESTAL_HEIGHT, PEDESTAL_STUDS } from '#lib/layout.constants.ts';
+	import { studCenters, studRects, studSize } from '#lib/stud.utils.ts';
 
 	let { ...rest }: SVGAttributes<SVGSVGElement> = $props();
+
+	/** How much of the screen's height one unit of this drawing is (it's 100 units tall). */
+	const UNIT = PEDESTAL_HEIGHT / 100;
+
+	/** Where the top slab's top and left edges are, in the drawing. */
+	const SLAB_TOP = 2;
+	const SLAB_LEFT = 4;
+
+	/** The LEGO studs along the top slab, the same size and spacing as the ground's. */
+	const STUD_SIZE = studSize(UNIT);
+	const STUDS = studCenters(SLAB_LEFT, PEDESTAL_STUDS, STUD_SIZE.spacing).map((x) =>
+		studRects(x, SLAB_TOP, STUD_SIZE)
+	);
 </script>
 
 <!--
 	A fancy display pedestal: white marble with gold trim, a fluted middle between a wide
-	top slab and a stepped base. Extra attributes (class, style) go on the <svg>.
+	top slab and a stepped base, and a row of LEGO studs on top. The studs stick up above the
+	drawing's box, so the size you give it is the pedestal itself. Extra attributes (class,
+	style) go on the <svg>.
 -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100" role="img" {...rest}>
+<svg
+	xmlns="http://www.w3.org/2000/svg"
+	viewBox="0 0 200 100"
+	overflow="visible"
+	role="img"
+	{...rest}
+>
 	<title>Fancy pedestal</title>
 	<defs>
 		<linearGradient id="pedestal-marble" x1="0" x2="1">
@@ -22,6 +45,12 @@
 			<stop offset="1" stop-color="#A97E14" />
 		</linearGradient>
 	</defs>
+
+	<!-- LEGO studs along the top, each with a highlight on its left -->
+	{#each STUDS as { body, highlight }, i (i)}
+		<rect {...body} rx="1.5" fill="url(#pedestal-marble)" stroke="#9E998E" stroke-width="1" />
+		<rect {...highlight} rx="1" fill="#FFFFFF" opacity="0.8" />
+	{/each}
 
 	<!-- Top slab, with a gold edge along its front -->
 	<rect
