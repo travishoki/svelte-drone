@@ -4,6 +4,7 @@ import {
 	characterUnder,
 	clipBelowGround,
 	fall,
+	groundShift,
 	isHired,
 	isHireable,
 	isOverPedestal,
@@ -18,6 +19,7 @@ import {
 } from './scene.utils';
 import {
 	FRIEND_SPACING,
+	GROUND_BRICK_WIDTH,
 	GROUND_STUD_SPACING,
 	PEDESTAL_MARGIN_STUDS,
 	PEDESTAL_STUDS,
@@ -32,7 +34,7 @@ const WIDTHS = [1024, 1100, 1280, 1366, 1600, 1920, 2000];
 
 /**
  * Whether sideways position `x`, in pixels from the middle of the screen, falls on a line
- * between two of the ground's studs (the ground's bricks start from a seam in the middle).
+ * between two of the ground's studs (the ground's studs are lined up on the middle).
  */
 function onStudLine(x: number, screenHeight: number) {
 	const studs = x / (GROUND_STUD_SPACING * screenHeight);
@@ -93,6 +95,32 @@ describe('trashX', () => {
 			const lidLeft = trashX(width, 900) - (TRASH_LID_STUDS * GROUND_STUD_SPACING * 900) / 2;
 			const topRight = pedestalX(width, 900) + (PEDESTAL_STUDS * GROUND_STUD_SPACING * 900) / 2;
 			expect(topRight).toBeCloseTo(-lidLeft);
+		}
+	});
+});
+
+describe('groundShift', () => {
+	it('centers a brick in the middle for an odd number of characters', () => {
+		expect(groundShift(1)).toBe(0);
+		expect(groundShift(3)).toBe(0);
+		expect(groundShift(5)).toBe(0);
+	});
+
+	it('puts a seam in the middle for an even number of characters', () => {
+		expect(groundShift(2)).toBe(0.5);
+		expect(groundShift(4)).toBe(0.5);
+	});
+
+	it('stands every character in the middle of a brick of its own', () => {
+		for (let count = 1; count <= 5; count++) {
+			const slots = Array.from({ length: count }, (_, i) => i - (count - 1) / 2);
+			const bricks = slots.map((slot) => {
+				// Which brick the character stands on, and how far across it (0.5 is the middle).
+				const across = (slot * FRIEND_SPACING) / GROUND_BRICK_WIDTH + 0.5 - groundShift(count);
+				return { brick: Math.floor(across), across: across - Math.floor(across) };
+			});
+			for (const { across } of bricks) expect(across).toBeCloseTo(0.5);
+			expect(new Set(bricks.map(({ brick }) => brick)).size).toBe(count);
 		}
 	});
 });

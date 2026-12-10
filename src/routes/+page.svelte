@@ -33,7 +33,8 @@
 	import Pedestal from '#lib/components/Pedestal.svelte';
 	import { CHARACTER_FADE_DURATION } from '#lib/lego-friend.constants.ts';
 	import { arrangeCharacters } from '#lib/lego-friend.utils.ts';
-	import { isHired } from '#lib/scene.utils.ts';
+	import { OTHER_APPLICANTS } from '#lib/lego-friend.constants.ts';
+	import { groundShift, isHired } from '#lib/scene.utils.ts';
 	import { onMount, untrack } from 'svelte';
 	import { BAD_CHOICE_SAYINGS, GOOD_CHOICE_SAYINGS } from '#lib/sayings.constants.ts';
 	import { pickSaying } from '#lib/sayings.utils.ts';
@@ -77,7 +78,7 @@
 	 */
 	/**
 	 * How far the screen's last full stud of the ground is from the middle, in CSS: half the
-	 * screen's width rounded down to whole studs. The ground's bricks start from a seam in the
+	 * screen's width rounded down to whole studs. The ground's studs are lined up on the
 	 * middle, so it's the same on both sides (studsFromMiddle in scene.utils.ts works it out
 	 * the same way for the game).
 	 */
@@ -217,16 +218,18 @@
 	</div>
 
 	<!-- The ground: a row of green 1x4 LEGO bricks across the whole screen, with their studs
-	     on top and a seam every four studs. The bricks start from a seam in the middle of the
-	     screen (a tile's middle is put at the middle, then moved half a brick right), so the
-	     ground is the same on both sides. The characters, trash can and pedestal stand on the
-	     bricks, among the studs. -->
+	     on top and a seam every four studs. A brick is centered in the middle of the screen,
+	     then shifted by groundShift so each character stands in the middle of a brick of its
+	     own; either way the ground is the same on both sides. The characters, trash can and
+	     pedestal stand on the bricks, among the studs. -->
 	<div
 		class="pointer-events-none absolute inset-x-0 bg-[url(/lego-ground.svg)] bg-repeat-x"
 		style:top="calc({GROUND_TOP} - {dvh(GROUND_STUD_HEIGHT)})"
 		style:height={dvh(GROUND_HEIGHT + GROUND_STUD_HEIGHT)}
 		style:background-size="{dvh(GROUND_BRICK_WIDTH)} 100%"
-		style:background-position-x="calc(50% + {dvh(GROUND_BRICK_WIDTH / 2)})"
+		style:background-position-x="calc(50% + {dvh(
+			GROUND_BRICK_WIDTH * groundShift(OTHER_APPLICANTS + 1)
+		)})"
 	></div>
 
 	<!-- Credits, under the ground. -->

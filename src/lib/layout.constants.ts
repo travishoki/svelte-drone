@@ -26,9 +26,6 @@ export const CHARACTER_DROP = CHARACTER_HEIGHT * (4 / 342);
 /** Width of the drone. Keeps the drone the same size next to the characters as before (224px to 240px). */
 export const DRONE_WIDTH = CHARACTER_HEIGHT * (224 / 240);
 
-/** Distance between the centers of neighboring characters (270px to 240px, as before). */
-export const FRIEND_SPACING = CHARACTER_HEIGHT * (270 / 240);
-
 /**
  * How thick the ground is: a row of LEGO bricks across the whole screen that everyone
  * stands on. This is the bricks' height; their studs stick up above it. It's to scale
@@ -47,6 +44,13 @@ export const GROUND_STUD_HEIGHT = GROUND_HEIGHT * (17 / 96);
 export const GROUND_STUD_WIDTH = GROUND_HEIGHT * (48 / 96);
 export const GROUND_STUD_SPACING = GROUND_HEIGHT * (80 / 96);
 export const GROUND_BRICK_WIDTH = GROUND_HEIGHT * (320 / 96);
+
+/**
+ * Distance between the centers of neighboring characters: one of the ground's 1x4 bricks,
+ * so each character stands on a brick of its own. The ground is lined up so they stand in
+ * the middle of their bricks (see groundShift in scene.utils.ts).
+ */
+export const FRIEND_SPACING = GROUND_BRICK_WIDTH;
 
 /** How many studs wide the trash can's lid is. */
 export const TRASH_LID_STUDS = 3;
@@ -80,7 +84,7 @@ export const TRASH_SINK = CHARACTER_HEIGHT - TRASH_HEIGHT * (1 - TRASH_RIM_DEPTH
 
 /**
  * How many whole studs of the ground are between the screen's left edge and the trash
- * can's lid. The ground's bricks start from a seam in the middle of the screen, so the
+ * can's lid. The ground's studs are lined up on the middle of the screen, so the
  * screen's edges rarely land on a whole stud; the trash can sits this many studs in from
  * the first full one, which lines its studs up over the ground's.
  */

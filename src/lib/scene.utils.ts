@@ -30,14 +30,26 @@ export function characterUnder<T extends { x: number }>(
 
 /**
  * How far the screen's last full stud of the ground is from the middle of the screen, in
- * pixels: half its width rounded down to a whole number of studs. The ground's bricks start
- * from a seam in the middle, so this is the same on both sides. (A hair is added first so a
+ * pixels: half its width rounded down to a whole number of studs. The ground's studs are
+ * lined up on the middle, so this is the same on both sides. (A hair is added first so a
  * half-width that's exactly a whole number of studs isn't rounded down a stud by a rounding
  * error; CSS rounds it the same way in STUDS_FROM_MIDDLE on the page.)
  */
 export function studsFromMiddle(screenWidth: number, screenHeight: number) {
 	const stud = GROUND_STUD_SPACING * screenHeight;
 	return Math.floor(screenWidth / 2 / stud + 1e-9) * stud;
+}
+
+/**
+ * How far the ground's bricks are shifted right, in bricks, so every character stands in
+ * the middle of a brick of its own. The characters are spaced a brick apart around the
+ * middle of the screen: an odd number of them puts one right in the middle, so a brick is
+ * centered there (no shift); an even number straddles the middle, so a seam goes there
+ * (half a brick). Either way the ground is the same on both sides, and its studs, which
+ * the trash can and pedestal line up with, don't move.
+ */
+export function groundShift(characterCount: number) {
+	return characterCount % 2 === 1 ? 0 : 0.5;
 }
 
 /**
