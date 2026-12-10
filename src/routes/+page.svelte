@@ -2,10 +2,10 @@
 	import { Drone } from '#lib/drone.svelte.ts';
 	import { DIVE_DEPTH } from '#lib/drone.constants.ts';
 	import LegoFriend from '#lib/components/LegoFriend.svelte';
-	import { FRIEND_SPACING } from '#lib/lego-friend.constants.ts';
-	import type { PageProps } from './$types';
-
-	let { data }: PageProps = $props();
+	import { FRIEND_FADE_DURATION, FRIEND_SPACING } from '#lib/lego-friend.constants.ts';
+	import { arrangeFriends, type Friend } from '#lib/lego-friend.utils.ts';
+	import { onMount } from 'svelte';
+	import { fade } from 'svelte/transition';
 
 	const MS_PER_SECOND = 1000;
 
@@ -19,6 +19,18 @@
 	 * waiting for JavaScript to measure the page.
 	 */
 	const CHARACTER_TOP = `calc(100% + ${DIVE_DEPTH * 100}dvh)`;
+
+	/**
+	 * The friends, in a random order. The page is built once ahead of time (it's a static
+	 * site), so the shuffle has to happen in the browser. They're left out of the built HTML
+	 * and fade in once shuffled; otherwise visitors would briefly see one order, then
+	 * watch the characters swap places.
+	 */
+	let friends = $state<Friend[]>([]);
+
+	onMount(() => {
+		friends = arrangeFriends();
+	});
 
 	function handleKeydown(event: KeyboardEvent) {
 		if (drone.keyDown(event.key, event.repeat)) event.preventDefault();
@@ -71,11 +83,13 @@
 	/>
 
 	<!-- Friends in grey shirts, in a random order, spaced evenly on either side, standing on the same ground. -->
-	{#each data.friends as friend (friend.slot)}
-		<LegoFriend
-			hair={friend.hair}
-			class="pointer-events-none absolute h-60 w-auto max-w-none -translate-x-1/2"
+	{#each friends as friend (friend.slot)}
+		<div
+			class="pointer-events-none absolute -translate-x-1/2"
 			style="top: {CHARACTER_TOP}; left: calc(50% + {friend.slot * FRIEND_SPACING}px)"
-		/>
+			in:fade={{ duration: FRIEND_FADE_DURATION }}
+		>
+			<LegoFriend hair={friend.hair} class="h-60 w-auto max-w-none" />
+		</div>
 	{/each}
 </div>

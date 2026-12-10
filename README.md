@@ -52,7 +52,7 @@ yarn dev --open
 
 ## Building
 
-To create a production version of your app:
+This project is a static site (it uses [`adapter-static`](https://svelte.dev/docs/kit/adapter-static)). Building it creates plain HTML, JavaScript, CSS and images in the `build/` folder, with no server needed:
 
 ```sh
 yarn build
@@ -60,4 +60,14 @@ yarn build
 
 You can preview the production build with `yarn preview`.
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+## Deploying to Bluehost by FTP
+
+1. Build the site with `yarn build`.
+2. Connect to your Bluehost account with an FTP client (such as FileZilla or Cyberduck), using the FTP details from your Bluehost control panel.
+3. Open `public_html` on the server (or the folder for your domain or subdomain).
+4. Upload **everything inside** the local `build/` folder (not the `build` folder itself), replacing any old files. `index.html` should end up directly in `public_html`.
+5. Visit your domain to check it.
+
+Each time you make changes, build again and re-upload the contents of `build/`. Files whose names contain a random hash (in `_app/immutable/`) change on every build, so you can delete the old `_app` folder on the server before uploading to keep things tidy.
+
+> The site expects to live at the root of a domain or subdomain (like `example.com` or `drone.example.com`). To put it in a subfolder instead (like `example.com/drone`), the build needs to know that folder's path first. See [`paths.base`](https://svelte.dev/docs/kit/configuration#paths).
