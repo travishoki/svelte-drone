@@ -6,6 +6,12 @@
 			"runtimeExecutable": "yarn",
 			"runtimeArgs": ["dev", "--port", "5173"],
 			"port": 5173
+		},
+		{
+			"name": "static-build",
+			"runtimeExecutable": "python3",
+			"runtimeArgs": ["-m", "http.server", "4180", "--directory", "build"],
+			"port": 4180
 		}
 	]
 }
