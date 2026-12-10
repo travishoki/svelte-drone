@@ -1,12 +1,14 @@
 <script lang="ts">
-	import { Scene, type Character } from '#lib/scene.svelte.ts';
+	import { Scene, type Character, type Target } from '#lib/scene.svelte.ts';
 	import { Drone } from '#lib/drone.svelte.ts';
 	import {
 		CHARACTER_GAP,
 		CHARACTER_HEIGHT,
 		DRONE_GAP,
 		DRONE_WIDTH,
+		GROUND_BRICK_WIDTH,
 		GROUND_HEIGHT,
+		GROUND_STUD_HEIGHT,
 		PEDESTAL_HEIGHT,
 		PEDESTAL_MARGIN,
 		PEDESTAL_WIDTH,
@@ -88,6 +90,24 @@
 		if (hired) showHired = true;
 	});
 
+	/**
+	 * Glows around a target while a character is held over it: green if it's the right
+	 * target for them, red if it's the wrong one.
+	 */
+	const SUCCESS_GLOW =
+		'[filter:drop-shadow(0_0_0.4dvh_rgb(34_197_94))_drop-shadow(0_0_1.2dvh_rgb(34_197_94))_drop-shadow(0_0_2.4dvh_rgb(34_197_94))]';
+	const ERROR_GLOW =
+		'[filter:drop-shadow(0_0_0.4dvh_rgb(239_68_68))_drop-shadow(0_0_1.2dvh_rgb(239_68_68))_drop-shadow(0_0_2.4dvh_rgb(239_68_68))]';
+	/** How quickly a glow comes and goes. */
+	const GLOW_TRANSITION = 'transition-[filter] duration-200';
+
+	/** The classes for a target: always the glow's transition, plus a glow while it's lit up. */
+	function targetClasses(target: Target) {
+		if (scene.wrongTarget === target) return `${GLOW_TRANSITION} ${ERROR_GLOW}`;
+		if (scene.readyTarget === target) return `${GLOW_TRANSITION} ${SUCCESS_GLOW}`;
+		return GLOW_TRANSITION;
+	}
+
 	/** The last bad choice whose message has already hidden itself. */
 	let seenBadChoices = $state(0);
 
@@ -158,15 +178,14 @@
 		/>
 	</div>
 
-	<!-- The ground: a green LEGO baseplate strip across the whole screen, with a row of
-	     studs, that the characters, trash can and pedestal stand on. -->
+	<!-- The ground: a row of green 1x4 LEGO bricks across the whole screen, with their studs
+	     on top and a seam every four studs. The characters, trash can and pedestal stand on
+	     the bricks, among the studs. -->
 	<div
-		class="pointer-events-none absolute inset-x-0 border-t-2 border-green-800 bg-green-600 bg-repeat-x"
-		style:top={GROUND_TOP}
-		style:height={dvh(GROUND_HEIGHT)}
-		style:background-image="radial-gradient(circle, rgb(255 255 255 / 0.18) 0 28%, transparent 32%)"
-		style:background-size="{dvh(GROUND_HEIGHT)}
-		{dvh(GROUND_HEIGHT)}"
+		class="pointer-events-none absolute inset-x-0 bg-[url(/lego-ground.svg)] bg-repeat-x"
+		style:top="calc({GROUND_TOP} - {dvh(GROUND_STUD_HEIGHT)})"
+		style:height={dvh(GROUND_HEIGHT + GROUND_STUD_HEIGHT)}
+		style:background-size="{dvh(GROUND_BRICK_WIDTH)} 100%"
 	></div>
 
 	<!-- Credits, under the ground. -->
@@ -180,9 +199,11 @@
 		Code assisted by Claude Code.
 	</p>
 
-	<!-- A fancy pedestal near the right edge, behind the characters. -->
+	<!-- A fancy pedestal near the right edge, behind the characters. It glows green while
+	     the main character is held over it, and red while a friend is, since only the main
+	     character can be hired. -->
 	<Pedestal
-		class="pointer-events-none absolute"
+		class="pointer-events-none absolute {targetClasses('pedestal')}"
 		style="top: {PEDESTAL_TOP}; right: {dvh(PEDESTAL_MARGIN)}; width: {dvh(
 			PEDESTAL_WIDTH
 		)}; height: {dvh(PEDESTAL_HEIGHT)}"
@@ -240,10 +261,12 @@
 	</div>
 
 	<!-- The trash can, drawn in front so characters dropped in it disappear inside. Its lid
-	     opens while a character is carried and shuts once one has been thrown away. -->
+	     opens while a character is carried and shuts once one has been thrown away. It glows
+	     green while a friend is held over it, and red while the main character is, since it
+	     can't be thrown away. -->
 	<LegoTrash
 		open={scene.trashOpen}
-		class="pointer-events-none absolute -translate-x-1/2"
+		class="pointer-events-none absolute -translate-x-1/2 {targetClasses('trash')}"
 		style="top: {TRASH_TOP}; left: {dvh(TRASH_CENTER)}; width: {dvh(TRASH_WIDTH)}; height: {dvh(
 			TRASH_HEIGHT
 		)}"

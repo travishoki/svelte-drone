@@ -51,8 +51,19 @@ export const PEDESTAL_HEIGHT = PEDESTAL_WIDTH / 2;
 /** Space between the right edge of the screen and the pedestal, matching the trash can's margin. */
 export const PEDESTAL_MARGIN = TRASH_MARGIN;
 
-/** How thick the ground is: the strip everyone stands on, across the whole screen. */
-export const GROUND_HEIGHT = CHARACTER_HEIGHT / 8;
+/**
+ * How thick the ground is: a row of LEGO bricks across the whole screen that everyone
+ * stands on. This is the bricks' height; their studs stick up above it. It's to scale
+ * with the characters, as a real minifigure is about four bricks tall.
+ */
+export const GROUND_HEIGHT = CHARACTER_HEIGHT / 4;
+
+/**
+ * The ground's brick drawing (lego-ground.svg) is one 1x4 brick, 320 wide and 96 tall with
+ * 17-tall studs on top. These scale it to the ground's height.
+ */
+export const GROUND_STUD_HEIGHT = GROUND_HEIGHT * (17 / 96);
+export const GROUND_BRICK_WIDTH = GROUND_HEIGHT * (320 / 96);
 
 /** Turns a fraction of the screen height into a CSS length, e.g. 0.2 → "20dvh". */
 export function dvh(fraction: number) {

@@ -199,6 +199,7 @@ describe('Scene', () => {
 		expect(scene.carried?.id).toBe('me');
 		expect(find(scene, 'me').standsOn).toBe('ground');
 		expect(scene.badChoices).toBe(1);
+		expect(scene.wrongTarget).toBe('trash');
 
 		// Each try counts.
 		scene.keyDown(' ');
@@ -352,6 +353,56 @@ describe('Scene', () => {
 		expect(drone.x).toBe(0);
 	});
 
+	it('knows when the carried character is over the right target', () => {
+		const { drone, scene } = makeScene();
+		expect(scene.readyTarget).toBeNull();
+
+		// A friend is ready over the trash can, but not over the pedestal or the ground.
+		pickUpRed(drone, scene);
+		expect(scene.readyTarget).toBeNull();
+		flyTo(drone, scene, TRASH);
+		expect(scene.readyTarget).toBe('trash');
+		flyTo(drone, scene, PEDESTAL);
+		expect(scene.readyTarget).toBeNull();
+
+		// Once let go, nobody is carried, so no target is ready.
+		flyTo(drone, scene, TRASH);
+		scene.keyDown(' ');
+		expect(scene.readyTarget).toBeNull();
+		run(drone, scene, 2);
+
+		// The main character is ready over the pedestal, but not over the trash can.
+		flyTo(drone, scene, 0);
+		dive(drone, scene);
+		flyTo(drone, scene, TRASH);
+		expect(scene.readyTarget).toBeNull();
+		flyTo(drone, scene, PEDESTAL);
+		expect(scene.readyTarget).toBe('pedestal');
+	});
+
+	it('knows when the carried character is over the wrong target', () => {
+		const { drone, scene } = makeScene();
+		expect(scene.wrongTarget).toBeNull();
+
+		// A friend is wrong for the pedestal, but not for the trash can or the ground.
+		pickUpRed(drone, scene);
+		expect(scene.wrongTarget).toBeNull();
+		flyTo(drone, scene, PEDESTAL);
+		expect(scene.wrongTarget).toBe('pedestal');
+		flyTo(drone, scene, TRASH);
+		expect(scene.wrongTarget).toBeNull();
+		scene.keyDown(' ');
+		run(drone, scene, 2);
+
+		// The main character is wrong for the trash can, but not for the pedestal.
+		flyTo(drone, scene, 0);
+		dive(drone, scene);
+		flyTo(drone, scene, TRASH);
+		expect(scene.wrongTarget).toBe('trash');
+		flyTo(drone, scene, PEDESTAL);
+		expect(scene.wrongTarget).toBeNull();
+	});
+
 	it("doesn't count anyone as hired when they're dropped somewhere else", () => {
 		const { drone, scene } = makeScene();
 		dive(drone, scene);
@@ -371,6 +422,7 @@ describe('Scene', () => {
 		expect(scene.carried?.id).toBe('red');
 		expect(find(scene, 'red').standsOn).toBe('ground');
 		expect(scene.badChoices).toBe(1);
+		expect(scene.wrongTarget).toBe('pedestal');
 
 		// Each try counts.
 		scene.keyDown(' ');

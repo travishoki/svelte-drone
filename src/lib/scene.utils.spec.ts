@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	accepts,
 	characterUnder,
 	clipBelowGround,
 	fall,
@@ -206,6 +207,18 @@ describe('isPlaced', () => {
 		expect(isPlaced({ id: 'red', standsOn: 'trash', height: 0 })).toBe(true);
 		expect(isPlaced({ id: 'red', standsOn: 'trash', height: 40 })).toBe(false);
 		expect(isPlaced({ id: 'red', standsOn: 'ground', height: 0 })).toBe(false);
+	});
+});
+
+describe('accepts', () => {
+	it('lets the trash can take anyone but the main character', () => {
+		expect(accepts('trash', 'red')).toBe(true);
+		expect(accepts('trash', 'me')).toBe(false);
+	});
+
+	it('lets the pedestal take only the main character', () => {
+		expect(accepts('pedestal', 'me')).toBe(true);
+		expect(accepts('pedestal', 'red')).toBe(false);
 	});
 });
 

@@ -5,7 +5,7 @@ import {
 	fall,
 	isOverPedestal,
 	isHired,
-	isHireable,
+	accepts,
 	isPlaced,
 	isOverTrash,
 	isTrashable,
@@ -25,6 +25,9 @@ export type CharacterId = 'me' | HairColor;
 
 /** What a character stands on: the ground at its own `x`, in the trash can, or on top of the pedestal. */
 export type Surface = 'ground' | 'trash' | 'pedestal';
+
+/** The two places a character can be dropped on purpose. */
+export type Target = Exclude<Surface, 'ground'>;
 
 /**
  * A character and where it is.
@@ -120,6 +123,30 @@ export class Scene {
 		);
 	}
 
+	/**
+	 * The target the carried character is right over, if it's the right one for them: the
+	 * trash can for a friend, the pedestal for the main character. Otherwise null.
+	 */
+	get readyTarget(): Target | null {
+		const carried = this.carried;
+		const target = this.#targetUnder();
+		if (!carried || !target) return null;
+		if (!accepts(target, carried.id)) return null;
+		return target;
+	}
+
+	/**
+	 * The target the carried character is right over, if it's the wrong one for them: the
+	 * pedestal for a friend, the trash can for the main character. Otherwise null.
+	 */
+	get wrongTarget(): Target | null {
+		const carried = this.carried;
+		const target = this.#targetUnder();
+		if (!carried || !target) return null;
+		if (accepts(target, carried.id)) return null;
+		return target;
+	}
+
 	/** Lines the characters up in their spots. */
 	place(placements: readonly Placement[]) {
 		this.characters = lineUp(placements);
@@ -168,10 +195,8 @@ export class Scene {
 	release() {
 		const carried = this.carried;
 		if (!carried) return;
-		if (
-			(this.overTrash && !isTrashable(carried.id)) ||
-			(this.overPedestal && !isHireable(carried.id))
-		) {
+		const target = this.#targetUnder();
+		if (target && !accepts(target, carried.id)) {
 			this.badChoices++;
 			return;
 		}
@@ -222,6 +247,13 @@ export class Scene {
 		}
 		// Everyone's where they belong, so the drone heads home and the game is over.
 		if (this.allPlaced) this.#drone.flyHome();
+	}
+
+	/** The target the drone is over, if any. */
+	#targetUnder(): Target | null {
+		if (this.overTrash) return 'trash';
+		if (this.overPedestal) return 'pedestal';
+		return null;
 	}
 
 	/** CSS clip-path that hides whatever part of a character has sunk below the ground. */

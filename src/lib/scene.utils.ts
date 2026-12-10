@@ -6,7 +6,7 @@ import {
 	TRASH_WIDTH
 } from './layout.constants';
 import type { Placement } from './lego-friend.utils';
-import type { Character, CharacterId } from './scene.svelte';
+import type { Character, CharacterId, Target } from './scene.svelte';
 
 /**
  * The character standing closest to sideways position `x`, or `undefined` if nobody's
@@ -115,6 +115,15 @@ export function isPlaced(character: Pick<Character, 'id' | 'standsOn' | 'height'
 	return isHireable(character.id)
 		? isHired(character)
 		: character.standsOn === 'trash' && character.height === 0;
+}
+
+/**
+ * Whether a target takes this character: the trash can takes anyone but the main
+ * character, and the pedestal only the main character.
+ */
+export function accepts(target: Target, id: CharacterId) {
+	if (target === 'trash') return isTrashable(id);
+	return isHireable(id);
 }
 
 /** Whether a character can be hired, which puts them on the pedestal: only the main character. */

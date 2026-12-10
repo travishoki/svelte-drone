@@ -131,7 +131,11 @@ export class Drone {
 	 * blocked by an edge. When homing, the direction of the center, or 0 once there.
 	 */
 	#movingDirection(): Direction | 0 {
-		if (this.#homing) return this.x === 0 ? 0 : this.x > 0 ? -1 : 1;
+		if (this.#homing) {
+			if (this.x === 0) return 0;
+			if (this.x > 0) return -1;
+			return 1;
+		}
 
 		const held = this.#heldSideways.at(-1);
 		if (!held) return 0;

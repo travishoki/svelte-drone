@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 113">
+	<!-- One green 1x4 LEGO brick seen from the side, tiled across the ground. LEGO proportions:
+	     studs every 80 units, a brick 96 tall, studs 17 tall and 48 wide. -->
+	<!-- Studs -->
+	<g fill="#4CAF50" stroke="#2E7D32" stroke-width="2">
+		<rect x="16" y="1" width="48" height="17" rx="3" />
+		<rect x="96" y="1" width="48" height="17" rx="3" />
+		<rect x="176" y="1" width="48" height="17" rx="3" />
+		<rect x="256" y="1" width="48" height="17" rx="3" />
+	</g>
+	<g fill="#81C784">
+		<rect x="20" y="4" width="10" height="12" rx="2" />
+		<rect x="100" y="4" width="10" height="12" rx="2" />
+		<rect x="180" y="4" width="10" height="12" rx="2" />
+		<rect x="260" y="4" width="10" height="12" rx="2" />
+	</g>
+	<!-- Brick body, with a light top edge and a darker bottom edge -->
+	<rect x="0" y="17" width="320" height="96" fill="#43A047" />
+	<rect x="0" y="17" width="320" height="6" fill="#66BB6A" />
+	<rect x="0" y="105" width="320" height="8" fill="#2E7D32" />
+	<!-- The seam between this brick and the next -->
+	<rect x="0" y="17" width="3" height="96" fill="#1B5E20" />
+	<rect x="3" y="17" width="2" height="96" fill="#66BB6A" opacity="0.6" />
+</svg>
