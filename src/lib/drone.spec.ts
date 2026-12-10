@@ -7,26 +7,21 @@ import {
 	SIDEWAYS_SPEED
 } from './drone.constants';
 import { Drone } from './drone.svelte';
+import { sceneUnit } from './layout.utils';
 
 const CONTAINER_WIDTH = 500;
-const CONTAINER_HEIGHT = 400;
 const DRONE_WIDTH = 100;
 
 /** How far a full dive goes in the default container. */
-const BOTTOM = CONTAINER_HEIGHT * DIVE_DEPTH;
+const BOTTOM = sceneUnit(CONTAINER_WIDTH) * DIVE_DEPTH;
 /** How far the drone can go sideways in the default container. */
 const SIDE_LIMIT = (CONTAINER_WIDTH - DRONE_WIDTH) / 2;
 /** Length of one animation frame at 60 frames per second. */
 const FRAME = 1 / 60;
 
-function makeDrone(
-	containerWidth = CONTAINER_WIDTH,
-	containerHeight = CONTAINER_HEIGHT,
-	width = DRONE_WIDTH
-) {
+function makeDrone(containerWidth = CONTAINER_WIDTH, width = DRONE_WIDTH) {
 	const drone = new Drone();
 	drone.containerWidth = containerWidth;
-	drone.containerHeight = containerHeight;
 	drone.width = width;
 	return drone;
 }
@@ -204,7 +199,7 @@ describe('Drone dive', () => {
 		const drone = makeDrone();
 		drone.dive();
 		drone.update(DIVE_DURATION);
-		drone.containerHeight = CONTAINER_HEIGHT / 2;
+		drone.containerWidth = CONTAINER_WIDTH / 2;
 		expect(drone.y).toBe(BOTTOM / 2);
 	});
 });

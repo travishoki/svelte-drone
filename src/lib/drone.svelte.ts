@@ -7,6 +7,7 @@ import {
 	TILT_RATE
 } from './drone.constants';
 import { actionForKey, approach, canMove, clamp, easeInOut } from './drone.utils';
+import { sceneUnit } from './layout.utils';
 
 /** What a key does to the drone. */
 export type Action = 'left' | 'right' | 'dive';
@@ -26,8 +27,6 @@ export type Direction = -1 | 1;
 export class Drone {
 	/** Width of the area the drone flies in. */
 	containerWidth = $state(0);
-	/** Height of the area the drone flies in. */
-	containerHeight = $state(0);
 	/** Width of the drone itself. */
 	width = $state(0);
 
@@ -46,8 +45,11 @@ export class Drone {
 	/** Farthest the drone can go from the center without leaving the container. */
 	maxX = $derived(Math.max(0, (this.containerWidth - this.width) / 2));
 
+	/** How many pixels one unit of the layout is (see layout.constants.ts), set by the container's width. */
+	unit = $derived(sceneUnit(this.containerWidth));
+
 	/** How far down a dive goes, in pixels. */
-	maxY = $derived(Math.max(0, this.containerHeight * DIVE_DEPTH));
+	maxY = $derived(Math.max(0, this.unit * DIVE_DEPTH));
 
 	/** Current offset from the center, kept inside the container even after a resize. */
 	x = $derived(clamp(this.#x, -this.maxX, this.maxX));

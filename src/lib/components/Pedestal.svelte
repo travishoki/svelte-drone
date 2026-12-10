@@ -92,15 +92,13 @@
 	/>
 	<g fill="#E1DDD4" stroke="#C4BFB4" stroke-width="1">
 		<rect x="38" y="34" width="10" height="34" rx="5" />
-		<rect x="60" y="34" width="10" height="34" rx="5" />
-		<rect x="82" y="34" width="10" height="34" rx="5" />
-		<rect x="108" y="34" width="10" height="34" rx="5" />
-		<rect x="130" y="34" width="10" height="34" rx="5" />
+		<rect x="57" y="34" width="10" height="34" rx="5" />
+		<rect x="76" y="34" width="10" height="34" rx="5" />
+		<rect x="95" y="34" width="10" height="34" rx="5" />
+		<rect x="114" y="34" width="10" height="34" rx="5" />
+		<rect x="133" y="34" width="10" height="34" rx="5" />
 		<rect x="152" y="34" width="10" height="34" rx="5" />
 	</g>
-	<!-- Gold medallion in the center -->
-	<circle cx="100" cy="51" r="8" fill="url(#pedestal-gold)" stroke="#8A6A12" stroke-width="1.5" />
-	<circle cx="100" cy="51" r="3.5" fill="#F6DC7A" />
 
 	<!-- Gold band, then a stepped marble base -->
 	<rect

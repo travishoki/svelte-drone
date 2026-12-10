@@ -14,32 +14,19 @@ import {
 	lineUp,
 	moveAndTilt,
 	pedestalX,
-	studsFromMiddle,
 	trashX
 } from './scene.utils';
 import {
 	FRIEND_SPACING,
 	GROUND_BRICK_WIDTH,
 	GROUND_STUD_SPACING,
-	PEDESTAL_MARGIN_STUDS,
+	LINE_UP_GAP_STUDS,
 	PEDESTAL_STUDS,
 	PEDESTAL_WIDTH,
 	TRASH_LID_STUDS,
-	TRASH_MARGIN_STUDS,
 	TRASH_WIDTH
 } from './layout.constants';
-
-/** Screen widths to check the trash can and pedestal at, all 900 tall. */
-const WIDTHS = [1024, 1100, 1280, 1366, 1600, 1920, 2000];
-
-/**
- * Whether sideways position `x`, in pixels from the middle of the screen, falls on a line
- * between two of the ground's studs (the ground's studs are lined up on the middle).
- */
-function onStudLine(x: number, screenHeight: number) {
-	const studs = x / (GROUND_STUD_SPACING * screenHeight);
-	return Math.abs(studs - Math.round(studs)) < 1e-6;
-}
+import { CHARACTER_COUNT } from './lego-friend.constants';
 
 const LINE_UP = [
 	{ id: 'a', x: -1 },
@@ -72,30 +59,16 @@ describe('characterUnder', () => {
 });
 
 describe('trashX', () => {
-	it('puts the trash can near the left edge, measured from the center', () => {
-		expect(trashX(2000, 1000)).toBeLessThan(-800);
-		expect(trashX(2000, 1000) - TRASH_WIDTH * 500).toBeGreaterThan(-1000);
-	});
-
-	it("lines the lid's edges up with the ground's studs, at any screen width", () => {
-		const lidHalf = (TRASH_LID_STUDS * GROUND_STUD_SPACING * 900) / 2;
-		for (const width of WIDTHS) {
-			const middle = trashX(width, 900);
-			expect(onStudLine(middle - lidHalf, 900)).toBe(true);
-			expect(onStudLine(middle + lidHalf, 900)).toBe(true);
-			// At least the margin's studs, and less than one more, are left on the left.
-			const margin = (middle - lidHalf + width / 2) / (GROUND_STUD_SPACING * 900);
-			expect(margin).toBeGreaterThanOrEqual(TRASH_MARGIN_STUDS - 1e-6);
-			expect(margin).toBeLessThan(TRASH_MARGIN_STUDS + 1);
-		}
-	});
-
 	it('mirrors the pedestal across the middle of the screen', () => {
-		for (const width of WIDTHS) {
-			const lidLeft = trashX(width, 900) - (TRASH_LID_STUDS * GROUND_STUD_SPACING * 900) / 2;
-			const topRight = pedestalX(width, 900) + (PEDESTAL_STUDS * GROUND_STUD_SPACING * 900) / 2;
-			expect(topRight).toBeCloseTo(-lidLeft);
-		}
+		const lidLeft = trashX(1) - (TRASH_LID_STUDS * GROUND_STUD_SPACING) / 2;
+		const lidRight = trashX(1) + (TRASH_LID_STUDS * GROUND_STUD_SPACING) / 2;
+		const topLeft = pedestalX(1) - (PEDESTAL_STUDS * GROUND_STUD_SPACING) / 2;
+		expect(lidRight).toBeCloseTo(-topLeft);
+		expect(lidLeft).toBeLessThan(lidRight);
+	});
+
+	it('scales with the screen', () => {
+		expect(trashX(1000)).toBeCloseTo(trashX(1) * 1000);
 	});
 });
 
@@ -125,20 +98,6 @@ describe('groundShift', () => {
 	});
 });
 
-describe('studsFromMiddle', () => {
-	it("rounds half the screen's width down to a whole number of studs", () => {
-		const stud = GROUND_STUD_SPACING * 900;
-		expect(studsFromMiddle(1600, 900)).toBeCloseTo(Math.floor(800 / stud) * stud);
-		expect(studsFromMiddle(1600, 900)).toBeLessThanOrEqual(800);
-		expect(800 - studsFromMiddle(1600, 900)).toBeLessThan(stud);
-	});
-
-	it('keeps a half-width that is already a whole number of studs', () => {
-		const stud = GROUND_STUD_SPACING * 900;
-		expect(studsFromMiddle(40 * stud, 900)).toBeCloseTo(20 * stud);
-	});
-});
-
 describe('fall', () => {
 	it('speeds up as it falls', () => {
 		const first = fall(100, 0, 1000, 0.1);
@@ -152,21 +111,21 @@ describe('fall', () => {
 });
 
 describe('isOverTrash', () => {
-	const trash = trashX(2000, 1000);
+	const trash = trashX(1000);
 	const halfWidth = (TRASH_WIDTH * 1000) / 2;
 
 	it('is true over the middle of the trash can', () => {
-		expect(isOverTrash(trash, 2000, 1000)).toBe(true);
+		expect(isOverTrash(trash, 1000)).toBe(true);
 	});
 
 	it('is true right up to either edge', () => {
-		expect(isOverTrash(trash - halfWidth, 2000, 1000)).toBe(true);
-		expect(isOverTrash(trash + halfWidth, 2000, 1000)).toBe(true);
+		expect(isOverTrash(trash - halfWidth, 1000)).toBe(true);
+		expect(isOverTrash(trash + halfWidth, 1000)).toBe(true);
 	});
 
 	it('is false just past either edge', () => {
-		expect(isOverTrash(trash - halfWidth - 1, 2000, 1000)).toBe(false);
-		expect(isOverTrash(trash + halfWidth + 1, 2000, 1000)).toBe(false);
+		expect(isOverTrash(trash - halfWidth - 1, 1000)).toBe(false);
+		expect(isOverTrash(trash + halfWidth + 1, 1000)).toBe(false);
 	});
 });
 
@@ -236,39 +195,41 @@ describe('clipBelowGround', () => {
 });
 
 describe('pedestalX', () => {
-	it('puts the pedestal near the right edge, measured from the center', () => {
-		expect(pedestalX(2000, 1000)).toBeGreaterThan(700);
-		expect(pedestalX(2000, 1000) + PEDESTAL_WIDTH * 500).toBeLessThan(1000);
+	it("leaves a 2-stud gap between the last character's brick and the pedestal", () => {
+		const lastCharacter = ((CHARACTER_COUNT - 1) / 2) * FRIEND_SPACING;
+		const lastBrickEnd = lastCharacter + GROUND_BRICK_WIDTH / 2;
+		const topLeft = pedestalX(1) - (PEDESTAL_STUDS * GROUND_STUD_SPACING) / 2;
+		expect(topLeft - lastBrickEnd).toBeCloseTo(LINE_UP_GAP_STUDS * GROUND_STUD_SPACING);
+		expect(LINE_UP_GAP_STUDS).toBe(2);
 	});
 
-	it("lines the top's edges up with the ground's studs, at any screen width", () => {
-		const topHalf = (PEDESTAL_STUDS * GROUND_STUD_SPACING * 900) / 2;
-		for (const width of WIDTHS) {
-			const middle = pedestalX(width, 900);
-			expect(onStudLine(middle - topHalf, 900)).toBe(true);
-			expect(onStudLine(middle + topHalf, 900)).toBe(true);
-			// At least the margin's studs, and less than one more, are left on the right.
-			const margin = (width / 2 - (middle + topHalf)) / (GROUND_STUD_SPACING * 900);
-			expect(margin).toBeGreaterThanOrEqual(PEDESTAL_MARGIN_STUDS - 1e-6);
-			expect(margin).toBeLessThan(PEDESTAL_MARGIN_STUDS + 1);
-		}
+	it("starts a whole number of studs from a seam, so its studs line up with the ground's", () => {
+		const topLeft = pedestalX(1) - (PEDESTAL_STUDS * GROUND_STUD_SPACING) / 2;
+		// Seams are a whole number of bricks from the middle, moved by groundShift.
+		const bricks = topLeft / GROUND_BRICK_WIDTH - groundShift(CHARACTER_COUNT) + 0.5;
+		const studs = (bricks * GROUND_BRICK_WIDTH) / GROUND_STUD_SPACING;
+		expect(studs - Math.round(studs)).toBeCloseTo(0);
+	});
+
+	it('scales with the screen', () => {
+		expect(pedestalX(1000)).toBeCloseTo(pedestalX(1) * 1000);
 	});
 });
 
 describe('isOverPedestal', () => {
-	const pedestal = pedestalX(2000, 1000);
+	const pedestal = pedestalX(1000);
 	const halfWidth = (PEDESTAL_WIDTH * 1000) / 2;
 
 	it('is true from edge to edge of the pedestal', () => {
 		// A hair inside each edge, since the width isn't a round number of pixels.
-		expect(isOverPedestal(pedestal, 2000, 1000)).toBe(true);
-		expect(isOverPedestal(pedestal - halfWidth + 0.001, 2000, 1000)).toBe(true);
-		expect(isOverPedestal(pedestal + halfWidth - 0.001, 2000, 1000)).toBe(true);
+		expect(isOverPedestal(pedestal, 1000)).toBe(true);
+		expect(isOverPedestal(pedestal - halfWidth + 0.001, 1000)).toBe(true);
+		expect(isOverPedestal(pedestal + halfWidth - 0.001, 1000)).toBe(true);
 	});
 
 	it('is false just past either edge', () => {
-		expect(isOverPedestal(pedestal - halfWidth - 1, 2000, 1000)).toBe(false);
-		expect(isOverPedestal(pedestal + halfWidth + 1, 2000, 1000)).toBe(false);
+		expect(isOverPedestal(pedestal - halfWidth - 1, 1000)).toBe(false);
+		expect(isOverPedestal(pedestal + halfWidth + 1, 1000)).toBe(false);
 	});
 });
 

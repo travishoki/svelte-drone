@@ -1,10 +1,14 @@
+import { CHARACTER_COUNT } from './lego-friend.constants';
+
 /**
- * The page is laid out around a center line halfway down the screen. Every size here is a
- * fraction of the screen's height (so 0.2 means 20% of it), which keeps the whole scene in
- * proportion on any screen. In CSS, multiply by 100 and use `dvh` units.
+ * The page is laid out around a center line halfway down the screen. Every size here is in
+ * units, set by the screen's width: the scene is SCENE_BRICKS ground bricks wide and fills
+ * the screen's width (up to SCENE_MAX_WIDTH), so one unit is that width divided by
+ * SCENE_WIDTH (see sceneUnit in layout.utils.ts). That keeps the whole scene in proportion
+ * and on screen at any width. In CSS, use units() from layout.utils.ts.
  */
 
-/** Height of each LEGO character: one fifth of the screen. */
+/** Height of each LEGO character, in units. */
 export const CHARACTER_HEIGHT = 1 / 5;
 
 /** Width of each LEGO character, from the shape of its drawing (188 wide by 342 tall). */
@@ -83,15 +87,23 @@ export const TRASH_DROP = TRASH_HEIGHT * (8 / 428);
 export const TRASH_SINK = CHARACTER_HEIGHT - TRASH_HEIGHT * (1 - TRASH_RIM_DEPTH) + TRASH_DROP;
 
 /**
- * How many whole studs of the ground are between the screen's left edge and the trash
- * can's lid. The ground's studs are lined up on the middle of the screen, so the
- * screen's edges rarely land on a whole stud; the trash can sits this many studs in from
- * the first full one, which lines its studs up over the ground's.
+ * How many studs of empty ground are between the line-up and the trash can on the left,
+ * and between the line-up and the pedestal on the right, counted from the end of the
+ * outermost character's brick.
  */
-export const TRASH_MARGIN_STUDS = 1;
+export const LINE_UP_GAP_STUDS = 2;
 
-/** How far the middle of the trash can (and its lid) is right of the screen's first full stud. */
-export const TRASH_INSET = (TRASH_MARGIN_STUDS + TRASH_LID_STUDS / 2) * GROUND_STUD_SPACING;
+/**
+ * How far the trash can and pedestal start from the middle of the screen: past the
+ * characters, who stand one to a brick centered on the middle (so the last one's brick ends
+ * CHARACTER_COUNT / 2 bricks out), and the gap. That's always a whole number of studs from
+ * a seam, so their studs line up with the ground's.
+ */
+export const LINE_UP_EDGE =
+	(CHARACTER_COUNT / 2) * GROUND_BRICK_WIDTH + LINE_UP_GAP_STUDS * GROUND_STUD_SPACING;
+
+/** How far the middle of the trash can is left of the middle of the screen: its lid ends at LINE_UP_EDGE. */
+export const TRASH_CENTER = LINE_UP_EDGE + (TRASH_LID_STUDS / 2) * GROUND_STUD_SPACING;
 
 /** How many studs wide the pedestal's top slab is. */
 export const PEDESTAL_STUDS = 6;
@@ -116,16 +128,20 @@ export const PEDESTAL_DROP = PEDESTAL_HEIGHT * (2 / 100);
  */
 export const PEDESTAL_STAND_HEIGHT = PEDESTAL_HEIGHT * (96 / 100);
 
+/** How far the middle of the pedestal is right of the middle of the screen: its top starts at LINE_UP_EDGE. */
+export const PEDESTAL_CENTER = LINE_UP_EDGE + (PEDESTAL_STUDS / 2) * GROUND_STUD_SPACING;
+
+/** Widest the scene gets, in pixels: on wider screens it stops growing and stays centered. */
+export const SCENE_MAX_WIDTH = 1280;
+
 /**
- * How many whole studs of the ground are between the pedestal's top and the screen's right
- * edge, matching the trash can's margin so the two mirror each other.
+ * How many units wide the scene is: out to the pedestal's far edge (the wider of the two
+ * ends), doubled so the scene stays centered.
  */
-export const PEDESTAL_MARGIN_STUDS = TRASH_MARGIN_STUDS;
+export const SCENE_WIDTH = 2 * (LINE_UP_EDGE + PEDESTAL_STUDS * GROUND_STUD_SPACING);
 
-/** How far the middle of the pedestal is left of the screen's last full stud. */
-export const PEDESTAL_INSET = (PEDESTAL_MARGIN_STUDS + PEDESTAL_STUDS / 2) * GROUND_STUD_SPACING;
-
-/** Turns a fraction of the screen height into a CSS length, e.g. 0.2 → "20dvh". */
-export function dvh(fraction: number) {
-	return `${fraction * 100}dvh`;
-}
+/**
+ * How many ground bricks wide the scene is: the line-up of characters (a brick each), the
+ * 2-stud gaps and the pedestal at each end. With four characters it's 8.
+ */
+export const SCENE_BRICKS = SCENE_WIDTH / GROUND_BRICK_WIDTH;

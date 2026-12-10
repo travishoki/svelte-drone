@@ -95,13 +95,13 @@ export class Scene {
 	/** Whether the middle of the drone is over the trash can. */
 	get overTrash() {
 		const drone = this.#drone;
-		return isOverTrash(drone.x, drone.containerWidth, drone.containerHeight);
+		return isOverTrash(drone.x, drone.unit);
 	}
 
 	/** Whether the middle of the drone is over the pedestal. */
 	get overPedestal() {
 		const drone = this.#drone;
-		return isOverPedestal(drone.x, drone.containerWidth, drone.containerHeight);
+		return isOverPedestal(drone.x, drone.unit);
 	}
 
 	/** Whether the main character has been hired: landed on top of the pedestal. */
@@ -180,13 +180,13 @@ export class Scene {
 		if (this.carried) return;
 
 		const drone = this.#drone;
-		const screenHeight = drone.containerHeight;
+		const unit = drone.unit;
 		const standing = this.characters.filter((character) => character.standsOn === 'ground');
-		const under = characterUnder(standing, drone.x / screenHeight, CHARACTER_WIDTH / 2);
+		const under = characterUnder(standing, drone.x / unit, CHARACTER_WIDTH / 2);
 		if (!under) return;
 
 		// Starts the character where it stood, then slides it under the middle of the drone.
-		under.offset = under.x * screenHeight - drone.x;
+		under.offset = under.x * unit - drone.x;
 		under.tilt = 0;
 		this.#carriedId = under.id;
 	}
@@ -211,20 +211,20 @@ export class Scene {
 		this.#carriedId = null;
 
 		const drone = this.#drone;
-		const screenHeight = drone.containerHeight;
+		const unit = drone.unit;
 		// Where the character was hanging, in pixels from the center.
 		const hangingX = drone.x + carried.offset;
 
 		if (this.overTrash) {
 			// Lands in the middle of the trash can, drifting over from where it was let go.
 			carried.standsOn = 'trash';
-			carried.offset = hangingX - trashX(drone.containerWidth, screenHeight);
+			carried.offset = hangingX - trashX(unit);
 		} else if (this.overPedestal) {
 			// Lands on top of the pedestal, in the middle, the same way.
 			carried.standsOn = 'pedestal';
-			carried.offset = hangingX - pedestalX(drone.containerWidth, screenHeight);
+			carried.offset = hangingX - pedestalX(unit);
 		} else {
-			carried.x = hangingX / screenHeight;
+			carried.x = hangingX / unit;
 			carried.offset = 0;
 		}
 
@@ -240,7 +240,7 @@ export class Scene {
 	 * is placed, sends the drone home. Call once per animation frame.
 	 */
 	update(seconds: number) {
-		const gravity = GRAVITY * this.#drone.containerHeight;
+		const gravity = GRAVITY * this.#drone.unit;
 		for (const character of this.characters) {
 			character.offset = approach(character.offset, 0, SETTLE_RATE, seconds);
 			character.tilt = approach(character.tilt, 0, SETTLE_RATE, seconds);
@@ -274,12 +274,12 @@ export class Scene {
 	 * trash can, and above it (so negative) on top of the pedestal.
 	 */
 	#sink(character: Character) {
-		const screenHeight = this.#drone.containerHeight;
+		const unit = this.#drone.unit;
 		switch (character.standsOn) {
 			case 'trash':
-				return TRASH_SINK * screenHeight;
+				return TRASH_SINK * unit;
 			case 'pedestal':
-				return -PEDESTAL_STAND_HEIGHT * screenHeight;
+				return -PEDESTAL_STAND_HEIGHT * unit;
 			default:
 				return 0;
 		}
@@ -299,7 +299,7 @@ export class Scene {
 			);
 		}
 
-		const x = drone.x + character.offset - character.x * drone.containerHeight;
+		const x = drone.x + character.offset - character.x * drone.unit;
 		// At the bottom of a dive the drone's bottom is level with the characters' heads.
 		const y = drone.y - drone.maxY;
 		return moveAndTilt(x, y, drone.tilt);

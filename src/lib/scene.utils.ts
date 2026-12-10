@@ -1,9 +1,8 @@
 import {
 	FRIEND_SPACING,
-	GROUND_STUD_SPACING,
-	PEDESTAL_INSET,
+	PEDESTAL_CENTER,
 	PEDESTAL_WIDTH,
-	TRASH_INSET,
+	TRASH_CENTER,
 	TRASH_WIDTH
 } from './layout.constants';
 import type { Placement } from './lego-friend.utils';
@@ -29,18 +28,6 @@ export function characterUnder<T extends { x: number }>(
 }
 
 /**
- * How far the screen's last full stud of the ground is from the middle of the screen, in
- * pixels: half its width rounded down to a whole number of studs. The ground's studs are
- * lined up on the middle, so this is the same on both sides. (A hair is added first so a
- * half-width that's exactly a whole number of studs isn't rounded down a stud by a rounding
- * error; CSS rounds it the same way in STUDS_FROM_MIDDLE on the page.)
- */
-export function studsFromMiddle(screenWidth: number, screenHeight: number) {
-	const stud = GROUND_STUD_SPACING * screenHeight;
-	return Math.floor(screenWidth / 2 / stud + 1e-9) * stud;
-}
-
-/**
  * How far the ground's bricks are shifted right, in bricks, so every character stands in
  * the middle of a brick of its own. The characters are spaced a brick apart around the
  * middle of the screen: an odd number of them puts one right in the middle, so a brick is
@@ -54,10 +41,10 @@ export function groundShift(characterCount: number) {
 
 /**
  * Where the middle of the trash can is, in pixels from the center of the screen (it's on
- * the left, so negative). It's lined up with the ground's studs, near the left edge.
+ * the left, so negative): ending a brick before the first character's.
  */
-export function trashX(screenWidth: number, screenHeight: number) {
-	return -studsFromMiddle(screenWidth, screenHeight) + TRASH_INSET * screenHeight;
+export function trashX(unit: number) {
+	return -TRASH_CENTER * unit;
 }
 
 /**
@@ -73,27 +60,26 @@ export function fall(height: number, speed: number, gravity: number, seconds: nu
 
 /**
  * Where the middle of the pedestal is, in pixels from the center of the screen (it's on the
- * right, so positive). It's lined up with the ground's studs, near the right edge,
- * mirroring the trash can.
+ * right, so positive): starting a brick after the last character's.
  */
-export function pedestalX(screenWidth: number, screenHeight: number) {
-	return studsFromMiddle(screenWidth, screenHeight) - PEDESTAL_INSET * screenHeight;
+export function pedestalX(unit: number) {
+	return PEDESTAL_CENTER * unit;
 }
 
 /**
  * Whether sideways position `x` (pixels from the center) is over the trash can, which
  * counts from edge to edge of the can.
  */
-export function isOverTrash(x: number, screenWidth: number, screenHeight: number) {
-	return Math.abs(x - trashX(screenWidth, screenHeight)) <= (TRASH_WIDTH * screenHeight) / 2;
+export function isOverTrash(x: number, unit: number) {
+	return Math.abs(x - trashX(unit)) <= (TRASH_WIDTH * unit) / 2;
 }
 
 /**
  * Whether sideways position `x` (pixels from the center) is over the pedestal, which
  * counts from edge to edge of its top.
  */
-export function isOverPedestal(x: number, screenWidth: number, screenHeight: number) {
-	return Math.abs(x - pedestalX(screenWidth, screenHeight)) <= (PEDESTAL_WIDTH * screenHeight) / 2;
+export function isOverPedestal(x: number, unit: number) {
+	return Math.abs(x - pedestalX(unit)) <= (PEDESTAL_WIDTH * unit) / 2;
 }
 
 /**

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Scene } from './scene.svelte';
 import { pedestalX, trashX } from './scene.utils';
 import { Drone } from './drone.svelte';
+import { sceneUnit } from './layout.utils';
 import {
 	CHARACTER_HEIGHT,
 	CHARACTER_WIDTH,
@@ -11,15 +12,21 @@ import {
 } from './layout.constants';
 
 const SCREEN_WIDTH = 2000;
-const SCREEN_HEIGHT = 1000;
+/** How many pixels one unit of the layout is on this screen. */
+const UNIT = sceneUnit(SCREEN_WIDTH);
 /** Pixels between neighboring characters on this screen. */
-const SPACING = FRIEND_SPACING * SCREEN_HEIGHT;
+const SPACING = FRIEND_SPACING * UNIT;
 /** Where the trash can is on this screen. */
-const TRASH = trashX(SCREEN_WIDTH, SCREEN_HEIGHT);
+const TRASH = trashX(UNIT);
 /** How far a character sinks below the ground inside the trash can on this screen. */
-const SINK = TRASH_SINK * SCREEN_HEIGHT;
+const SINK = TRASH_SINK * UNIT;
 /** Where the pedestal is on this screen. */
-const PEDESTAL = pedestalX(SCREEN_WIDTH, SCREEN_HEIGHT);
+const PEDESTAL = pedestalX(UNIT);
+/**
+ * An empty spot on the ground, two places left of the middle: past the line-up, well clear
+ * of the trash can (near the left edge) and the pedestal (just right of the line-up).
+ */
+const EMPTY = -2 * SPACING;
 /** Length of one animation frame at 60 frames per second. */
 const FRAME = 1 / 60;
 
@@ -27,7 +34,6 @@ const FRAME = 1 / 60;
 function makeScene() {
 	const drone = new Drone();
 	drone.containerWidth = SCREEN_WIDTH;
-	drone.containerHeight = SCREEN_HEIGHT;
 	drone.width = 100;
 
 	const scene = new Scene(drone);
@@ -97,7 +103,7 @@ describe('Scene', () => {
 
 	it('picks up a character within half its width of the drone', () => {
 		const { drone, scene } = makeScene();
-		flyTo(drone, scene, SPACING + (CHARACTER_WIDTH * SCREEN_HEIGHT) / 2 - 10);
+		flyTo(drone, scene, SPACING + (CHARACTER_WIDTH * UNIT) / 2 - 10);
 		dive(drone, scene);
 		expect(scene.carried?.id).toBe('black');
 	});
@@ -106,7 +112,7 @@ describe('Scene', () => {
 		const { drone, scene } = makeScene();
 		flyTo(drone, scene, SPACING);
 		dive(drone, scene);
-		flyTo(drone, scene, 2 * SPACING);
+		flyTo(drone, scene, EMPTY);
 
 		const carried = scene.carried!;
 		expect(carried.id).toBe('black');
@@ -129,7 +135,7 @@ describe('Scene', () => {
 	it('drops a released character straight down to the ground where it was let go', () => {
 		const { drone, scene } = makeScene();
 		dive(drone, scene);
-		flyTo(drone, scene, 2 * SPACING);
+		flyTo(drone, scene, EMPTY);
 		run(drone, scene, 1);
 
 		expect(scene.keyDown(' ')).toBe(true);
@@ -137,7 +143,7 @@ describe('Scene', () => {
 		expect(scene.carried).toBeUndefined();
 		expect(me.standsOn).toBe('ground');
 		// It stays right under where the drone let go...
-		expect(me.x * SCREEN_HEIGHT).toBeCloseTo(drone.x);
+		expect(me.x * UNIT).toBeCloseTo(drone.x);
 		// ...starting up at the drone and falling to the ground.
 		expect(me.height).toBeCloseTo(drone.maxY);
 		run(drone, scene, 0.1);
@@ -150,7 +156,7 @@ describe('Scene', () => {
 	it('can pick a dropped character up again from where it landed', () => {
 		const { drone, scene } = makeScene();
 		dive(drone, scene);
-		flyTo(drone, scene, 2 * SPACING);
+		flyTo(drone, scene, EMPTY);
 		scene.keyDown(' ');
 		run(drone, scene, 2);
 
@@ -214,7 +220,7 @@ describe('Scene', () => {
 
 	it('sinks a trashed character just far enough to hide its head', () => {
 		expect(SINK).toBeGreaterThan(0);
-		expect(SINK).toBeLessThan(CHARACTER_HEIGHT * SCREEN_HEIGHT * 0.2);
+		expect(SINK).toBeLessThan(CHARACTER_HEIGHT * UNIT * 0.2);
 	});
 
 	it("doesn't clip characters standing on the ground", () => {
@@ -298,7 +304,7 @@ describe('Scene', () => {
 		expect(me.height).toBeGreaterThan(0);
 
 		run(drone, scene, 2);
-		const top = -PEDESTAL_STAND_HEIGHT * SCREEN_HEIGHT;
+		const top = -PEDESTAL_STAND_HEIGHT * UNIT;
 		expect(scene.transform(me)).toBe(`translate(0px, ${top}px) rotate(0deg)`);
 		expect(scene.clip(me)).toBe('none');
 		expect(scene.trashOpen).toBe(false);
@@ -386,7 +392,7 @@ describe('Scene', () => {
 
 		// A friend dropped on the ground doesn't count.
 		pickUpRed(drone, scene);
-		flyTo(drone, scene, SPACING * 2);
+		flyTo(drone, scene, EMPTY);
 		scene.keyDown(' ');
 		run(drone, scene, 2);
 		expect(scene.goodChoices).toBe(0);
@@ -437,7 +443,7 @@ describe('Scene', () => {
 	it("doesn't count anyone as hired when they're dropped somewhere else", () => {
 		const { drone, scene } = makeScene();
 		dive(drone, scene);
-		flyTo(drone, scene, SPACING * 2);
+		flyTo(drone, scene, EMPTY);
 		scene.keyDown(' ');
 		run(drone, scene, 2);
 		expect(scene.hired).toBe(false);
@@ -460,7 +466,7 @@ describe('Scene', () => {
 		expect(scene.badChoices).toBe(2);
 
 		// Away from the pedestal, Space lets go as usual, and that's not a bad choice.
-		flyTo(drone, scene, SPACING * 2);
+		flyTo(drone, scene, EMPTY);
 		scene.keyDown(' ');
 		expect(scene.carried).toBeUndefined();
 		expect(scene.badChoices).toBe(2);

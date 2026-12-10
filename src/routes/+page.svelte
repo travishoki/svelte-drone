@@ -10,17 +10,16 @@
 		GROUND_BRICK_WIDTH,
 		GROUND_HEIGHT,
 		GROUND_STUD_HEIGHT,
-		GROUND_STUD_SPACING,
 		PEDESTAL_DROP,
 		PEDESTAL_HEIGHT,
-		PEDESTAL_INSET,
+		PEDESTAL_CENTER,
 		PEDESTAL_WIDTH,
-		TRASH_INSET,
+		TRASH_CENTER,
 		TRASH_DROP,
 		TRASH_HEIGHT,
-		TRASH_WIDTH,
-		dvh
+		TRASH_WIDTH
 	} from '#lib/layout.constants.ts';
+	import { UNIT_CSS, units } from '#lib/layout.utils.ts';
 	import KeyGuide from '#lib/components/KeyGuide.svelte';
 	import LegoChampion from '#lib/components/LegoChampion.svelte';
 	import LegoClaw from '#lib/components/LegoClaw.svelte';
@@ -33,7 +32,7 @@
 	import Pedestal from '#lib/components/Pedestal.svelte';
 	import { CHARACTER_FADE_DURATION } from '#lib/lego-friend.constants.ts';
 	import { arrangeCharacters } from '#lib/lego-friend.utils.ts';
-	import { OTHER_APPLICANTS } from '#lib/lego-friend.constants.ts';
+	import { CHARACTER_COUNT } from '#lib/lego-friend.constants.ts';
 	import { groundShift, isHired } from '#lib/scene.utils.ts';
 	import { onMount, untrack } from 'svelte';
 	import { BAD_CHOICE_SAYINGS, GOOD_CHOICE_SAYINGS } from '#lib/sayings.constants.ts';
@@ -50,25 +49,25 @@
 
 	/*
 	 * Layout: the page is one screen tall, so `50%` is the center line halfway down it.
-	 * Every size is a share of the screen's height (see layout.constants.ts), so the scene
-	 * keeps its proportions on any screen. The drone's bottom sits one character above the
+	 * Every size is in units set by the screen's width (see layout.constants.ts), so the
+	 * scene keeps its proportions and fits on any screen. The drone's bottom sits one character above the
 	 * line and the characters' heads start half a character below it (plus a touch, so their
 	 * shoes sit snug on the bricks); a dive covers both, landing the drone on the main
 	 * character's head. Plain CSS, so it's right from the very first paint.
 	 */
-	const DRONE_BOTTOM = `calc(50% + ${dvh(DRONE_GAP)})`;
-	const CHARACTER_TOP = `calc(50% + ${dvh(CHARACTER_GAP + CHARACTER_DROP)})`;
+	const DRONE_BOTTOM = `calc(50% + ${units(DRONE_GAP)})`;
+	const CHARACTER_TOP = `calc(50% + ${units(CHARACTER_GAP + CHARACTER_DROP)})`;
 	/**
 	 * The trash can stands on the same ground as the characters, near the left edge,
 	 * lowered a touch so it sits snug on the bricks.
 	 */
-	const TRASH_TOP = `calc(50% + ${dvh(CHARACTER_GAP + CHARACTER_HEIGHT - TRASH_HEIGHT + TRASH_DROP)})`;
+	const TRASH_TOP = `calc(50% + ${units(CHARACTER_GAP + CHARACTER_HEIGHT - TRASH_HEIGHT + TRASH_DROP)})`;
 	/** The ground everyone stands on starts where the characters' feet are. */
-	const GROUND_TOP = `calc(50% + ${dvh(CHARACTER_GAP + CHARACTER_HEIGHT)})`;
+	const GROUND_TOP = `calc(50% + ${units(CHARACTER_GAP + CHARACTER_HEIGHT)})`;
 	/** The "Powered by" line sits under the ground. */
-	const CREDITS_TOP = `calc(50% + ${dvh(CHARACTER_GAP + CHARACTER_HEIGHT + GROUND_HEIGHT)})`;
+	const CREDITS_TOP = `calc(50% + ${units(CHARACTER_GAP + CHARACTER_HEIGHT + GROUND_HEIGHT)})`;
 	/** The pedestal stands on the same ground too, near the right edge, also lowered a touch. */
-	const PEDESTAL_TOP = `calc(50% + ${dvh(CHARACTER_GAP + CHARACTER_HEIGHT - PEDESTAL_HEIGHT + PEDESTAL_DROP)})`;
+	const PEDESTAL_TOP = `calc(50% + ${units(CHARACTER_GAP + CHARACTER_HEIGHT - PEDESTAL_HEIGHT + PEDESTAL_DROP)})`;
 
 	/*
 	 * The characters, in a random order. The page is built once ahead of
@@ -77,16 +76,11 @@
 	 * would briefly see one order, then watch the characters swap places.
 	 */
 	/**
-	 * How far the screen's last full stud of the ground is from the middle, in CSS: half the
-	 * screen's width rounded down to whole studs. The ground's studs are lined up on the
-	 * middle, so it's the same on both sides (studsFromMiddle in scene.utils.ts works it out
-	 * the same way for the game).
+	 * CSS `left` for the middle of the trash can and of the pedestal, a brick out from either
+	 * end of the line-up (trashX and pedestalX in scene.utils.ts match these for the game).
 	 */
-	const STUDS_FROM_MIDDLE = `round(down, 50%, ${dvh(GROUND_STUD_SPACING)})`;
-
-	/** CSS `left` for the middle of the trash can and of the pedestal, lined up with the ground's studs. */
-	const TRASH_LEFT = `calc(50% - ${STUDS_FROM_MIDDLE} + ${dvh(TRASH_INSET)})`;
-	const PEDESTAL_LEFT = `calc(50% + ${STUDS_FROM_MIDDLE} - ${dvh(PEDESTAL_INSET)})`;
+	const TRASH_LEFT = `calc(50% - ${units(TRASH_CENTER)})`;
+	const PEDESTAL_LEFT = `calc(50% + ${units(PEDESTAL_CENTER)})`;
 
 	/** CSS `left` for where a character stands: its own spot, or the middle of the trash can or pedestal. */
 	function standingLeft(character: Character) {
@@ -96,7 +90,7 @@
 			case 'pedestal':
 				return PEDESTAL_LEFT;
 			default:
-				return `calc(50% + ${dvh(character.x)})`;
+				return `calc(50% + ${units(character.x)})`;
 		}
 	}
 
@@ -116,9 +110,9 @@
 	 * target for them, red if it's the wrong one.
 	 */
 	const SUCCESS_GLOW =
-		'[filter:drop-shadow(0_0_0.4dvh_rgb(34_197_94))_drop-shadow(0_0_1.2dvh_rgb(34_197_94))_drop-shadow(0_0_2.4dvh_rgb(34_197_94))]';
+		'[filter:drop-shadow(0_0_calc(var(--unit)*0.004)_rgb(34_197_94))_drop-shadow(0_0_calc(var(--unit)*0.012)_rgb(34_197_94))_drop-shadow(0_0_calc(var(--unit)*0.024)_rgb(34_197_94))]';
 	const ERROR_GLOW =
-		'[filter:drop-shadow(0_0_0.4dvh_rgb(239_68_68))_drop-shadow(0_0_1.2dvh_rgb(239_68_68))_drop-shadow(0_0_2.4dvh_rgb(239_68_68))]';
+		'[filter:drop-shadow(0_0_calc(var(--unit)*0.004)_rgb(239_68_68))_drop-shadow(0_0_calc(var(--unit)*0.012)_rgb(239_68_68))_drop-shadow(0_0_calc(var(--unit)*0.024)_rgb(239_68_68))]';
 	/** How quickly a glow comes and goes. */
 	const GLOW_TRANSITION = 'transition-[filter] duration-200';
 
@@ -194,17 +188,16 @@
 <!-- The keys fly the drone until everyone is placed; then the key listeners come off. -->
 <svelte:window
 	bind:innerWidth={drone.containerWidth}
-	bind:innerHeight={drone.containerHeight}
 	onkeydown={scene.allPlaced ? undefined : handleKeydown}
 	onkeyup={scene.allPlaced ? undefined : handleKeyup}
 	onblur={() => drone.releaseAll()}
 />
 
-<div class="relative h-dvh w-full">
+<div class="relative h-dvh w-full" style:--unit={UNIT_CSS}>
 	<div
 		class="absolute left-1/2 -translate-x-1/2"
 		style:bottom={DRONE_BOTTOM}
-		style:width={dvh(DRONE_WIDTH)}
+		style:width={units(DRONE_WIDTH)}
 	>
 		<img
 			src="/lego-drone.svg"
@@ -224,11 +217,11 @@
 	     pedestal stand on the bricks, among the studs. -->
 	<div
 		class="pointer-events-none absolute inset-x-0 bg-[url(/lego-ground.svg)] bg-repeat-x"
-		style:top="calc({GROUND_TOP} - {dvh(GROUND_STUD_HEIGHT)})"
-		style:height={dvh(GROUND_HEIGHT + GROUND_STUD_HEIGHT)}
-		style:background-size="{dvh(GROUND_BRICK_WIDTH)} 100%"
-		style:background-position-x="calc(50% + {dvh(
-			GROUND_BRICK_WIDTH * groundShift(OTHER_APPLICANTS + 1)
+		style:top="calc({GROUND_TOP} - {units(GROUND_STUD_HEIGHT)})"
+		style:height={units(GROUND_HEIGHT + GROUND_STUD_HEIGHT)}
+		style:background-size="{units(GROUND_BRICK_WIDTH)} 100%"
+		style:background-position-x="calc(50% + {units(
+			GROUND_BRICK_WIDTH * groundShift(CHARACTER_COUNT)
 		)})"
 	></div>
 
@@ -248,9 +241,9 @@
 	     character can be hired. -->
 	<Pedestal
 		class="pointer-events-none absolute -translate-x-1/2 {targetClasses('pedestal')}"
-		style="top: {PEDESTAL_TOP}; left: {PEDESTAL_LEFT}; width: {dvh(PEDESTAL_WIDTH)}; height: {dvh(
-			PEDESTAL_HEIGHT
-		)}"
+		style="top: {PEDESTAL_TOP}; left: {PEDESTAL_LEFT}; width: {units(
+			PEDESTAL_WIDTH
+		)}; height: {units(PEDESTAL_HEIGHT)}"
 	/>
 
 	<!--
@@ -265,7 +258,7 @@
 			class="pointer-events-none absolute origin-top -translate-x-1/2"
 			style:top={CHARACTER_TOP}
 			style:left={standingLeft(character)}
-			style:height={dvh(CHARACTER_HEIGHT)}
+			style:height={units(CHARACTER_HEIGHT)}
 			style:transform={scene.transform(character)}
 			style:clip-path={scene.clip(character)}
 			in:fade={{ duration: CHARACTER_FADE_DURATION }}
@@ -297,7 +290,7 @@
 	<div
 		class="pointer-events-none absolute left-1/2 -translate-x-1/2"
 		style:bottom={DRONE_BOTTOM}
-		style:width={dvh(DRONE_WIDTH)}
+		style:width={units(DRONE_WIDTH)}
 	>
 		<div class="relative aspect-[476/176] w-full" style:transform={droneTransform}>
 			<LegoClaw closed={scene.carried !== undefined} class="absolute top-0 left-0 w-full" />
@@ -311,7 +304,7 @@
 	<LegoTrash
 		open={scene.trashOpen}
 		class="pointer-events-none absolute -translate-x-1/2 {targetClasses('trash')}"
-		style="top: {TRASH_TOP}; left: {TRASH_LEFT}; width: {dvh(TRASH_WIDTH)}; height: {dvh(
+		style="top: {TRASH_TOP}; left: {TRASH_LEFT}; width: {units(TRASH_WIDTH)}; height: {units(
 			TRASH_HEIGHT
 		)}"
 	/>

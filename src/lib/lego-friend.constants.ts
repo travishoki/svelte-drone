@@ -18,5 +18,8 @@ export const FRIEND_HAIRS: readonly HairColor[] = ['red', 'black', 'blonde', 'br
  */
 export const OTHER_APPLICANTS: 0 | 1 | 2 | 3 | 4 = 3;
 
+/** How many characters there are: the other applicants and the main character. */
+export const CHARACTER_COUNT = OTHER_APPLICANTS + 1;
+
 /** Milliseconds the characters (the main one and the friends) take to fade in when the page loads. */
 export const CHARACTER_FADE_DURATION = 400;
