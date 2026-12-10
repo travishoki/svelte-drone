@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { Drone } from '#lib/drone.svelte.ts';
+	import LegoFriend from '#lib/components/LegoFriend.svelte';
+	import { FRIEND_SPACING, FRIENDS } from '#lib/lego-friend.constants.ts';
 
 	const MS_PER_SECOND = 1000;
 
@@ -56,4 +58,13 @@
 		class="pointer-events-none absolute left-1/2 h-60 max-w-none -translate-x-1/2"
 		style:top="{droneHeight + drone.maxY}px"
 	/>
+
+	<!-- Friends in grey shirts, spaced evenly on either side, standing on the same ground. -->
+	{#each FRIENDS as friend (friend.slot)}
+		<LegoFriend
+			hair={friend.hair}
+			class="pointer-events-none absolute h-60 w-auto max-w-none -translate-x-1/2"
+			style="top: {droneHeight + drone.maxY}px; left: calc(50% + {friend.slot * FRIEND_SPACING}px)"
+		/>
+	{/each}
 </div>
