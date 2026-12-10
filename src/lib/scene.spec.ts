@@ -341,6 +341,15 @@ describe('Scene', () => {
 		expect(scene.allPlaced).toBe(false);
 		run(drone, scene, 2);
 		expect(scene.allPlaced).toBe(true);
+
+		// The game is over: the drone flies back to the middle and keys do nothing.
+		expect(drone.homing).toBe(true);
+		run(drone, scene, 3);
+		expect(drone.x).toBe(0);
+		expect(scene.keyDown('ArrowLeft')).toBe(false);
+		expect(scene.keyDown(' ')).toBe(false);
+		run(drone, scene, 1);
+		expect(drone.x).toBe(0);
 	});
 
 	it("doesn't count anyone as hired when they're dropped somewhere else", () => {

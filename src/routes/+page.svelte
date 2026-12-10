@@ -127,11 +127,12 @@
 	});
 </script>
 
+<!-- The keys fly the drone until everyone is placed; then the key listeners come off. -->
 <svelte:window
 	bind:innerWidth={drone.containerWidth}
 	bind:innerHeight={drone.containerHeight}
-	onkeydown={handleKeydown}
-	onkeyup={handleKeyup}
+	onkeydown={scene.allPlaced ? undefined : handleKeydown}
+	onkeyup={scene.allPlaced ? undefined : handleKeyup}
 	onblur={() => drone.releaseAll()}
 />
 

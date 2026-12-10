@@ -20,7 +20,8 @@ export type Direction = -1 | 1;
  * Position of a drone in a container. `x` is the offset from the horizontal center;
  * `y` is how far it has dropped below where it started. Holding a left or right key
  * glides the drone sideways and tips it toward that direction. A dive animates the
- * drone down to its low point, then back up to where it started.
+ * drone down to its low point, then back up to where it started. Once sent home, it flies
+ * back to the center on its own and stops taking keys.
  */
 export class Drone {
 	/** Width of the area the drone flies in. */
@@ -35,6 +36,7 @@ export class Drone {
 	#tilt = $state(0);
 
 	#phase: Phase = 'idle';
+	#homing = $state(false);
 	#elapsed = 0;
 	#fromY = 0;
 
@@ -63,6 +65,21 @@ export class Drone {
 		return this.#phase;
 	}
 
+	/** Whether the drone has been sent home, so it flies itself and ignores keys. */
+	get homing() {
+		return this.#homing;
+	}
+
+	/**
+	 * Sends the drone back to the center: it lets go of every key, glides there at its usual
+	 * speed, tipping the way it goes, and levels out once it arrives. From then on it
+	 * ignores keys. Calling it again does nothing.
+	 */
+	flyHome() {
+		this.#homing = true;
+		this.releaseAll();
+	}
+
 	/** Starts a dive from wherever the drone is. Does nothing if it's already heading down. */
 	dive() {
 		if (this.#phase === 'diving') return;
@@ -76,7 +93,7 @@ export class Drone {
 	 */
 	keyDown(key: string, repeat = false): boolean {
 		const action = actionForKey(key);
-		if (action === null) return false;
+		if (action === null || this.#homing) return false;
 
 		if (action === 'dive') {
 			if (!repeat) this.dive();
@@ -109,8 +126,13 @@ export class Drone {
 		return landed;
 	}
 
-	/** The direction of the most recent held sideways key, or 0 if there's none or it's blocked by an edge. */
+	/**
+	 * The direction of the most recent held sideways key, or 0 if there's none or it's
+	 * blocked by an edge. When homing, the direction of the center, or 0 once there.
+	 */
 	#movingDirection(): Direction | 0 {
+		if (this.#homing) return this.x === 0 ? 0 : this.x > 0 ? -1 : 1;
+
 		const held = this.#heldSideways.at(-1);
 		if (!held) return 0;
 
@@ -119,7 +141,10 @@ export class Drone {
 
 	#updateSideways(direction: Direction | 0, seconds: number) {
 		if (direction === 0) return;
-		this.#x = clamp(this.x + direction * SIDEWAYS_SPEED * seconds, -this.maxX, this.maxX);
+		const next = this.x + direction * SIDEWAYS_SPEED * seconds;
+		// Heading home, stop right at the center instead of overshooting it.
+		const overshot = this.#homing && Math.sign(next) !== Math.sign(this.x);
+		this.#x = overshot ? 0 : clamp(next, -this.maxX, this.maxX);
 	}
 
 	/** Moves the dive along. Returns true if it just reached its low point. */

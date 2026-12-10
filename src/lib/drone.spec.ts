@@ -287,3 +287,46 @@ describe('Drone tilt', () => {
 		expect(drone.tilt).toBe(0);
 	});
 });
+
+describe('Drone flying home', () => {
+	it('flies back to the center on its own and stops there', () => {
+		const drone = makeDrone();
+		drone.keyDown('ArrowRight');
+		run(drone, 0.3);
+		drone.keyUp('ArrowRight');
+		expect(drone.x).toBeGreaterThan(0);
+
+		drone.flyHome();
+		run(drone, 0.1);
+		// On its way, tipping toward the center.
+		expect(drone.x).toBeGreaterThan(0);
+		expect(drone.tilt).toBeLessThan(0);
+
+		run(drone, 1);
+		expect(drone.x).toBe(0);
+		expect(drone.homing).toBe(true);
+		run(drone, 1);
+		expect(drone.x).toBe(0);
+		expect(drone.tilt).toBeCloseTo(0);
+	});
+
+	it('flies home from the left as well', () => {
+		const drone = makeDrone();
+		drone.keyDown('ArrowLeft');
+		run(drone, 0.3);
+		drone.flyHome();
+		run(drone, 1);
+		expect(drone.x).toBe(0);
+	});
+
+	it('lets go of held keys and ignores new ones', () => {
+		const drone = makeDrone();
+		drone.keyDown('ArrowRight');
+		drone.flyHome();
+		expect(drone.keyDown('ArrowLeft')).toBe(false);
+		expect(drone.keyDown('s')).toBe(false);
+		run(drone, 1);
+		expect(drone.x).toBe(0);
+		expect(drone.phase).toBe('idle');
+	});
+});

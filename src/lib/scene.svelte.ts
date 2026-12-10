@@ -128,10 +128,12 @@ export class Scene {
 
 	/**
 	 * Handles a key press: release keys let go of the carried character, and the dive is
-	 * blocked while one is carried. Everything else goes to the drone. Returns true if the
-	 * key does something here.
+	 * blocked while one is carried. Everything else goes to the drone. Once everyone is
+	 * placed the game is over and no key does anything. Returns true if the key does
+	 * something here.
 	 */
 	keyDown(key: string, repeat = false): boolean {
+		if (this.allPlaced) return false;
 		if (RELEASE_KEYS.includes(key)) {
 			if (!repeat) this.release();
 			return true;
@@ -200,7 +202,10 @@ export class Scene {
 		carried.tilt = drone.tilt;
 	}
 
-	/** Moves characters along by `seconds`: sliding, falling and leveling out. Call once per animation frame. */
+	/**
+	 * Moves characters along by `seconds`: sliding, falling and leveling out. Once everyone
+	 * is placed, sends the drone home. Call once per animation frame.
+	 */
 	update(seconds: number) {
 		const gravity = GRAVITY * this.#drone.containerHeight;
 		for (const character of this.characters) {
@@ -215,6 +220,8 @@ export class Scene {
 				));
 			}
 		}
+		// Everyone's where they belong, so the drone heads home and the game is over.
+		if (this.allPlaced) this.#drone.flyHome();
 	}
 
 	/** CSS clip-path that hides whatever part of a character has sunk below the ground. */
