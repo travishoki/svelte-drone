@@ -119,8 +119,9 @@ describe('isOverTrash', () => {
 	});
 
 	it('is true right up to either edge', () => {
-		expect(isOverTrash(trash - halfWidth, 1000)).toBe(true);
-		expect(isOverTrash(trash + halfWidth, 1000)).toBe(true);
+		// A hair inside each edge, since the width isn't a round number of pixels.
+		expect(isOverTrash(trash - halfWidth + 0.001, 1000)).toBe(true);
+		expect(isOverTrash(trash + halfWidth - 0.001, 1000)).toBe(true);
 	});
 
 	it('is false just past either edge', () => {

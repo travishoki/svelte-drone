@@ -110,9 +110,9 @@
 	 * target for them, red if it's the wrong one.
 	 */
 	const SUCCESS_GLOW =
-		'[filter:drop-shadow(0_0_calc(var(--unit)*0.004)_rgb(34_197_94))_drop-shadow(0_0_calc(var(--unit)*0.012)_rgb(34_197_94))_drop-shadow(0_0_calc(var(--unit)*0.024)_rgb(34_197_94))]';
+		'[filter:drop-shadow(0_0_calc(var(--unit)*0.024)_rgb(34_197_94))_drop-shadow(0_0_calc(var(--unit)*0.072)_rgb(34_197_94))_drop-shadow(0_0_calc(var(--unit)*0.144)_rgb(34_197_94))]';
 	const ERROR_GLOW =
-		'[filter:drop-shadow(0_0_calc(var(--unit)*0.004)_rgb(239_68_68))_drop-shadow(0_0_calc(var(--unit)*0.012)_rgb(239_68_68))_drop-shadow(0_0_calc(var(--unit)*0.024)_rgb(239_68_68))]';
+		'[filter:drop-shadow(0_0_calc(var(--unit)*0.024)_rgb(239_68_68))_drop-shadow(0_0_calc(var(--unit)*0.072)_rgb(239_68_68))_drop-shadow(0_0_calc(var(--unit)*0.144)_rgb(239_68_68))]';
 	/** How quickly a glow comes and goes. */
 	const GLOW_TRANSITION = 'transition-[filter] duration-200';
 

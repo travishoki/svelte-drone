@@ -2,17 +2,36 @@ import { CHARACTER_COUNT } from './lego-friend.constants';
 
 /**
  * The page is laid out around a center line halfway down the screen. Every size here is in
- * units, set by the screen's width: the scene is SCENE_BRICKS ground bricks wide and fills
- * the screen's width (up to SCENE_MAX_WIDTH), so one unit is that width divided by
- * SCENE_WIDTH (see sceneUnit in layout.utils.ts). That keeps the whole scene in proportion
- * and on screen at any width. In CSS, use units() from layout.utils.ts.
+ * ground bricks: one unit is the width of one of the ground's 1x4 LEGO bricks, and
+ * everything else, the characters included, is sized from it. The scene is SCENE_BRICKS
+ * bricks wide and fills the screen's width (up to SCENE_MAX_WIDTH), so one unit is that
+ * width divided by SCENE_WIDTH (see sceneUnit in layout.utils.ts). That keeps the whole
+ * scene in proportion and on screen at any width. In CSS, use units() from layout.utils.ts.
  */
 
-/** Height of each LEGO character, in units. */
-export const CHARACTER_HEIGHT = 1 / 5;
+/** Width of one of the ground's 1x4 LEGO bricks: the unit every other size is measured in. */
+export const GROUND_BRICK_WIDTH = 1;
 
-/** Width of each LEGO character, from the shape of its drawing (188 wide by 342 tall). */
-export const CHARACTER_WIDTH = CHARACTER_HEIGHT * (188 / 342);
+/**
+ * The ground's brick drawing (lego-ground.svg) is one 1x4 brick, 320 wide and 96 tall with
+ * studs on top that are 48 wide, 17 tall and one every 80. These scale it to the brick's
+ * width. Every LEGO piece uses this stud grid: the trash can's lid and the pedestal's top
+ * are a whole number of studs wide, with studs this size and this far apart, so all the
+ * pieces are the same scale and would fit together.
+ */
+export const GROUND_HEIGHT = GROUND_BRICK_WIDTH * (96 / 320);
+export const GROUND_STUD_HEIGHT = GROUND_BRICK_WIDTH * (17 / 320);
+export const GROUND_STUD_WIDTH = GROUND_BRICK_WIDTH * (48 / 320);
+export const GROUND_STUD_SPACING = GROUND_BRICK_WIDTH * (80 / 320);
+
+/**
+ * Width of each LEGO character, from the ground brick's width: two thirds of the brick it
+ * stands on, leaving a sixth of a brick of ground showing either side.
+ */
+export const CHARACTER_WIDTH = GROUND_BRICK_WIDTH * (2 / 3);
+
+/** Height of each LEGO character, from its width and the shape of its drawing (188 wide by 342 tall). */
+export const CHARACTER_HEIGHT = CHARACTER_WIDTH * (342 / 188);
 
 /** How far above the center line the drone's bottom sits: one character's height. */
 export const DRONE_GAP = CHARACTER_HEIGHT;
@@ -29,25 +48,6 @@ export const CHARACTER_DROP = CHARACTER_HEIGHT * (4 / 342);
 
 /** Width of the drone. Keeps the drone the same size next to the characters as before (224px to 240px). */
 export const DRONE_WIDTH = CHARACTER_HEIGHT * (224 / 240);
-
-/**
- * How thick the ground is: a row of LEGO bricks across the whole screen that everyone
- * stands on. This is the bricks' height; their studs stick up above it. It's to scale
- * with the characters, as a real minifigure is about four bricks tall.
- */
-export const GROUND_HEIGHT = CHARACTER_HEIGHT / 4;
-
-/**
- * The ground's brick drawing (lego-ground.svg) is one 1x4 brick, 320 wide and 96 tall with
- * studs on top that are 48 wide, 17 tall and one every 80. These scale it to the ground's
- * height. Every LEGO piece uses this stud grid: the trash can's lid and the pedestal's top
- * are a whole number of studs wide, with studs this size and this far apart, so all the
- * pieces are the same scale and would fit together.
- */
-export const GROUND_STUD_HEIGHT = GROUND_HEIGHT * (17 / 96);
-export const GROUND_STUD_WIDTH = GROUND_HEIGHT * (48 / 96);
-export const GROUND_STUD_SPACING = GROUND_HEIGHT * (80 / 96);
-export const GROUND_BRICK_WIDTH = GROUND_HEIGHT * (320 / 96);
 
 /**
  * Distance between the centers of neighboring characters: one of the ground's 1x4 bricks,
