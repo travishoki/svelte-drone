@@ -10,10 +10,10 @@ import {
 	isPlaced,
 	isOverTrash,
 	isTrashable,
-	lastStudLine,
 	lineUp,
 	moveAndTilt,
 	pedestalX,
+	studsFromMiddle,
 	trashX
 } from './scene.utils';
 import {
@@ -22,14 +22,17 @@ import {
 	PEDESTAL_MARGIN_STUDS,
 	PEDESTAL_STUDS,
 	PEDESTAL_WIDTH,
-	TRASH_CENTER,
 	TRASH_LID_STUDS,
+	TRASH_MARGIN_STUDS,
 	TRASH_WIDTH
 } from './layout.constants';
 
+/** Screen widths to check the trash can and pedestal at, all 900 tall. */
+const WIDTHS = [1024, 1100, 1280, 1366, 1600, 1920, 2000];
+
 /**
- * Whether pixel position `x`, from the screen's left edge, falls on a line between two of
- * the ground's studs (the ground's bricks start at the left edge).
+ * Whether sideways position `x`, in pixels from the middle of the screen, falls on a line
+ * between two of the ground's studs (the ground's bricks start from a seam in the middle).
  */
 function onStudLine(x: number, screenHeight: number) {
 	const studs = x / (GROUND_STUD_SPACING * screenHeight);
@@ -68,29 +71,43 @@ describe('characterUnder', () => {
 
 describe('trashX', () => {
 	it('puts the trash can near the left edge, measured from the center', () => {
-		expect(trashX(2000, 1000)).toBeCloseTo(TRASH_CENTER * 1000 - 1000);
 		expect(trashX(2000, 1000)).toBeLessThan(-800);
+		expect(trashX(2000, 1000) - TRASH_WIDTH * 500).toBeGreaterThan(-1000);
 	});
 
-	it("lines the lid's edges up with the ground's studs", () => {
-		const lidHalf = (TRASH_LID_STUDS * GROUND_STUD_SPACING * 1000) / 2;
-		const middle = trashX(2000, 1000) + 1000;
-		expect(onStudLine(middle - lidHalf, 1000)).toBe(true);
-		expect(onStudLine(middle + lidHalf, 1000)).toBe(true);
+	it("lines the lid's edges up with the ground's studs, at any screen width", () => {
+		const lidHalf = (TRASH_LID_STUDS * GROUND_STUD_SPACING * 900) / 2;
+		for (const width of WIDTHS) {
+			const middle = trashX(width, 900);
+			expect(onStudLine(middle - lidHalf, 900)).toBe(true);
+			expect(onStudLine(middle + lidHalf, 900)).toBe(true);
+			// At least the margin's studs, and less than one more, are left on the left.
+			const margin = (middle - lidHalf + width / 2) / (GROUND_STUD_SPACING * 900);
+			expect(margin).toBeGreaterThanOrEqual(TRASH_MARGIN_STUDS - 1e-6);
+			expect(margin).toBeLessThan(TRASH_MARGIN_STUDS + 1);
+		}
+	});
+
+	it('mirrors the pedestal across the middle of the screen', () => {
+		for (const width of WIDTHS) {
+			const lidLeft = trashX(width, 900) - (TRASH_LID_STUDS * GROUND_STUD_SPACING * 900) / 2;
+			const topRight = pedestalX(width, 900) + (PEDESTAL_STUDS * GROUND_STUD_SPACING * 900) / 2;
+			expect(topRight).toBeCloseTo(-lidLeft);
+		}
 	});
 });
 
-describe('lastStudLine', () => {
-	it("rounds the screen's width down to a whole number of studs", () => {
+describe('studsFromMiddle', () => {
+	it("rounds half the screen's width down to a whole number of studs", () => {
 		const stud = GROUND_STUD_SPACING * 900;
-		expect(lastStudLine(1600, 900)).toBeCloseTo(Math.floor(1600 / stud) * stud);
-		expect(lastStudLine(1600, 900)).toBeLessThanOrEqual(1600);
-		expect(1600 - lastStudLine(1600, 900)).toBeLessThan(stud);
+		expect(studsFromMiddle(1600, 900)).toBeCloseTo(Math.floor(800 / stud) * stud);
+		expect(studsFromMiddle(1600, 900)).toBeLessThanOrEqual(800);
+		expect(800 - studsFromMiddle(1600, 900)).toBeLessThan(stud);
 	});
 
-	it('keeps a width that is already a whole number of studs', () => {
+	it('keeps a half-width that is already a whole number of studs', () => {
 		const stud = GROUND_STUD_SPACING * 900;
-		expect(lastStudLine(40 * stud, 900)).toBeCloseTo(40 * stud);
+		expect(studsFromMiddle(40 * stud, 900)).toBeCloseTo(20 * stud);
 	});
 });
 
@@ -198,12 +215,12 @@ describe('pedestalX', () => {
 
 	it("lines the top's edges up with the ground's studs, at any screen width", () => {
 		const topHalf = (PEDESTAL_STUDS * GROUND_STUD_SPACING * 900) / 2;
-		for (const width of [1024, 1280, 1366, 1600, 1920, 2000]) {
-			const middle = pedestalX(width, 900) + width / 2;
+		for (const width of WIDTHS) {
+			const middle = pedestalX(width, 900);
 			expect(onStudLine(middle - topHalf, 900)).toBe(true);
 			expect(onStudLine(middle + topHalf, 900)).toBe(true);
 			// At least the margin's studs, and less than one more, are left on the right.
-			const margin = (width - (middle + topHalf)) / (GROUND_STUD_SPACING * 900);
+			const margin = (width / 2 - (middle + topHalf)) / (GROUND_STUD_SPACING * 900);
 			expect(margin).toBeGreaterThanOrEqual(PEDESTAL_MARGIN_STUDS - 1e-6);
 			expect(margin).toBeLessThan(PEDESTAL_MARGIN_STUDS + 1);
 		}

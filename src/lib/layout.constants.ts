@@ -79,13 +79,15 @@ export const TRASH_DROP = TRASH_HEIGHT * (8 / 428);
 export const TRASH_SINK = CHARACTER_HEIGHT - TRASH_HEIGHT * (1 - TRASH_RIM_DEPTH) + TRASH_DROP;
 
 /**
- * How many studs of the ground are left of the trash can's lid. The ground's bricks start
- * at the left edge of the screen, so this lines the lid's studs up over the ground's.
+ * How many whole studs of the ground are between the screen's left edge and the trash
+ * can's lid. The ground's bricks start from a seam in the middle of the screen, so the
+ * screen's edges rarely land on a whole stud; the trash can sits this many studs in from
+ * the first full one, which lines its studs up over the ground's.
  */
 export const TRASH_MARGIN_STUDS = 1;
 
-/** How far the middle of the trash can (and its lid) is from the left edge of the screen. */
-export const TRASH_CENTER = (TRASH_MARGIN_STUDS + TRASH_LID_STUDS / 2) * GROUND_STUD_SPACING;
+/** How far the middle of the trash can (and its lid) is right of the screen's first full stud. */
+export const TRASH_INSET = (TRASH_MARGIN_STUDS + TRASH_LID_STUDS / 2) * GROUND_STUD_SPACING;
 
 /** How many studs wide the pedestal's top slab is. */
 export const PEDESTAL_STUDS = 6;
@@ -111,9 +113,8 @@ export const PEDESTAL_DROP = PEDESTAL_HEIGHT * (2 / 100);
 export const PEDESTAL_STAND_HEIGHT = PEDESTAL_HEIGHT * (96 / 100);
 
 /**
- * The fewest studs of the ground right of the pedestal's top, matching the trash can's
- * margin. The screen rarely ends on a whole stud, so the pedestal sits this many whole
- * studs in from the last full one, which lines its studs up over the ground's.
+ * How many whole studs of the ground are between the pedestal's top and the screen's right
+ * edge, matching the trash can's margin so the two mirror each other.
  */
 export const PEDESTAL_MARGIN_STUDS = TRASH_MARGIN_STUDS;
 

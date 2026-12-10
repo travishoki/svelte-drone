@@ -15,7 +15,7 @@
 		PEDESTAL_HEIGHT,
 		PEDESTAL_INSET,
 		PEDESTAL_WIDTH,
-		TRASH_CENTER,
+		TRASH_INSET,
 		TRASH_DROP,
 		TRASH_HEIGHT,
 		TRASH_WIDTH,
@@ -76,17 +76,22 @@
 	 * would briefly see one order, then watch the characters swap places.
 	 */
 	/**
-	 * CSS `left` for the middle of the pedestal: the screen's width rounded down to whole
-	 * studs of the ground, less the pedestal's inset, so its studs line up over the ground's
-	 * (pedestalX in scene.utils.ts works it out the same way for the game).
+	 * How far the screen's last full stud of the ground is from the middle, in CSS: half the
+	 * screen's width rounded down to whole studs. The ground's bricks start from a seam in the
+	 * middle, so it's the same on both sides (studsFromMiddle in scene.utils.ts works it out
+	 * the same way for the game).
 	 */
-	const PEDESTAL_LEFT = `calc(round(down, 100%, ${dvh(GROUND_STUD_SPACING)}) - ${dvh(PEDESTAL_INSET)})`;
+	const STUDS_FROM_MIDDLE = `round(down, 50%, ${dvh(GROUND_STUD_SPACING)})`;
+
+	/** CSS `left` for the middle of the trash can and of the pedestal, lined up with the ground's studs. */
+	const TRASH_LEFT = `calc(50% - ${STUDS_FROM_MIDDLE} + ${dvh(TRASH_INSET)})`;
+	const PEDESTAL_LEFT = `calc(50% + ${STUDS_FROM_MIDDLE} - ${dvh(PEDESTAL_INSET)})`;
 
 	/** CSS `left` for where a character stands: its own spot, or the middle of the trash can or pedestal. */
 	function standingLeft(character: Character) {
 		switch (character.standsOn) {
 			case 'trash':
-				return dvh(TRASH_CENTER);
+				return TRASH_LEFT;
 			case 'pedestal':
 				return PEDESTAL_LEFT;
 			default:
@@ -212,13 +217,16 @@
 	</div>
 
 	<!-- The ground: a row of green 1x4 LEGO bricks across the whole screen, with their studs
-	     on top and a seam every four studs. The characters, trash can and pedestal stand on
-	     the bricks, among the studs. -->
+	     on top and a seam every four studs. The bricks start from a seam in the middle of the
+	     screen (a tile's middle is put at the middle, then moved half a brick right), so the
+	     ground is the same on both sides. The characters, trash can and pedestal stand on the
+	     bricks, among the studs. -->
 	<div
 		class="pointer-events-none absolute inset-x-0 bg-[url(/lego-ground.svg)] bg-repeat-x"
 		style:top="calc({GROUND_TOP} - {dvh(GROUND_STUD_HEIGHT)})"
 		style:height={dvh(GROUND_HEIGHT + GROUND_STUD_HEIGHT)}
 		style:background-size="{dvh(GROUND_BRICK_WIDTH)} 100%"
+		style:background-position-x="calc(50% + {dvh(GROUND_BRICK_WIDTH / 2)})"
 	></div>
 
 	<!-- Credits, under the ground. -->
@@ -300,7 +308,7 @@
 	<LegoTrash
 		open={scene.trashOpen}
 		class="pointer-events-none absolute -translate-x-1/2 {targetClasses('trash')}"
-		style="top: {TRASH_TOP}; left: {dvh(TRASH_CENTER)}; width: {dvh(TRASH_WIDTH)}; height: {dvh(
+		style="top: {TRASH_TOP}; left: {TRASH_LEFT}; width: {dvh(TRASH_WIDTH)}; height: {dvh(
 			TRASH_HEIGHT
 		)}"
 	/>

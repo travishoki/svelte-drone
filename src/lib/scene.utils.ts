@@ -3,7 +3,7 @@ import {
 	GROUND_STUD_SPACING,
 	PEDESTAL_INSET,
 	PEDESTAL_WIDTH,
-	TRASH_CENTER,
+	TRASH_INSET,
 	TRASH_WIDTH
 } from './layout.constants';
 import type { Placement } from './lego-friend.utils';
@@ -28,9 +28,24 @@ export function characterUnder<T extends { x: number }>(
 	return closest;
 }
 
-/** Where the middle of the trash can is, in pixels from the center of the screen (it's on the left, so negative). */
+/**
+ * How far the screen's last full stud of the ground is from the middle of the screen, in
+ * pixels: half its width rounded down to a whole number of studs. The ground's bricks start
+ * from a seam in the middle, so this is the same on both sides. (A hair is added first so a
+ * half-width that's exactly a whole number of studs isn't rounded down a stud by a rounding
+ * error; CSS rounds it the same way in STUDS_FROM_MIDDLE on the page.)
+ */
+export function studsFromMiddle(screenWidth: number, screenHeight: number) {
+	const stud = GROUND_STUD_SPACING * screenHeight;
+	return Math.floor(screenWidth / 2 / stud + 1e-9) * stud;
+}
+
+/**
+ * Where the middle of the trash can is, in pixels from the center of the screen (it's on
+ * the left, so negative). It's lined up with the ground's studs, near the left edge.
+ */
 export function trashX(screenWidth: number, screenHeight: number) {
-	return TRASH_CENTER * screenHeight - screenWidth / 2;
+	return -studsFromMiddle(screenWidth, screenHeight) + TRASH_INSET * screenHeight;
 }
 
 /**
@@ -45,22 +60,12 @@ export function fall(height: number, speed: number, gravity: number, seconds: nu
 }
 
 /**
- * Where the screen's last full stud of the ground ends, in pixels from its left edge: its
- * width rounded down to a whole number of studs. (A hair is added first so a width that's
- * exactly a whole number of studs isn't rounded down a stud by a rounding error; CSS
- * rounds it the same way in pedestalLeft on the page.)
- */
-export function lastStudLine(screenWidth: number, screenHeight: number) {
-	const stud = GROUND_STUD_SPACING * screenHeight;
-	return Math.floor(screenWidth / stud + 1e-9) * stud;
-}
-
-/**
  * Where the middle of the pedestal is, in pixels from the center of the screen (it's on the
- * right, so positive). It's lined up with the ground's studs, near the right edge.
+ * right, so positive). It's lined up with the ground's studs, near the right edge,
+ * mirroring the trash can.
  */
 export function pedestalX(screenWidth: number, screenHeight: number) {
-	return lastStudLine(screenWidth, screenHeight) - PEDESTAL_INSET * screenHeight - screenWidth / 2;
+	return studsFromMiddle(screenWidth, screenHeight) - PEDESTAL_INSET * screenHeight;
 }
 
 /**
