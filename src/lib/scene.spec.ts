@@ -316,6 +316,33 @@ describe('Scene', () => {
 		expect(scene.hired).toBe(true);
 	});
 
+	it('is all placed once every friend is thrown away and the main character is hired', () => {
+		const { drone, scene } = makeScene();
+		expect(scene.allPlaced).toBe(false);
+
+		pickUpRed(drone, scene);
+		flyTo(drone, scene, TRASH);
+		scene.keyDown(' ');
+		run(drone, scene, 2);
+
+		flyTo(drone, scene, SPACING);
+		dive(drone, scene);
+		flyTo(drone, scene, TRASH);
+		scene.keyDown(' ');
+		run(drone, scene, 2);
+		// Both friends are gone, but the main character isn't hired yet.
+		expect(scene.allPlaced).toBe(false);
+
+		flyTo(drone, scene, 0);
+		dive(drone, scene);
+		flyTo(drone, scene, PEDESTAL);
+		scene.keyDown(' ');
+		// Not until it lands.
+		expect(scene.allPlaced).toBe(false);
+		run(drone, scene, 2);
+		expect(scene.allPlaced).toBe(true);
+	});
+
 	it("doesn't count anyone as hired when they're dropped somewhere else", () => {
 		const { drone, scene } = makeScene();
 		dive(drone, scene);

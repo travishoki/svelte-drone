@@ -17,6 +17,7 @@
 	import LegoChampion from '#lib/components/LegoChampion.svelte';
 	import LegoFriend from '#lib/components/LegoFriend.svelte';
 	import LegoTrash from '#lib/components/LegoTrash.svelte';
+	import Finale from '#lib/components/Finale.svelte';
 	import Instructions from '#lib/components/Instructions.svelte';
 	import Shout from '#lib/components/Shout.svelte';
 	import ShirtLabel from '#lib/components/ShirtLabel.svelte';
@@ -202,7 +203,16 @@
 	/>
 
 	<!-- What to do next: pick someone up, or, while holding one, how to drop them. -->
-	<Instructions carrying={scene.carried !== undefined} />
+	<!-- The top text says what to do next, until there's nothing left to do. -->
+	{#if !scene.allPlaced}
+		<Instructions carrying={scene.carried !== undefined} />
+	{/if}
+
+	<!-- Once everyone is where they belong, cheers and points to the portfolio. It waits
+	     for "Hired!" to hide first so the two don't overlap. -->
+	{#if scene.allPlaced && !showHired}
+		<Finale />
+	{/if}
 
 	<!-- Celebrates the main character landing on the pedestal, then hides itself. -->
 	{#if showHired}

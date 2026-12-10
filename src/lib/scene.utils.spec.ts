@@ -6,6 +6,7 @@ import {
 	isHired,
 	isHireable,
 	isOverPedestal,
+	isPlaced,
 	isOverTrash,
 	isTrashable,
 	lineUp,
@@ -191,6 +192,20 @@ describe('isHired', () => {
 		expect(isHired({ standsOn: 'pedestal', height: 40 })).toBe(false);
 		expect(isHired({ standsOn: 'ground', height: 0 })).toBe(false);
 		expect(isHired({ standsOn: 'trash', height: 0 })).toBe(false);
+	});
+});
+
+describe('isPlaced', () => {
+	it('places the main character on the pedestal', () => {
+		expect(isPlaced({ id: 'me', standsOn: 'pedestal', height: 0 })).toBe(true);
+		expect(isPlaced({ id: 'me', standsOn: 'pedestal', height: 40 })).toBe(false);
+		expect(isPlaced({ id: 'me', standsOn: 'ground', height: 0 })).toBe(false);
+	});
+
+	it('places friends in the trash can', () => {
+		expect(isPlaced({ id: 'red', standsOn: 'trash', height: 0 })).toBe(true);
+		expect(isPlaced({ id: 'red', standsOn: 'trash', height: 40 })).toBe(false);
+		expect(isPlaced({ id: 'red', standsOn: 'ground', height: 0 })).toBe(false);
 	});
 });
 

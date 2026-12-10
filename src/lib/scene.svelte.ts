@@ -6,6 +6,7 @@ import {
 	isOverPedestal,
 	isHired,
 	isHireable,
+	isPlaced,
 	isOverTrash,
 	isTrashable,
 	lineUp,
@@ -97,6 +98,14 @@ export class Scene {
 	/** Whether the main character has been hired: landed on top of the pedestal. */
 	get hired() {
 		return this.characters.some(isHired);
+	}
+
+	/**
+	 * Whether every character has ended up where it belongs: the main character hired and
+	 * every friend thrown away.
+	 */
+	get allPlaced() {
+		return this.characters.length > 0 && this.characters.every(isPlaced);
 	}
 
 	/**
