@@ -1,7 +1,10 @@
 <script lang="ts">
 	import { Drone } from '#lib/drone.svelte.ts';
 	import LegoFriend from '#lib/components/LegoFriend.svelte';
-	import { FRIEND_SPACING, FRIENDS } from '#lib/lego-friend.constants.ts';
+	import { FRIEND_SPACING } from '#lib/lego-friend.constants.ts';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
 
 	const MS_PER_SECOND = 1000;
 
@@ -59,8 +62,8 @@
 		style:top="{droneHeight + drone.maxY}px"
 	/>
 
-	<!-- Friends in grey shirts, spaced evenly on either side, standing on the same ground. -->
-	{#each FRIENDS as friend (friend.slot)}
+	<!-- Friends in grey shirts, in a random order, spaced evenly on either side, standing on the same ground. -->
+	{#each data.friends as friend (friend.slot)}
 		<LegoFriend
 			hair={friend.hair}
 			class="pointer-events-none absolute h-60 w-auto max-w-none -translate-x-1/2"

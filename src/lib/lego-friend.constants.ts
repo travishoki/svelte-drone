@@ -14,13 +14,11 @@ export const HAIR_COLORS: Record<HairColor, { fill: string; stroke: string; brow
  */
 export const FRIEND_SPACING = 270;
 
+/** The friends standing around the main character, one per hair color. Their order is shuffled. */
+export const FRIEND_HAIRS: readonly HairColor[] = ['red', 'black', 'blonde', 'brunette'];
+
 /**
- * The friends standing around the main character, left to right. `slot` is how many
- * places from the middle each one stands: negative is left, positive is right.
+ * Where the friends stand, left to right: how many places from the middle each spot is.
+ * Negative is left, positive is right; 0 is the main character, so it's skipped.
  */
-export const FRIENDS: { hair: HairColor; slot: number }[] = [
-	{ hair: 'red', slot: -2 },
-	{ hair: 'black', slot: -1 },
-	{ hair: 'blonde', slot: 1 },
-	{ hair: 'brunette', slot: 2 }
-];
+export const FRIEND_SLOTS: readonly number[] = [-2, -1, 1, 2];
