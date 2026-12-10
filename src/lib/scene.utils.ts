@@ -96,3 +96,8 @@ export function clipBelowGround(height: number, sink: number) {
 export function isTrashable(id: CharacterId) {
 	return id !== 'me';
 }
+
+/** Whether a character can be hired, which puts them on the pedestal: only the main character. */
+export function isHireable(id: CharacterId) {
+	return id === 'me';
+}

@@ -4,6 +4,7 @@ import {
 	clipBelowGround,
 	fall,
 	isOverPedestal,
+	isHireable,
 	isOverTrash,
 	isTrashable,
 	lineUp,
@@ -133,12 +134,14 @@ export class Scene {
 	/**
 	 * Lets go of the carried character, which falls straight down: into the trash can or
 	 * onto the pedestal if the drone is over one, otherwise to the ground right below.
-	 * The main character can't be thrown away, so over the trash can it holds on.
+	 * The main character can't be thrown away, and only the main character can be hired
+	 * (put on the pedestal), so over the wrong one the drone holds on.
 	 */
 	release() {
 		const carried = this.carried;
 		if (!carried) return;
 		if (this.overTrash && !isTrashable(carried.id)) return;
+		if (this.overPedestal && !isHireable(carried.id)) return;
 		this.#carriedId = null;
 
 		const drone = this.#drone;

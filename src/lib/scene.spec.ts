@@ -274,7 +274,7 @@ describe('Scene', () => {
 		expect(scene.carried).toBeUndefined();
 	});
 
-	it('lands a character dropped over the pedestal on top of it, in the middle', () => {
+	it('hires the main character: dropped over the pedestal, it lands on top, in the middle', () => {
 		const { drone, scene } = makeScene();
 		dive(drone, scene);
 		flyTo(drone, scene, PEDESTAL);
@@ -294,6 +294,21 @@ describe('Scene', () => {
 		expect(scene.transform(me)).toBe(`translate(0px, ${top}px) rotate(0deg)`);
 		expect(scene.clip(me)).toBe('none');
 		expect(scene.trashOpen).toBe(false);
+	});
+
+	it("won't put a friend on the pedestal, since only the main character can be hired", () => {
+		const { drone, scene } = makeScene();
+		pickUpRed(drone, scene);
+		flyTo(drone, scene, PEDESTAL);
+
+		expect(scene.keyDown(' ')).toBe(true);
+		expect(scene.carried?.id).toBe('red');
+		expect(find(scene, 'red').standsOn).toBe('ground');
+
+		// Away from the pedestal, Space lets go as usual.
+		flyTo(drone, scene, SPACING * 2);
+		scene.keyDown(' ');
+		expect(scene.carried).toBeUndefined();
 	});
 
 	it('leaves characters on the pedestal there', () => {

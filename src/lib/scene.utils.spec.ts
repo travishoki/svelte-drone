@@ -3,6 +3,7 @@ import {
 	characterUnder,
 	clipBelowGround,
 	fall,
+	isHireable,
 	isOverPedestal,
 	isOverTrash,
 	isTrashable,
@@ -167,5 +168,13 @@ describe('isTrashable', () => {
 		expect(isTrashable('red')).toBe(true);
 		expect(isTrashable('blonde')).toBe(true);
 		expect(isTrashable('me')).toBe(false);
+	});
+});
+
+describe('isHireable', () => {
+	it('only lets the main character be hired', () => {
+		expect(isHireable('me')).toBe(true);
+		expect(isHireable('red')).toBe(false);
+		expect(isHireable('brunette')).toBe(false);
 	});
 });
