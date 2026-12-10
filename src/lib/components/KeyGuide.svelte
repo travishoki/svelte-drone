@@ -4,34 +4,50 @@
 	/** Milliseconds it takes to fade away once the game is over. */
 	const FADE_DURATION = 300;
 
-	/** The keys styled like keycaps, matching the spacebar in the top instructions. */
-	const KEY =
-		'min-w-8 rounded-md border border-b-4 border-stone-300 bg-stone-50 px-2 py-0.5 text-center font-mono text-sm text-stone-800';
+	/** A key on the guide: what's printed on it, what it does, and how to read it aloud. */
+	type GuideKey = { label: string; action: string; name: string };
+
+	/** The two sets of keys that fly the drone; they match KEY_ACTIONS in drone.constants.ts. */
+	const LETTER_KEYS: GuideKey[] = [
+		{ label: 'A', action: 'Left', name: 'A' },
+		{ label: 'S', action: 'Dive', name: 'S' },
+		{ label: 'D', action: 'Right', name: 'D' }
+	];
+	const ARROW_KEYS: GuideKey[] = [
+		{ label: '←', action: 'Left', name: 'Left arrow' },
+		{ label: '↓', action: 'Dive', name: 'Down arrow' },
+		{ label: '→', action: 'Right', name: 'Right arrow' }
+	];
 </script>
 
+{#snippet keys(set: GuideKey[])}
+	<div class="flex gap-1.5">
+		{#each set as key (key.name)}
+			<kbd
+				class="flex w-14 flex-col items-center rounded-lg border border-b-4 border-stone-300 bg-stone-50 pt-1 pb-1.5 font-sans text-stone-800"
+				aria-label="{key.name}: {key.action}"
+			>
+				<span class="text-lg leading-tight font-bold">{key.label}</span>
+				<span class="text-[0.65rem] font-semibold tracking-wide text-stone-500 uppercase">
+					{key.action}
+				</span>
+			</kbd>
+		{/each}
+	</div>
+{/snippet}
+
 <!--
-	A small guide in the top left corner to the keys that fly the drone (they match
-	KEY_ACTIONS in drone.constants.ts): the arrow keys or A and D to move, and the down
-	arrow or S to dive. Each label sits on the left of its keys (the grid places them, so
-	the keys can still come first in the list). It doesn't block anything.
+	A small guide in the top left corner to the keys that fly the drone, drawn as keycaps
+	laid out like a keyboard: A S D, with "or" under it, then the arrow keys. Each key shows
+	its letter or arrow with what it does underneath. It doesn't block anything.
 -->
-<dl
-	class="pointer-events-none fixed top-4 left-4 grid grid-cols-[auto_auto] items-center gap-x-3 gap-y-2 rounded-xl border border-stone-200 bg-white/90 px-4 py-3 text-sm text-stone-700 shadow-sm"
+<div
+	class="pointer-events-none fixed top-4 left-4 flex flex-col items-center gap-1.5 rounded-xl border border-stone-200 bg-white/90 px-4 py-3 shadow-sm"
+	role="group"
+	aria-label="Controls"
 	transition:fade={{ duration: FADE_DURATION }}
 >
-	<dt class="col-start-2 row-start-1 flex gap-1">
-		<kbd class={KEY} aria-label="Left arrow">←</kbd>
-		<kbd class={KEY} aria-label="Right arrow">→</kbd>
-		<span class="self-center px-0.5 text-xs text-stone-400">or</span>
-		<kbd class={KEY}>A</kbd>
-		<kbd class={KEY}>D</kbd>
-	</dt>
-	<dd class="col-start-1 row-start-1 font-medium">Move</dd>
-
-	<dt class="col-start-2 row-start-2 flex gap-1">
-		<kbd class={KEY} aria-label="Down arrow">↓</kbd>
-		<span class="self-center px-0.5 text-xs text-stone-400">or</span>
-		<kbd class={KEY}>S</kbd>
-	</dt>
-	<dd class="col-start-1 row-start-2 font-medium">Dive</dd>
-</dl>
+	{@render keys(LETTER_KEYS)}
+	<span class="text-xs text-stone-400">or</span>
+	{@render keys(ARROW_KEYS)}
+</div>
