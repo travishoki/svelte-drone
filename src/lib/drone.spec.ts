@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { DIVE_DEPTH, DIVE_DURATION, RISE_DURATION, STEP } from './drone.constants';
+import {
+	DIVE_DEPTH,
+	DIVE_DURATION,
+	MAX_TILT,
+	RISE_DURATION,
+	SIDEWAYS_SPEED
+} from './drone.constants';
 import { Drone } from './drone.svelte';
 
 const CONTAINER_WIDTH = 500;
@@ -10,6 +16,8 @@ const DRONE_WIDTH = 100;
 const BOTTOM = CONTAINER_HEIGHT * DIVE_DEPTH;
 /** How far the drone can go sideways in the default container. */
 const SIDE_LIMIT = (CONTAINER_WIDTH - DRONE_WIDTH) / 2;
+/** Length of one animation frame at 60 frames per second. */
+const FRAME = 1 / 60;
 
 function makeDrone(
 	containerWidth = CONTAINER_WIDTH,
@@ -23,8 +31,9 @@ function makeDrone(
 	return drone;
 }
 
-function repeat(times: number, fn: () => void) {
-	for (let i = 0; i < times; i++) fn();
+/** Runs the drone frame by frame for `seconds`, like the page's animation loop. */
+function run(drone: Drone, seconds: number) {
+	for (let t = 0; t < seconds; t += FRAME) drone.update(FRAME);
 }
 
 describe('Drone sideways movement', () => {
@@ -35,33 +44,70 @@ describe('Drone sideways movement', () => {
 		expect(drone.phase).toBe('idle');
 	});
 
-	it('moves one step per key press', () => {
+	it('starts moving on the very first frame after a key press', () => {
 		const drone = makeDrone();
 		drone.keyDown('d');
-		drone.keyDown('ArrowRight');
-		expect(drone.x).toBe(2 * STEP);
-		drone.keyDown('a');
-		expect(drone.x).toBe(STEP);
+		drone.update(FRAME);
+		expect(drone.x).toBeGreaterThan(0);
 	});
 
-	it('keeps moving on held-key repeats', () => {
+	it('moves right at a steady speed while held', () => {
+		const drone = makeDrone();
+		drone.keyDown('ArrowRight');
+		drone.update(0.1);
+		expect(drone.x).toBeCloseTo(SIDEWAYS_SPEED * 0.1);
+	});
+
+	it('moves left at a steady speed while held', () => {
+		const drone = makeDrone();
+		drone.keyDown('a');
+		drone.update(0.1);
+		expect(drone.x).toBeCloseTo(-SIDEWAYS_SPEED * 0.1);
+	});
+
+	it('stops when the key is released', () => {
+		const drone = makeDrone();
+		drone.keyDown('d');
+		drone.update(0.1);
+		drone.keyUp('d');
+		const x = drone.x;
+		drone.update(0.1);
+		expect(drone.x).toBe(x);
+	});
+
+	it('ignores held-key repeats, so one release stops it', () => {
 		const drone = makeDrone();
 		drone.keyDown('d');
 		drone.keyDown('d', true);
-		expect(drone.x).toBe(2 * STEP);
+		drone.keyUp('d');
+		drone.update(0.1);
+		expect(drone.x).toBe(0);
 	});
 
 	it('stops at the sides of the container', () => {
 		const drone = makeDrone();
-		repeat(50, () => drone.moveSideways(1));
+		drone.keyDown('d');
+		run(drone, 2);
 		expect(drone.x).toBe(SIDE_LIMIT);
-		repeat(50, () => drone.moveSideways(-1));
+
+		drone.keyUp('d');
+		drone.keyDown('a');
+		run(drone, 2);
 		expect(drone.x).toBe(-SIDE_LIMIT);
 	});
 
 	it('cannot move when the container is narrower than the drone', () => {
 		const drone = makeDrone(DRONE_WIDTH - 20);
-		drone.moveSideways(1);
+		drone.keyDown('d');
+		drone.update(0.1);
+		expect(drone.x).toBe(0);
+	});
+
+	it('stops after releaseAll', () => {
+		const drone = makeDrone();
+		drone.keyDown('a');
+		drone.releaseAll();
+		drone.update(0.1);
 		expect(drone.x).toBe(0);
 	});
 
@@ -137,9 +183,10 @@ describe('Drone dive', () => {
 	it('keeps moving sideways during a dive', () => {
 		const drone = makeDrone();
 		drone.dive();
-		drone.update(DIVE_DURATION / 2);
 		drone.keyDown('d');
-		expect(drone.x).toBe(STEP);
+		drone.update(0.1);
+		expect(drone.x).toBeCloseTo(SIDEWAYS_SPEED * 0.1);
+		expect(drone.y).toBeGreaterThan(0);
 	});
 
 	it('stays inside the container when it shrinks mid-dive', () => {
@@ -148,5 +195,84 @@ describe('Drone dive', () => {
 		drone.update(DIVE_DURATION);
 		drone.containerHeight = CONTAINER_HEIGHT / 2;
 		expect(drone.y).toBe(BOTTOM / 2);
+	});
+});
+
+describe('Drone tilt', () => {
+	/** Wide enough that the drone doesn't reach an edge during these tests. */
+	const WIDE = 100_000;
+	/** Long enough for the tilt to fully settle. */
+	const SETTLE = 2;
+
+	it('starts level', () => {
+		expect(makeDrone().tilt).toBe(0);
+	});
+
+	it('tips counterclockwise while moving left', () => {
+		const drone = makeDrone(WIDE);
+		drone.keyDown('a');
+		run(drone, SETTLE);
+		expect(drone.tilt).toBe(-MAX_TILT);
+	});
+
+	it('tips clockwise while moving right', () => {
+		const drone = makeDrone(WIDE);
+		drone.keyDown('ArrowRight');
+		run(drone, SETTLE);
+		expect(drone.tilt).toBe(MAX_TILT);
+	});
+
+	it('moves and tips at the same time', () => {
+		const drone = makeDrone(WIDE);
+		drone.keyDown('d');
+		drone.update(FRAME);
+		expect(drone.x).toBeGreaterThan(0);
+		expect(drone.tilt).toBeGreaterThan(0);
+		expect(drone.tilt).toBeLessThan(MAX_TILT);
+	});
+
+	it('levels out after the key is released', () => {
+		const drone = makeDrone(WIDE);
+		drone.keyDown('d');
+		run(drone, SETTLE);
+		drone.keyUp('d');
+		run(drone, SETTLE);
+		expect(drone.tilt).toBe(0);
+	});
+
+	it('follows the most recently pressed key when both are held', () => {
+		const drone = makeDrone(WIDE);
+		drone.keyDown('a');
+		drone.keyDown('d');
+		run(drone, SETTLE);
+		expect(drone.tilt).toBe(MAX_TILT);
+
+		drone.keyUp('d');
+		run(drone, SETTLE);
+		expect(drone.tilt).toBe(-MAX_TILT);
+	});
+
+	it('levels out when held against an edge', () => {
+		const drone = makeDrone();
+		drone.keyDown('d');
+		run(drone, SETTLE);
+		expect(drone.x).toBe(SIDE_LIMIT);
+		expect(drone.tilt).toBe(0);
+	});
+
+	it('levels out after releaseAll', () => {
+		const drone = makeDrone(WIDE);
+		drone.keyDown('a');
+		run(drone, SETTLE);
+		drone.releaseAll();
+		run(drone, SETTLE);
+		expect(drone.tilt).toBe(0);
+	});
+
+	it('does not tip when diving', () => {
+		const drone = makeDrone();
+		drone.keyDown('s');
+		run(drone, DIVE_DURATION);
+		expect(drone.tilt).toBe(0);
 	});
 });

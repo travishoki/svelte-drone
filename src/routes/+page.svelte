@@ -9,6 +9,10 @@
 		if (drone.keyDown(event.key, event.repeat)) event.preventDefault();
 	}
 
+	function handleKeyup(event: KeyboardEvent) {
+		drone.keyUp(event.key);
+	}
+
 	$effect(() => {
 		let frame: number;
 		let last = performance.now();
@@ -28,6 +32,8 @@
 	bind:innerWidth={drone.containerWidth}
 	bind:innerHeight={drone.containerHeight}
 	onkeydown={handleKeydown}
+	onkeyup={handleKeyup}
+	onblur={() => drone.releaseAll()}
 />
 
 <h1>Welcome to SvelteKit</h1>
@@ -37,6 +43,6 @@
 	src="/lego-drone.svg"
 	alt="LEGO-style drone"
 	class="mx-auto my-8 w-full max-w-xs"
-	style:transform="translate({drone.x}px, {drone.y}px)"
+	style:transform="translate({drone.x}px, {drone.y}px) rotate({drone.tilt}deg)"
 	bind:clientWidth={drone.width}
 />

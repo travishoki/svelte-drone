@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { actionForKey, clamp, easeInOut } from './drone.utils';
+import { actionForKey, approach, canMove, clamp, easeInOut } from './drone.utils';
 
 describe('actionForKey', () => {
 	it('maps A and the left arrow to left', () => {
@@ -50,5 +50,51 @@ describe('easeInOut', () => {
 		const end = easeInOut(1) - easeInOut(0.9);
 		expect(middle).toBeGreaterThan(start);
 		expect(middle).toBeGreaterThan(end);
+	});
+});
+
+describe('approach', () => {
+	it('moves part of the way toward the target', () => {
+		const next = approach(0, 10, 5, 0.1);
+		expect(next).toBeGreaterThan(0);
+		expect(next).toBeLessThan(10);
+	});
+
+	it('covers more ground with a higher rate', () => {
+		expect(approach(0, 10, 10, 0.1)).toBeGreaterThan(approach(0, 10, 5, 0.1));
+	});
+
+	it('works in either direction', () => {
+		expect(approach(10, 0, 5, 0.1)).toBeLessThan(10);
+	});
+
+	it('snaps to the target once close enough', () => {
+		expect(approach(0, 10, 5, 10)).toBe(10);
+	});
+
+	it('does not move when no time has passed', () => {
+		expect(approach(3, 10, 5, 0)).toBe(3);
+	});
+});
+
+describe('canMove', () => {
+	it('can move either way from the center', () => {
+		expect(canMove(0, 100, -1)).toBe(true);
+		expect(canMove(0, 100, 1)).toBe(true);
+	});
+
+	it('cannot move past the right edge, but can move back left', () => {
+		expect(canMove(100, 100, 1)).toBe(false);
+		expect(canMove(100, 100, -1)).toBe(true);
+	});
+
+	it('cannot move past the left edge, but can move back right', () => {
+		expect(canMove(-100, 100, -1)).toBe(false);
+		expect(canMove(-100, 100, 1)).toBe(true);
+	});
+
+	it('cannot move at all when there is no room', () => {
+		expect(canMove(0, 0, -1)).toBe(false);
+		expect(canMove(0, 0, 1)).toBe(false);
 	});
 });

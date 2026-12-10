@@ -1,15 +1,26 @@
-import { DIVE_DEPTH, DIVE_DURATION, RISE_DURATION, STEP } from './drone.constants';
-import { actionForKey, clamp, easeInOut } from './drone.utils';
+import {
+	DIVE_DEPTH,
+	DIVE_DURATION,
+	MAX_TILT,
+	RISE_DURATION,
+	SIDEWAYS_SPEED,
+	TILT_RATE
+} from './drone.constants';
+import { actionForKey, approach, canMove, clamp, easeInOut } from './drone.utils';
 
 /** What a key does to the drone. */
 export type Action = 'left' | 'right' | 'dive';
 
 type Phase = 'idle' | 'diving' | 'rising';
 
+/** Sideways direction: -1 is left, 1 is right. */
+export type Direction = -1 | 1;
+
 /**
  * Position of a drone in a container. `x` is the offset from the horizontal center;
- * `y` is how far it has dropped below where it started. A dive animates the drone down
- * to its low point, then back up to where it started.
+ * `y` is how far it has dropped below where it started. Holding a left or right key
+ * glides the drone sideways and tips it toward that direction. A dive animates the
+ * drone down to its low point, then back up to where it started.
  */
 export class Drone {
 	/** Width of the area the drone flies in. */
@@ -21,10 +32,14 @@ export class Drone {
 
 	#x = $state(0);
 	#y = $state(0);
+	#tilt = $state(0);
 
 	#phase: Phase = 'idle';
 	#elapsed = 0;
 	#fromY = 0;
+
+	/** Sideways keys being held, oldest first, so the most recent one wins. */
+	#heldSideways: { key: string; direction: Direction }[] = [];
 
 	/** Farthest the drone can go from the center without leaving the container. */
 	maxX = $derived(Math.max(0, (this.containerWidth - this.width) / 2));
@@ -38,13 +53,14 @@ export class Drone {
 	/** Current distance below the starting height, kept within range even after a resize. */
 	y = $derived(clamp(this.#y, 0, this.maxY));
 
+	/** Degrees the drone is tipped: negative is counterclockwise (left), positive is clockwise (right). */
+	get tilt() {
+		return this.#tilt;
+	}
+
 	/** Which part of the dive the drone is in. */
 	get phase(): Phase {
 		return this.#phase;
-	}
-
-	moveSideways(direction: -1 | 1) {
-		this.#x = clamp(this.x + direction * STEP, -this.maxX, this.maxX);
 	}
 
 	/** Starts a dive from wherever the drone is. Does nothing if it's already heading down. */
@@ -54,22 +70,55 @@ export class Drone {
 	}
 
 	/**
-	 * Handles a key press. `repeat` is true for the repeats a held key sends; those keep
-	 * moving the drone sideways but don't start another dive. Returns true if the key
-	 * controls the drone.
+	 * Handles a key press. Left and right keys move the drone for as long as they're
+	 * held. `repeat` is true for the repeats a held key sends; those don't start another
+	 * dive. Returns true if the key controls the drone.
 	 */
 	keyDown(key: string, repeat = false): boolean {
 		const action = actionForKey(key);
 		if (action === null) return false;
 
-		if (action === 'left') this.moveSideways(-1);
-		else if (action === 'right') this.moveSideways(1);
-		else if (!repeat) this.dive();
+		if (action === 'dive') {
+			if (!repeat) this.dive();
+		} else if (!this.#heldSideways.some((held) => held.key === key)) {
+			this.#heldSideways.push({ key, direction: action === 'left' ? -1 : 1 });
+		}
 		return true;
 	}
 
-	/** Advances the dive animation by `seconds`. Call once per animation frame. */
+	/** Handles a key release, so the drone stops and levels out once no sideways key is held. */
+	keyUp(key: string) {
+		this.#heldSideways = this.#heldSideways.filter((held) => held.key !== key);
+	}
+
+	/** Lets go of every key, e.g. when the window loses focus and key releases go unseen. */
+	releaseAll() {
+		this.#heldSideways = [];
+	}
+
+	/** Advances movement, the dive and the tilt by `seconds`. Call once per animation frame. */
 	update(seconds: number) {
+		const direction = this.#movingDirection();
+
+		this.#updateSideways(direction, seconds);
+		this.#updateDive(seconds);
+		this.#tilt = approach(this.#tilt, direction * MAX_TILT, TILT_RATE, seconds);
+	}
+
+	/** The direction of the most recent held sideways key, or 0 if there's none or it's blocked by an edge. */
+	#movingDirection(): Direction | 0 {
+		const held = this.#heldSideways.at(-1);
+		if (!held) return 0;
+
+		return canMove(this.x, this.maxX, held.direction) ? held.direction : 0;
+	}
+
+	#updateSideways(direction: Direction | 0, seconds: number) {
+		if (direction === 0) return;
+		this.#x = clamp(this.x + direction * SIDEWAYS_SPEED * seconds, -this.maxX, this.maxX);
+	}
+
+	#updateDive(seconds: number) {
 		if (this.#phase === 'idle') return;
 
 		const diving = this.#phase === 'diving';

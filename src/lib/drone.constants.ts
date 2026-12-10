@@ -1,7 +1,7 @@
 import type { Action } from './drone.svelte';
 
-/** Pixels moved sideways per key press. */
-export const STEP = 20;
+/** Pixels per second the drone moves sideways while a left or right key is held. */
+export const SIDEWAYS_SPEED = 500;
 
 /** Seconds to animate down to the low point. */
 export const DIVE_DURATION = 0.4;
@@ -24,3 +24,9 @@ export const KEY_ACTIONS: Record<string, Action> = {
 	S: 'dive',
 	ArrowDown: 'dive'
 };
+
+/** Degrees the drone tips toward the direction it's moving sideways. */
+export const MAX_TILT = 8;
+
+/** How quickly the drone tips over and levels out; higher is faster. */
+export const TILT_RATE = 12;
