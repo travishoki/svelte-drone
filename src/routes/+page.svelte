@@ -1,11 +1,14 @@
 <script lang="ts">
-	import { Scene } from '#lib/scene.svelte.ts';
+	import { Scene, type Character } from '#lib/scene.svelte.ts';
 	import { Drone } from '#lib/drone.svelte.ts';
 	import {
 		CHARACTER_GAP,
 		CHARACTER_HEIGHT,
 		DRONE_GAP,
 		DRONE_WIDTH,
+		PEDESTAL_HEIGHT,
+		PEDESTAL_MARGIN,
+		PEDESTAL_WIDTH,
 		TRASH_CENTER,
 		TRASH_HEIGHT,
 		TRASH_WIDTH,
@@ -13,6 +16,7 @@
 	} from '#lib/layout.constants.ts';
 	import LegoFriend from '#lib/components/LegoFriend.svelte';
 	import LegoTrash from '#lib/components/LegoTrash.svelte';
+	import Pedestal from '#lib/components/Pedestal.svelte';
 	import { CHARACTER_FADE_DURATION } from '#lib/lego-friend.constants.ts';
 	import { arrangeFriends } from '#lib/lego-friend.utils.ts';
 	import { onMount } from 'svelte';
@@ -35,6 +39,8 @@
 	const CHARACTER_TOP = `calc(50% + ${dvh(CHARACTER_GAP)})`;
 	/** The trash can stands on the same ground as the characters, near the left edge. */
 	const TRASH_TOP = `calc(50% + ${dvh(CHARACTER_GAP + CHARACTER_HEIGHT - TRASH_HEIGHT)})`;
+	/** The pedestal stands on the same ground too, near the right edge. */
+	const PEDESTAL_TOP = `calc(50% + ${dvh(CHARACTER_GAP + CHARACTER_HEIGHT - PEDESTAL_HEIGHT)})`;
 
 	/*
 	 * The characters, with the friends in a random order. The page is built once ahead of
@@ -42,6 +48,18 @@
 	 * out of the built HTML and all fade in together once shuffled; otherwise visitors
 	 * would briefly see one order, then watch the characters swap places.
 	 */
+	/** CSS `left` for where a character stands: its own spot, or the middle of the trash can or pedestal. */
+	function standingLeft(character: Character) {
+		switch (character.standsOn) {
+			case 'trash':
+				return dvh(TRASH_CENTER);
+			case 'pedestal':
+				return `calc(100% - ${dvh(PEDESTAL_MARGIN + PEDESTAL_WIDTH / 2)})`;
+			default:
+				return `calc(50% + ${dvh(character.x)})`;
+		}
+	}
+
 	onMount(() => {
 		scene.place(arrangeFriends());
 	});
@@ -96,19 +114,29 @@
 		/>
 	</div>
 
+	<!-- A fancy pedestal near the right edge, behind the characters. -->
+	<Pedestal
+		class="pointer-events-none absolute"
+		style="top: {PEDESTAL_TOP}; right: {dvh(PEDESTAL_MARGIN)}; width: {dvh(
+			PEDESTAL_WIDTH
+		)}; height: {dvh(PEDESTAL_HEIGHT)}"
+	/>
+
 	<!--
 		The characters, standing on the same ground with the main character in the middle and
 		the friends in grey shirts spaced evenly on either side. A dive picks up the one under
 		the drone, which hangs from the top of its head; only one at a time. Space lets go, and
-		it falls straight down: into the trash can if it's over it, otherwise to the ground.
+		it falls straight down: into the trash can or onto the pedestal if it's over one,
+		otherwise to the ground.
 	-->
 	{#each scene.characters as character (character.id)}
 		<div
 			class="pointer-events-none absolute origin-top -translate-x-1/2"
 			style:top={CHARACTER_TOP}
-			style:left={character.trashed ? dvh(TRASH_CENTER) : `calc(50% + ${dvh(character.x)})`}
+			style:left={standingLeft(character)}
 			style:height={dvh(CHARACTER_HEIGHT)}
 			style:transform={scene.transform(character)}
+			style:clip-path={scene.clip(character)}
 			in:fade={{ duration: CHARACTER_FADE_DURATION }}
 		>
 			{#if character.id === 'me'}

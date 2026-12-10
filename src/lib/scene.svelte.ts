@@ -1,28 +1,45 @@
 import { GRAVITY, RELEASE_KEYS, SETTLE_RATE } from './scene.constants';
-import { characterUnder, fall, isOverTrash, lineUp, moveAndTilt, trashX } from './scene.utils';
+import {
+	characterUnder,
+	clipBelowGround,
+	fall,
+	isOverPedestal,
+	isOverTrash,
+	lineUp,
+	moveAndTilt,
+	pedestalX,
+	trashX
+} from './scene.utils';
 import type { Drone } from './drone.svelte';
 import { actionForKey, approach } from './drone.utils';
-import { CHARACTER_WIDTH } from './layout.constants';
+import { CHARACTER_WIDTH, PEDESTAL_HEIGHT, TRASH_SINK } from './layout.constants';
 import type { HairColor } from './lego-friend.constants';
 import type { Friend } from './lego-friend.utils';
 
 /** Which character: `'me'` is the main character; the friends go by their hair color. */
 export type CharacterId = 'me' | HairColor;
 
+/** What a character stands on: the ground at its own `x`, in the trash can, or on top of the pedestal. */
+export type Surface = 'ground' | 'trash' | 'pedestal';
+
 /**
  * A character and where it is.
  * - `x`: where it stands, measured from the center of the screen in screen heights
  *   (like everything in layout.constants.ts), so negative is left.
- * - `trashed`: it's been dropped in the trash can, so it stands there instead.
- * - `offset`: pixels it still has to slide sideways to get under the drone or into the trash.
- * - `height`: pixels above the ground while it falls after being let go, and `speed` how fast.
+ * - `standsOn`: the ground, or the trash can or pedestal it's been dropped in or on.
+ *   In the trash can or on the pedestal, it stands in the middle of it instead of at `x`.
+ * - `offset`: pixels it still has to slide sideways: under the drone, or to the middle of
+ *   the trash can or pedestal.
+ * - `height`: pixels above where it'll come to rest while it falls after being let go, and
+ *   `speed` how fast. That's the ground, a little below it inside the trash can, or the
+ *   top of the pedestal.
  * - `tilt`: degrees it still has to level out after being let go.
  * `offset`, `height` and `tilt` all settle to 0.
  */
 export type Character = {
 	id: CharacterId;
 	x: number;
-	trashed: boolean;
+	standsOn: Surface;
 	offset: number;
 	height: number;
 	speed: number;
@@ -30,11 +47,12 @@ export type Character = {
 };
 
 /**
- * The drone, the characters standing under it and the trash can, and how they interact.
+ * The drone, the characters standing under it, the trash can and the pedestal, and how
+ * they interact.
  * When a dive lands on a character, the drone picks it up and carries it. It carries one
  * at a time: it can't dive again until it lets go. Space lets go, and the character falls
- * straight down to the ground: into the trash can if the drone is over it, otherwise
- * right where it was let go.
+ * straight down: into the trash can or onto the pedestal if the drone is over one,
+ * otherwise to the ground right where it was let go.
  */
 export class Scene {
 	characters = $state<Character[]>([]);
@@ -57,6 +75,12 @@ export class Scene {
 		return isOverTrash(drone.x, drone.containerWidth, drone.containerHeight);
 	}
 
+	/** Whether the middle of the drone is over the pedestal. */
+	get overPedestal() {
+		const drone = this.#drone;
+		return isOverPedestal(drone.x, drone.containerWidth, drone.containerHeight);
+	}
+
 	/**
 	 * Whether the trash can's lid is open: while a character is carried, and until one
 	 * thrown away has landed inside.
@@ -64,7 +88,7 @@ export class Scene {
 	get trashOpen() {
 		return (
 			this.carried !== undefined ||
-			this.characters.some((character) => character.trashed && character.height > 0)
+			this.characters.some((character) => character.standsOn === 'trash' && character.height > 0)
 		);
 	}
 
@@ -94,7 +118,7 @@ export class Scene {
 
 		const drone = this.#drone;
 		const screenHeight = drone.containerHeight;
-		const standing = this.characters.filter((character) => !character.trashed);
+		const standing = this.characters.filter((character) => character.standsOn === 'ground');
 		const under = characterUnder(standing, drone.x / screenHeight, CHARACTER_WIDTH / 2);
 		if (!under) return;
 
@@ -105,8 +129,8 @@ export class Scene {
 	}
 
 	/**
-	 * Lets go of the carried character, which falls straight down to the ground: into the
-	 * trash can if the drone is over it, otherwise right below where it was let go.
+	 * Lets go of the carried character, which falls straight down: into the trash can or
+	 * onto the pedestal if the drone is over one, otherwise to the ground right below.
 	 */
 	release() {
 		const carried = this.carried;
@@ -120,15 +144,20 @@ export class Scene {
 
 		if (this.overTrash) {
 			// Lands in the middle of the trash can, drifting over from where it was let go.
-			carried.trashed = true;
+			carried.standsOn = 'trash';
 			carried.offset = hangingX - trashX(drone.containerWidth, screenHeight);
+		} else if (this.overPedestal) {
+			// Lands on top of the pedestal, in the middle, the same way.
+			carried.standsOn = 'pedestal';
+			carried.offset = hangingX - pedestalX(drone.containerWidth, screenHeight);
 		} else {
 			carried.x = hangingX / screenHeight;
 			carried.offset = 0;
 		}
 
-		// Starts the fall from the height it was let go at.
-		carried.height = drone.maxY - drone.y;
+		// Starts the fall from the height it was let go at. In the trash can it falls a little
+		// further, sinking below the rim; onto the pedestal, not as far.
+		carried.height = drone.maxY - drone.y + this.#sink(carried);
 		carried.speed = 0;
 		carried.tilt = drone.tilt;
 	}
@@ -150,6 +179,27 @@ export class Scene {
 		}
 	}
 
+	/** CSS clip-path that hides whatever part of a character has sunk below the ground. */
+	clip(character: Character): string {
+		return clipBelowGround(character.height, this.#sink(character));
+	}
+
+	/**
+	 * Pixels below the ground a character comes to rest: a little below it inside the
+	 * trash can, and above it (so negative) on top of the pedestal.
+	 */
+	#sink(character: Character) {
+		const screenHeight = this.#drone.containerHeight;
+		switch (character.standsOn) {
+			case 'trash':
+				return TRASH_SINK * screenHeight;
+			case 'pedestal':
+				return -PEDESTAL_HEIGHT * screenHeight;
+			default:
+				return 0;
+		}
+	}
+
 	/**
 	 * CSS transform that moves a character from where it stands (its place, or the trash can)
 	 * to where it's drawn: hanging from the drone while carried, swinging with its tilt.
@@ -157,7 +207,11 @@ export class Scene {
 	transform(character: Character): string {
 		const drone = this.#drone;
 		if (character.id !== this.#carriedId) {
-			return moveAndTilt(character.offset, -character.height, character.tilt);
+			return moveAndTilt(
+				character.offset,
+				this.#sink(character) - character.height,
+				character.tilt
+			);
 		}
 
 		const x = drone.x + character.offset - character.x * drone.containerHeight;

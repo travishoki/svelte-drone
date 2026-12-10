@@ -1,6 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { characterUnder, fall, isOverTrash, lineUp, moveAndTilt, trashX } from './scene.utils';
-import { FRIEND_SPACING, TRASH_CENTER, TRASH_WIDTH } from './layout.constants';
+import {
+	characterUnder,
+	clipBelowGround,
+	fall,
+	isOverPedestal,
+	isOverTrash,
+	lineUp,
+	moveAndTilt,
+	pedestalX,
+	trashX
+} from './scene.utils';
+import {
+	FRIEND_SPACING,
+	PEDESTAL_MARGIN,
+	PEDESTAL_WIDTH,
+	TRASH_CENTER,
+	TRASH_WIDTH
+} from './layout.constants';
 
 const LINE_UP = [
 	{ id: 'a', x: -1 },
@@ -85,7 +101,13 @@ describe('lineUp', () => {
 
 	it('starts everyone standing still on the ground, out of the trash', () => {
 		for (const character of lineUp([{ hair: 'black', slot: 1 }])) {
-			expect(character).toMatchObject({ trashed: false, offset: 0, height: 0, speed: 0, tilt: 0 });
+			expect(character).toMatchObject({
+				standsOn: 'ground',
+				offset: 0,
+				height: 0,
+				speed: 0,
+				tilt: 0
+			});
 		}
 	});
 });
@@ -93,5 +115,44 @@ describe('lineUp', () => {
 describe('moveAndTilt', () => {
 	it('moves, then tilts', () => {
 		expect(moveAndTilt(12, -30, 8)).toBe('translate(12px, -30px) rotate(8deg)');
+	});
+});
+
+describe('clipBelowGround', () => {
+	it("doesn't clip anything above the ground", () => {
+		expect(clipBelowGround(50, 20)).toBe('none');
+		expect(clipBelowGround(20, 20)).toBe('none');
+	});
+
+	it('clips the part that has sunk below the ground', () => {
+		expect(clipBelowGround(5, 20)).toBe('inset(0 0 15px 0)');
+		expect(clipBelowGround(0, 20)).toBe('inset(0 0 20px 0)');
+	});
+
+	it("doesn't clip characters that don't sink", () => {
+		expect(clipBelowGround(0, 0)).toBe('none');
+	});
+});
+
+describe('pedestalX', () => {
+	it('puts the pedestal near the right edge, measured from the center', () => {
+		expect(pedestalX(2000, 1000)).toBeCloseTo(1000 - (PEDESTAL_MARGIN + PEDESTAL_WIDTH / 2) * 1000);
+		expect(pedestalX(2000, 1000)).toBeGreaterThan(700);
+	});
+});
+
+describe('isOverPedestal', () => {
+	const pedestal = pedestalX(2000, 1000);
+	const halfWidth = (PEDESTAL_WIDTH * 1000) / 2;
+
+	it('is true from edge to edge of the pedestal', () => {
+		expect(isOverPedestal(pedestal, 2000, 1000)).toBe(true);
+		expect(isOverPedestal(pedestal - halfWidth, 2000, 1000)).toBe(true);
+		expect(isOverPedestal(pedestal + halfWidth, 2000, 1000)).toBe(true);
+	});
+
+	it('is false just past either edge', () => {
+		expect(isOverPedestal(pedestal - halfWidth - 1, 2000, 1000)).toBe(false);
+		expect(isOverPedestal(pedestal + halfWidth + 1, 2000, 1000)).toBe(false);
 	});
 });

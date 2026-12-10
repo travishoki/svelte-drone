@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { Scene } from './scene.svelte';
-import { trashX } from './scene.utils';
+import { pedestalX, trashX } from './scene.utils';
 import { Drone } from './drone.svelte';
-import { CHARACTER_WIDTH, FRIEND_SPACING } from './layout.constants';
+import {
+	CHARACTER_HEIGHT,
+	CHARACTER_WIDTH,
+	FRIEND_SPACING,
+	PEDESTAL_HEIGHT,
+	TRASH_SINK
+} from './layout.constants';
 
 const SCREEN_WIDTH = 2000;
 const SCREEN_HEIGHT = 1000;
@@ -10,6 +16,10 @@ const SCREEN_HEIGHT = 1000;
 const SPACING = FRIEND_SPACING * SCREEN_HEIGHT;
 /** Where the trash can is on this screen. */
 const TRASH = trashX(SCREEN_WIDTH, SCREEN_HEIGHT);
+/** How far a character sinks below the ground inside the trash can on this screen. */
+const SINK = TRASH_SINK * SCREEN_HEIGHT;
+/** Where the pedestal is on this screen. */
+const PEDESTAL = pedestalX(SCREEN_WIDTH, SCREEN_HEIGHT);
 /** Length of one animation frame at 60 frames per second. */
 const FRAME = 1 / 60;
 
@@ -57,10 +67,10 @@ function find(scene: Scene, id: string) {
 describe('Scene', () => {
 	it('lines up the main character in the middle with the friends around it', () => {
 		const { scene } = makeScene();
-		expect(scene.characters.map((c) => [c.id, c.x, c.trashed])).toEqual([
-			['me', 0, false],
-			['red', -FRIEND_SPACING, false],
-			['black', FRIEND_SPACING, false]
+		expect(scene.characters.map((c) => [c.id, c.x, c.standsOn])).toEqual([
+			['me', 0, 'ground'],
+			['red', -FRIEND_SPACING, 'ground'],
+			['black', FRIEND_SPACING, 'ground']
 		]);
 		expect(scene.carried).toBeUndefined();
 	});
@@ -118,7 +128,7 @@ describe('Scene', () => {
 		expect(scene.keyDown(' ')).toBe(true);
 		const me = find(scene, 'me');
 		expect(scene.carried).toBeUndefined();
-		expect(me.trashed).toBe(false);
+		expect(me.standsOn).toBe('ground');
 		// It stays right under where the drone let go...
 		expect(me.x * SCREEN_HEIGHT).toBeCloseTo(drone.x);
 		// ...starting up at the drone and falling to the ground.
@@ -159,39 +169,28 @@ describe('Scene', () => {
 		scene.keyDown(' ');
 		const me = find(scene, 'me');
 		expect(scene.carried).toBeUndefined();
-		expect(me.trashed).toBe(true);
-		// It starts up where the drone let go...
-		expect(me.height).toBeCloseTo(drone.maxY);
+		expect(me.standsOn).toBe('trash');
+		// It starts up where the drone let go, with no jump...
+		expect(scene.transform(me)).toMatch(new RegExp(`^translate\\([^,]+, ${-drone.maxY}px\\)`));
 
 		run(drone, scene, 0.1);
 		expect(me.height).toBeGreaterThan(0);
 		expect(me.height).toBeLessThan(drone.maxY);
 
-		// ...then lands on the ground, in the middle of the trash can.
+		// ...then sinks into the middle of the trash can, below the ground, out of sight.
 		run(drone, scene, 2);
-		expect(scene.transform(me)).toBe('translate(0px, 0px) rotate(0deg)');
+		expect(scene.transform(me)).toBe(`translate(0px, ${SINK}px) rotate(0deg)`);
+		expect(scene.clip(me)).toBe(`inset(0 0 ${SINK}px 0)`);
 	});
 
-	it("doesn't count the trash can as over it when the drone is beside it", () => {
-		const { drone, scene } = makeScene();
-		flyTo(drone, scene, -SPACING * 2);
-		expect(scene.overTrash).toBe(false);
+	it('sinks a trashed character just far enough to hide its head', () => {
+		expect(SINK).toBeGreaterThan(0);
+		expect(SINK).toBeLessThan(CHARACTER_HEIGHT * SCREEN_HEIGHT * 0.2);
 	});
 
-	it('leaves characters in the trash can there', () => {
-		const { drone, scene } = makeScene();
-		dive(drone, scene);
-		flyTo(drone, scene, TRASH);
-		scene.keyDown(' ');
-		run(drone, scene, 2);
-
-		// Diving over the empty spot and the trash can picks up nobody.
-		flyTo(drone, scene, 0);
-		dive(drone, scene);
-		expect(scene.carried).toBeUndefined();
-		flyTo(drone, scene, TRASH);
-		dive(drone, scene);
-		expect(scene.carried).toBeUndefined();
+	it("doesn't clip characters standing on the ground", () => {
+		const { scene } = makeScene();
+		for (const character of scene.characters) expect(scene.clip(character)).toBe('none');
 	});
 
 	it('keeps the trash can shut until a character is picked up', () => {
@@ -221,9 +220,64 @@ describe('Scene', () => {
 		expect(scene.trashOpen).toBe(false);
 	});
 
+	it("doesn't count the trash can as over it when the drone is beside it", () => {
+		const { drone, scene } = makeScene();
+		flyTo(drone, scene, -SPACING * 2);
+		expect(scene.overTrash).toBe(false);
+	});
+
+	it('leaves characters in the trash can there', () => {
+		const { drone, scene } = makeScene();
+		dive(drone, scene);
+		flyTo(drone, scene, TRASH);
+		scene.keyDown(' ');
+		run(drone, scene, 2);
+
+		// Diving over the empty spot and the trash can picks up nobody.
+		flyTo(drone, scene, 0);
+		dive(drone, scene);
+		expect(scene.carried).toBeUndefined();
+		flyTo(drone, scene, TRASH);
+		dive(drone, scene);
+		expect(scene.carried).toBeUndefined();
+	});
+
+	it('lands a character dropped over the pedestal on top of it, in the middle', () => {
+		const { drone, scene } = makeScene();
+		dive(drone, scene);
+		flyTo(drone, scene, PEDESTAL);
+		expect(scene.overPedestal).toBe(true);
+		expect(scene.overTrash).toBe(false);
+
+		scene.keyDown(' ');
+		const me = find(scene, 'me');
+		expect(me.standsOn).toBe('pedestal');
+		// It starts where the drone let go, with no jump...
+		expect(scene.transform(me)).toMatch(new RegExp(`^translate\\([^,]+, ${-drone.maxY}px\\)`));
+		// ...and still falls, just not as far as the ground.
+		expect(me.height).toBeGreaterThan(0);
+
+		run(drone, scene, 2);
+		const top = -PEDESTAL_HEIGHT * SCREEN_HEIGHT;
+		expect(scene.transform(me)).toBe(`translate(0px, ${top}px) rotate(0deg)`);
+		expect(scene.clip(me)).toBe('none');
+		expect(scene.trashOpen).toBe(false);
+	});
+
+	it('leaves characters on the pedestal there', () => {
+		const { drone, scene } = makeScene();
+		dive(drone, scene);
+		flyTo(drone, scene, PEDESTAL);
+		scene.keyDown(' ');
+		run(drone, scene, 2);
+
+		dive(drone, scene);
+		expect(scene.carried).toBeUndefined();
+	});
+
 	it('ignores Space when nothing is carried', () => {
 		const { scene } = makeScene();
 		expect(scene.keyDown(' ')).toBe(true);
-		expect(scene.characters.every((c) => !c.trashed)).toBe(true);
+		expect(scene.characters.every((c) => c.standsOn === 'ground')).toBe(true);
 	});
 });

@@ -26,11 +26,30 @@ export const FRIEND_SPACING = CHARACTER_HEIGHT * (270 / 240);
 export const TRASH_HEIGHT = CHARACTER_HEIGHT * 1.25;
 export const TRASH_WIDTH = CHARACTER_WIDTH * 1.25;
 
+/**
+ * How far down the trash can its rim goes, as a share of the can's height (the drawing's
+ * rim ends 112 units down its 428). A character in the can has to be below this to hide.
+ */
+export const TRASH_RIM_DEPTH = 112 / 428;
+
+/**
+ * How far below the ground a character sinks into the trash can, so its head ends up
+ * just inside the rim, out of sight.
+ */
+export const TRASH_SINK = CHARACTER_HEIGHT - TRASH_HEIGHT * (1 - TRASH_RIM_DEPTH);
+
 /** Space between the left edge of the screen and the trash can. */
 export const TRASH_MARGIN = CHARACTER_WIDTH / 2;
 
 /** How far the middle of the trash can is from the left edge of the screen. */
 export const TRASH_CENTER = TRASH_MARGIN + TRASH_WIDTH / 2;
+
+/** Size of the fancy pedestal: as wide as the trash can is tall, and half that high. */
+export const PEDESTAL_WIDTH = TRASH_HEIGHT;
+export const PEDESTAL_HEIGHT = PEDESTAL_WIDTH / 2;
+
+/** Space between the right edge of the screen and the pedestal, matching the trash can's margin. */
+export const PEDESTAL_MARGIN = TRASH_MARGIN;
 
 /** Turns a fraction of the screen height into a CSS length, e.g. 0.2 → "20dvh". */
 export function dvh(fraction: number) {

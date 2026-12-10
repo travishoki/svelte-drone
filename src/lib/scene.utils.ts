@@ -1,4 +1,10 @@
-import { FRIEND_SPACING, TRASH_CENTER, TRASH_WIDTH } from './layout.constants';
+import {
+	FRIEND_SPACING,
+	PEDESTAL_MARGIN,
+	PEDESTAL_WIDTH,
+	TRASH_CENTER,
+	TRASH_WIDTH
+} from './layout.constants';
 import type { Friend } from './lego-friend.utils';
 import type { Character, CharacterId } from './scene.svelte';
 
@@ -37,12 +43,25 @@ export function fall(height: number, speed: number, gravity: number, seconds: nu
 	return nextHeight <= 0 ? { height: 0, speed: 0 } : { height: nextHeight, speed: nextSpeed };
 }
 
+/** Where the middle of the pedestal is, in pixels from the center of the screen (it's on the right, so positive). */
+export function pedestalX(screenWidth: number, screenHeight: number) {
+	return screenWidth / 2 - (PEDESTAL_MARGIN + PEDESTAL_WIDTH / 2) * screenHeight;
+}
+
 /**
  * Whether sideways position `x` (pixels from the center) is over the trash can, which
  * counts from edge to edge of the can.
  */
 export function isOverTrash(x: number, screenWidth: number, screenHeight: number) {
 	return Math.abs(x - trashX(screenWidth, screenHeight)) <= (TRASH_WIDTH * screenHeight) / 2;
+}
+
+/**
+ * Whether sideways position `x` (pixels from the center) is over the pedestal, which
+ * counts from edge to edge of its top.
+ */
+export function isOverPedestal(x: number, screenWidth: number, screenHeight: number) {
+	return Math.abs(x - pedestalX(screenWidth, screenHeight)) <= (PEDESTAL_WIDTH * screenHeight) / 2;
 }
 
 /** The characters at the start: the main character in the middle and the friends in their spots, all standing still. */
@@ -53,7 +72,7 @@ export function lineUp(friends: readonly Friend[]): Character[] {
 	];
 	return standing.map((character) => ({
 		...character,
-		trashed: false,
+		standsOn: 'ground' as const,
 		offset: 0,
 		height: 0,
 		speed: 0,
@@ -64,4 +83,14 @@ export function lineUp(friends: readonly Friend[]): Character[] {
 /** A CSS transform that moves something by `x` and `y` pixels, then tips it by `tilt` degrees. */
 export function moveAndTilt(x: number, y: number, tilt: number) {
 	return `translate(${x}px, ${y}px) rotate(${tilt}deg)`;
+}
+
+/**
+ * A CSS clip-path that hides the part of a character below the ground, so one sinking into
+ * the trash can doesn't poke out under it. `height` is how far the character is above where
+ * it'll come to rest, and `sink` how far below the ground that is, both in pixels.
+ */
+export function clipBelowGround(height: number, sink: number) {
+	const below = Math.max(0, sink - height);
+	return below > 0 ? `inset(0 0 ${below}px 0)` : 'none';
 }
