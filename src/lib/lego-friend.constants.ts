@@ -16,7 +16,7 @@ export const FRIEND_HAIRS: readonly HairColor[] = ['red', 'black', 'blonde', 'br
  * character) up to 4 (one friend per hair color). Change this to make the game shorter or
  * longer; which friends show up is picked at random.
  */
-export const OTHER_APPLICANTS: 0 | 1 | 2 | 3 | 4 = 4;
+export const OTHER_APPLICANTS: 0 | 1 | 2 | 3 | 4 = 3;
 
 /** Milliseconds the characters (the main one and the friends) take to fade in when the page loads. */
 export const CHARACTER_FADE_DURATION = 400;
