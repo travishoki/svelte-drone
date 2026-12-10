@@ -51,6 +51,9 @@ export const PEDESTAL_HEIGHT = PEDESTAL_WIDTH / 2;
 /** Space between the right edge of the screen and the pedestal, matching the trash can's margin. */
 export const PEDESTAL_MARGIN = TRASH_MARGIN;
 
+/** How thick the ground is: the strip everyone stands on, across the whole screen. */
+export const GROUND_HEIGHT = CHARACTER_HEIGHT / 8;
+
 /** Turns a fraction of the screen height into a CSS length, e.g. 0.2 → "20dvh". */
 export function dvh(fraction: number) {
 	return `${fraction * 100}dvh`;

@@ -6,6 +6,7 @@
 		CHARACTER_HEIGHT,
 		DRONE_GAP,
 		DRONE_WIDTH,
+		GROUND_HEIGHT,
 		PEDESTAL_HEIGHT,
 		PEDESTAL_MARGIN,
 		PEDESTAL_WIDTH,
@@ -51,6 +52,10 @@
 	const CHARACTER_TOP = `calc(50% + ${dvh(CHARACTER_GAP)})`;
 	/** The trash can stands on the same ground as the characters, near the left edge. */
 	const TRASH_TOP = `calc(50% + ${dvh(CHARACTER_GAP + CHARACTER_HEIGHT - TRASH_HEIGHT)})`;
+	/** The ground everyone stands on starts where the characters' feet are. */
+	const GROUND_TOP = `calc(50% + ${dvh(CHARACTER_GAP + CHARACTER_HEIGHT)})`;
+	/** The "Powered by" line sits under the ground. */
+	const CREDITS_TOP = `calc(50% + ${dvh(CHARACTER_GAP + CHARACTER_HEIGHT + GROUND_HEIGHT)})`;
 	/** The pedestal stands on the same ground too, near the right edge. */
 	const PEDESTAL_TOP = `calc(50% + ${dvh(CHARACTER_GAP + CHARACTER_HEIGHT - PEDESTAL_HEIGHT)})`;
 
@@ -152,6 +157,28 @@
 			bind:clientWidth={drone.width}
 		/>
 	</div>
+
+	<!-- The ground: a green LEGO baseplate strip across the whole screen, with a row of
+	     studs, that the characters, trash can and pedestal stand on. -->
+	<div
+		class="pointer-events-none absolute inset-x-0 border-t-2 border-green-800 bg-green-600 bg-repeat-x"
+		style:top={GROUND_TOP}
+		style:height={dvh(GROUND_HEIGHT)}
+		style:background-image="radial-gradient(circle, rgb(255 255 255 / 0.18) 0 28%, transparent 32%)"
+		style:background-size="{dvh(GROUND_HEIGHT)}
+		{dvh(GROUND_HEIGHT)}"
+	></div>
+
+	<!-- Credits, under the ground. -->
+	<p
+		class="absolute inset-x-0 mt-4 px-4 text-center text-sm text-stone-500 sm:text-base"
+		style:top={CREDITS_TOP}
+	>
+		Powered by 2 degrees, 15 years of software development experience, 10 years of React.js
+		experience, and 1 day of Svelte.
+		<br />
+		Code assisted by Claude Code.
+	</p>
 
 	<!-- A fancy pedestal near the right edge, behind the characters. -->
 	<Pedestal
