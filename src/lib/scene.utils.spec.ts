@@ -102,6 +102,19 @@ describe('lineUp', () => {
 		]);
 	});
 
+	it('numbers the applicants from 1, left to right', () => {
+		const characters = lineUp([
+			{ id: 'red', slot: 1 },
+			{ id: 'me', slot: -1 },
+			{ id: 'blonde', slot: 0 }
+		]);
+		expect(characters.map((c) => [c.id, c.applicant])).toEqual([
+			['red', 3],
+			['me', 1],
+			['blonde', 2]
+		]);
+	});
+
 	it('starts everyone standing still on the ground, out of the trash', () => {
 		for (const character of lineUp([
 			{ id: 'me', slot: 0 },

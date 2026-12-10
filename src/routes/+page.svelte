@@ -16,7 +16,9 @@
 	} from '#lib/layout.constants.ts';
 	import LegoFriend from '#lib/components/LegoFriend.svelte';
 	import LegoTrash from '#lib/components/LegoTrash.svelte';
+	import HiredModal from '#lib/components/HiredModal.svelte';
 	import Instructions from '#lib/components/Instructions.svelte';
+	import ShirtLabel from '#lib/components/ShirtLabel.svelte';
 	import Pedestal from '#lib/components/Pedestal.svelte';
 	import { CHARACTER_FADE_DURATION } from '#lib/lego-friend.constants.ts';
 	import { arrangeCharacters } from '#lib/lego-friend.utils.ts';
@@ -60,6 +62,17 @@
 				return `calc(50% + ${dvh(character.x)})`;
 		}
 	}
+
+	/** Whether the "Hired!" modal is up. It pops up when the main character is hired. */
+	let showHired = $state(false);
+
+	// Through $derived, the effect only runs when hired changes, not whenever a character
+	// moves, so the modal pops up once instead of again after it hides.
+	const hired = $derived(scene.hired);
+
+	$effect(() => {
+		if (hired) showHired = true;
+	});
 
 	onMount(() => {
 		scene.place(arrangeCharacters());
@@ -125,7 +138,7 @@
 
 	<!--
 		The characters, the main one and the friends in grey shirts, in a random order, spaced
-		evenly and standing on the same ground. A dive picks up the one under
+		evenly and standing on the same ground. Each wears a label with its applicant number. A dive picks up the one under
 		the drone, which hangs from the top of its head; only one at a time. Space lets go, and
 		it falls straight down: into the trash can or onto the pedestal if it's over one,
 		otherwise to the ground.
@@ -149,6 +162,11 @@
 			{:else}
 				<LegoFriend hair={character.id} class="h-full w-auto max-w-none" />
 			{/if}
+			<ShirtLabel
+				applicant={character.applicant}
+				name={character.id === 'me' ? 'Hoki' : undefined}
+				class="absolute inset-0 h-full w-full"
+			/>
 		</div>
 	{/each}
 
@@ -164,6 +182,11 @@
 
 	<!-- What to do next: pick someone up, or, while holding one, how to drop them. -->
 	<Instructions carrying={scene.carried !== undefined} />
+
+	<!-- Celebrates the main character landing on the pedestal, then hides itself. -->
+	{#if showHired}
+		<HiredModal onclose={() => (showHired = false)} />
+	{/if}
 
 	<!-- Link to the rest of my work, in the top right corner. -->
 	<a

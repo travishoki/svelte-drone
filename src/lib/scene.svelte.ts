@@ -36,10 +36,13 @@ export type Surface = 'ground' | 'trash' | 'pedestal';
  *   `speed` how fast. That's the ground, a little below it inside the trash can, or the
  *   top of the pedestal.
  * - `tilt`: degrees it still has to level out after being let go.
+ * - `applicant`: its applicant number, shown on its shirt. They count up from 1, left to
+ *   right in the starting line-up, and stay with the character wherever it goes.
  * `offset`, `height` and `tilt` all settle to 0.
  */
 export type Character = {
 	id: CharacterId;
+	applicant: number;
 	x: number;
 	standsOn: Surface;
 	offset: number;
@@ -81,6 +84,13 @@ export class Scene {
 	get overPedestal() {
 		const drone = this.#drone;
 		return isOverPedestal(drone.x, drone.containerWidth, drone.containerHeight);
+	}
+
+	/** Whether the main character has been hired: landed on top of the pedestal. */
+	get hired() {
+		return this.characters.some(
+			(character) => character.standsOn === 'pedestal' && character.height === 0
+		);
 	}
 
 	/**

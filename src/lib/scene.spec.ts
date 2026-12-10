@@ -296,6 +296,28 @@ describe('Scene', () => {
 		expect(scene.trashOpen).toBe(false);
 	});
 
+	it('counts the main character as hired once it lands on the pedestal', () => {
+		const { drone, scene } = makeScene();
+		expect(scene.hired).toBe(false);
+		dive(drone, scene);
+		flyTo(drone, scene, PEDESTAL);
+		scene.keyDown(' ');
+		// Not yet: it's still falling...
+		expect(scene.hired).toBe(false);
+		run(drone, scene, 2);
+		// ...now it's landed.
+		expect(scene.hired).toBe(true);
+	});
+
+	it("doesn't count anyone as hired when they're dropped somewhere else", () => {
+		const { drone, scene } = makeScene();
+		dive(drone, scene);
+		flyTo(drone, scene, SPACING * 2);
+		scene.keyDown(' ');
+		run(drone, scene, 2);
+		expect(scene.hired).toBe(false);
+	});
+
 	it("won't put a friend on the pedestal, since only the main character can be hired", () => {
 		const { drone, scene } = makeScene();
 		pickUpRed(drone, scene);

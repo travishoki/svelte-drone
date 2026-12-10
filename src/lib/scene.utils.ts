@@ -64,10 +64,15 @@ export function isOverPedestal(x: number, screenWidth: number, screenHeight: num
 	return Math.abs(x - pedestalX(screenWidth, screenHeight)) <= (PEDESTAL_WIDTH * screenHeight) / 2;
 }
 
-/** The characters at the start, each in its spot, all standing still on the ground. */
+/**
+ * The characters at the start, each in its spot, all standing still on the ground. They're
+ * numbered as applicants from 1, left to right.
+ */
 export function lineUp(placements: readonly Placement[]): Character[] {
+	const leftToRight = [...placements].sort((a, b) => a.slot - b.slot);
 	return placements.map(({ id, slot }) => ({
 		id,
+		applicant: leftToRight.findIndex((placement) => placement.id === id) + 1,
 		x: slot * FRIEND_SPACING,
 		standsOn: 'ground' as const,
 		offset: 0,
