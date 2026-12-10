@@ -4,6 +4,7 @@ import {
 	clipBelowGround,
 	fall,
 	isOverPedestal,
+	isHired,
 	isHireable,
 	isOverTrash,
 	isTrashable,
@@ -95,9 +96,7 @@ export class Scene {
 
 	/** Whether the main character has been hired: landed on top of the pedestal. */
 	get hired() {
-		return this.characters.some(
-			(character) => character.standsOn === 'pedestal' && character.height === 0
-		);
+		return this.characters.some(isHired);
 	}
 
 	/**

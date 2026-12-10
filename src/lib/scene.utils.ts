@@ -102,6 +102,11 @@ export function isTrashable(id: CharacterId) {
 	return id !== 'me';
 }
 
+/** Whether a character has been hired: it has landed on top of the pedestal. */
+export function isHired(character: Pick<Character, 'standsOn' | 'height'>) {
+	return character.standsOn === 'pedestal' && character.height === 0;
+}
+
 /** Whether a character can be hired, which puts them on the pedestal: only the main character. */
 export function isHireable(id: CharacterId) {
 	return id === 'me';

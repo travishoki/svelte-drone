@@ -3,6 +3,7 @@ import {
 	characterUnder,
 	clipBelowGround,
 	fall,
+	isHired,
 	isHireable,
 	isOverPedestal,
 	isOverTrash,
@@ -181,6 +182,15 @@ describe('isTrashable', () => {
 		expect(isTrashable('red')).toBe(true);
 		expect(isTrashable('blonde')).toBe(true);
 		expect(isTrashable('me')).toBe(false);
+	});
+});
+
+describe('isHired', () => {
+	it('is true only once a character has landed on the pedestal', () => {
+		expect(isHired({ standsOn: 'pedestal', height: 0 })).toBe(true);
+		expect(isHired({ standsOn: 'pedestal', height: 40 })).toBe(false);
+		expect(isHired({ standsOn: 'ground', height: 0 })).toBe(false);
+		expect(isHired({ standsOn: 'trash', height: 0 })).toBe(false);
 	});
 });
 

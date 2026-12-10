@@ -14,6 +14,7 @@
 		TRASH_WIDTH,
 		dvh
 	} from '#lib/layout.constants.ts';
+	import LegoChampion from '#lib/components/LegoChampion.svelte';
 	import LegoFriend from '#lib/components/LegoFriend.svelte';
 	import LegoTrash from '#lib/components/LegoTrash.svelte';
 	import Instructions from '#lib/components/Instructions.svelte';
@@ -22,6 +23,7 @@
 	import Pedestal from '#lib/components/Pedestal.svelte';
 	import { CHARACTER_FADE_DURATION } from '#lib/lego-friend.constants.ts';
 	import { arrangeCharacters } from '#lib/lego-friend.utils.ts';
+	import { isHired } from '#lib/scene.utils.ts';
 	import { onMount, untrack } from 'svelte';
 	import { BAD_CHOICE_SAYINGS } from '#lib/bad-choice.constants.ts';
 	import { pickSaying } from '#lib/bad-choice.utils.ts';
@@ -170,7 +172,9 @@
 			style:clip-path={scene.clip(character)}
 			in:fade={{ duration: CHARACTER_FADE_DURATION }}
 		>
-			{#if character.id === 'me'}
+			{#if isHired(character)}
+				<LegoChampion class="h-full w-auto max-w-none" />
+			{:else if character.id === 'me'}
 				<img
 					src="/lego-character.svg"
 					alt="LEGO character in a maroon cap and hoodie"
