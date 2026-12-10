@@ -1,4 +1,4 @@
-import { CHARACTER_SLOTS, FRIEND_HAIRS } from './lego-friend.constants';
+import { FRIEND_HAIRS, OTHER_APPLICANTS } from './lego-friend.constants';
 import type { CharacterId } from './scene.svelte';
 
 /** A character and the spot it starts in. */
@@ -17,8 +17,25 @@ export function shuffle<T>(items: readonly T[], random: () => number = Math.rand
 	return result;
 }
 
-/** Puts every character, the main one included, in a random order and gives each one a spot. */
-export function arrangeCharacters(random: () => number = Math.random): Placement[] {
-	const everyone: CharacterId[] = ['me', ...FRIEND_HAIRS];
-	return shuffle(everyone, random).map((id, i) => ({ id, slot: CHARACTER_SLOTS[i] }));
+/**
+ * Where `count` characters stand, left to right: how many places from the middle each spot
+ * is, centered on the middle. Negative is left, positive is right; with an even count the
+ * spots fall halfway between places, e.g. 2 gives [-0.5, 0.5].
+ */
+export function slotsFor(count: number): number[] {
+	return Array.from({ length: count }, (_, i) => i - (count - 1) / 2);
+}
+
+/**
+ * Picks `otherApplicants` friends at random to apply alongside the main character, puts
+ * everyone in a random order and gives each one a spot.
+ */
+export function arrangeCharacters(
+	otherApplicants: number = OTHER_APPLICANTS,
+	random: () => number = Math.random
+): Placement[] {
+	const friends = shuffle(FRIEND_HAIRS, random).slice(0, otherApplicants);
+	const everyone: CharacterId[] = ['me', ...friends];
+	const slots = slotsFor(everyone.length);
+	return shuffle(everyone, random).map((id, i) => ({ id, slot: slots[i] }));
 }

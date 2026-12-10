@@ -8,14 +8,15 @@ export const HAIR_COLORS: Record<HairColor, { fill: string; stroke: string; brow
 	brunette: { fill: '#5C3A21', stroke: '#3E2614', brows: '#3E2614' }
 };
 
-/** The friends standing with the main character, one per hair color. */
+/** Every friend who could apply alongside the main character, one per hair color. */
 export const FRIEND_HAIRS: readonly HairColor[] = ['red', 'black', 'blonde', 'brunette'];
 
 /**
- * Where the characters stand, left to right: how many places from the middle each spot is.
- * Negative is left, positive is right. Who stands where is shuffled.
+ * How many other applicants apply alongside the main character: from 0 (just the main
+ * character) up to 4 (one friend per hair color). Change this to make the game shorter or
+ * longer; which friends show up is picked at random.
  */
-export const CHARACTER_SLOTS: readonly number[] = [-2, -1, 0, 1, 2];
+export const OTHER_APPLICANTS: 0 | 1 | 2 | 3 | 4 = 4;
 
 /** Milliseconds the characters (the main one and the friends) take to fade in when the page loads. */
 export const CHARACTER_FADE_DURATION = 400;
