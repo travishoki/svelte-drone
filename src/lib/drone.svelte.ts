@@ -96,13 +96,17 @@ export class Drone {
 		this.#heldSideways = [];
 	}
 
-	/** Advances movement, the dive and the tilt by `seconds`. Call once per animation frame. */
-	update(seconds: number) {
+	/**
+	 * Advances movement, the dive and the tilt by `seconds`. Call once per animation frame.
+	 * Returns true on the frame a dive reaches its low point.
+	 */
+	update(seconds: number): boolean {
 		const direction = this.#movingDirection();
 
 		this.#updateSideways(direction, seconds);
-		this.#updateDive(seconds);
+		const landed = this.#updateDive(seconds);
 		this.#tilt = approach(this.#tilt, direction * MAX_TILT, TILT_RATE, seconds);
+		return landed;
 	}
 
 	/** The direction of the most recent held sideways key, or 0 if there's none or it's blocked by an edge. */
@@ -118,8 +122,9 @@ export class Drone {
 		this.#x = clamp(this.x + direction * SIDEWAYS_SPEED * seconds, -this.maxX, this.maxX);
 	}
 
-	#updateDive(seconds: number) {
-		if (this.#phase === 'idle') return;
+	/** Moves the dive along. Returns true if it just reached its low point. */
+	#updateDive(seconds: number): boolean {
+		if (this.#phase === 'idle') return false;
 
 		const diving = this.#phase === 'diving';
 		const duration = diving ? DIVE_DURATION : RISE_DURATION;
@@ -129,10 +134,11 @@ export class Drone {
 		const progress = Math.min(1, this.#elapsed / duration);
 		this.#y = this.#fromY + (target - this.#fromY) * easeInOut(progress);
 
-		if (progress === 1) {
-			if (diving) this.#startPhase('rising');
-			else this.#phase = 'idle';
-		}
+		if (progress < 1) return false;
+
+		if (diving) this.#startPhase('rising');
+		else this.#phase = 'idle';
+		return diving;
 	}
 
 	#startPhase(phase: Phase) {

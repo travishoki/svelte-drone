@@ -1,22 +1,27 @@
 <script lang="ts">
+	import { Scene } from '#lib/scene.svelte.ts';
 	import { Drone } from '#lib/drone.svelte.ts';
 	import {
 		CHARACTER_GAP,
 		CHARACTER_HEIGHT,
 		DRONE_GAP,
 		DRONE_WIDTH,
-		FRIEND_SPACING,
+		TRASH_CENTER,
+		TRASH_HEIGHT,
+		TRASH_WIDTH,
 		dvh
 	} from '#lib/layout.constants.ts';
 	import LegoFriend from '#lib/components/LegoFriend.svelte';
+	import LegoTrash from '#lib/components/LegoTrash.svelte';
 	import { CHARACTER_FADE_DURATION } from '#lib/lego-friend.constants.ts';
-	import { arrangeFriends, type Friend } from '#lib/lego-friend.utils.ts';
+	import { arrangeFriends } from '#lib/lego-friend.utils.ts';
 	import { onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
 
 	const MS_PER_SECOND = 1000;
 
 	const drone = new Drone();
+	const scene = new Scene(drone);
 
 	/*
 	 * Layout: the page is one screen tall, so `50%` is the center line halfway down it.
@@ -28,25 +33,21 @@
 	 */
 	const DRONE_BOTTOM = `calc(50% + ${dvh(DRONE_GAP)})`;
 	const CHARACTER_TOP = `calc(50% + ${dvh(CHARACTER_GAP)})`;
+	/** The trash can stands on the same ground as the characters, near the left edge. */
+	const TRASH_TOP = `calc(50% + ${dvh(CHARACTER_GAP + CHARACTER_HEIGHT - TRASH_HEIGHT)})`;
 
-	/**
-	 * The friends, in a random order. The page is built once ahead of time (it's a static
-	 * site), so the shuffle has to happen in the browser. They're left out of the built HTML
-	 * and fade in once shuffled; otherwise visitors would briefly see one order, then
-	 * watch the characters swap places.
+	/*
+	 * The characters, with the friends in a random order. The page is built once ahead of
+	 * time (it's a static site), so the shuffle has to happen in the browser. They're left
+	 * out of the built HTML and all fade in together once shuffled; otherwise visitors
+	 * would briefly see one order, then watch the characters swap places.
 	 */
-	let friends = $state<Friend[]>([]);
-
-	/** True once the page is running in the browser, so every character fades in together. */
-	let mounted = $state(false);
-
 	onMount(() => {
-		friends = arrangeFriends();
-		mounted = true;
+		scene.place(arrangeFriends());
 	});
 
 	function handleKeydown(event: KeyboardEvent) {
-		if (drone.keyDown(event.key, event.repeat)) event.preventDefault();
+		if (scene.keyDown(event.key, event.repeat)) event.preventDefault();
 	}
 
 	function handleKeyup(event: KeyboardEvent) {
@@ -58,7 +59,9 @@
 		let last = performance.now();
 
 		function tick(now: number) {
-			drone.update((now - last) / MS_PER_SECOND);
+			const seconds = (now - last) / MS_PER_SECOND;
+			if (drone.update(seconds)) scene.land();
+			scene.update(seconds);
 			last = now;
 			frame = requestAnimationFrame(tick);
 		}
@@ -93,31 +96,38 @@
 		/>
 	</div>
 
-	<!-- The main character, in the middle, right where the drone's dive ends. -->
-	<!-- Fades in with the friends, so all the characters appear together. -->
-	{#if mounted}
-		<img
-			src="/lego-character.svg"
-			alt="LEGO character in a maroon cap and hoodie"
-			class="pointer-events-none absolute left-1/2 max-w-none -translate-x-1/2"
-			style:top={CHARACTER_TOP}
-			style:height={dvh(CHARACTER_HEIGHT)}
-			in:fade={{ duration: CHARACTER_FADE_DURATION }}
-		/>
-	{/if}
-
-	<!-- Friends in grey shirts, in a random order, spaced evenly on either side, standing on the same ground. -->
-	{#each friends as friend (friend.slot)}
+	<!--
+		The characters, standing on the same ground with the main character in the middle and
+		the friends in grey shirts spaced evenly on either side. A dive picks up the one under
+		the drone, which hangs from the top of its head; only one at a time. Space lets go, and
+		it falls straight down: into the trash can if it's over it, otherwise to the ground.
+	-->
+	{#each scene.characters as character (character.id)}
 		<div
-			class="pointer-events-none absolute -translate-x-1/2"
-			style="top: {CHARACTER_TOP}; left: calc(50% + {dvh(friend.slot * FRIEND_SPACING)})"
+			class="pointer-events-none absolute origin-top -translate-x-1/2"
+			style:top={CHARACTER_TOP}
+			style:left={character.trashed ? dvh(TRASH_CENTER) : `calc(50% + ${dvh(character.x)})`}
+			style:height={dvh(CHARACTER_HEIGHT)}
+			style:transform={scene.transform(character)}
 			in:fade={{ duration: CHARACTER_FADE_DURATION }}
 		>
-			<LegoFriend
-				hair={friend.hair}
-				class="w-auto max-w-none"
-				style="height: {dvh(CHARACTER_HEIGHT)}"
-			/>
+			{#if character.id === 'me'}
+				<img
+					src="/lego-character.svg"
+					alt="LEGO character in a maroon cap and hoodie"
+					class="h-full w-auto max-w-none"
+				/>
+			{:else}
+				<LegoFriend hair={character.id} class="h-full w-auto max-w-none" />
+			{/if}
 		</div>
 	{/each}
+
+	<!-- The trash can, drawn in front so characters dropped in it disappear inside. -->
+	<LegoTrash
+		class="pointer-events-none absolute -translate-x-1/2"
+		style="top: {TRASH_TOP}; left: {dvh(TRASH_CENTER)}; width: {dvh(TRASH_WIDTH)}; height: {dvh(
+			TRASH_HEIGHT
+		)}"
+	/>
 </div>

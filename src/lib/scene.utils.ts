@@ -1,0 +1,67 @@
+import { FRIEND_SPACING, TRASH_CENTER, TRASH_WIDTH } from './layout.constants';
+import type { Friend } from './lego-friend.utils';
+import type { Character, CharacterId } from './scene.svelte';
+
+/**
+ * The character standing closest to sideways position `x`, or `undefined` if nobody's
+ * within `reach` of it. Positions are measured from the center of the screen.
+ */
+export function characterUnder<T extends { x: number }>(
+	characters: readonly T[],
+	x: number,
+	reach: number
+): T | undefined {
+	let closest: T | undefined;
+	for (const character of characters) {
+		const distance = Math.abs(character.x - x);
+		if (distance <= reach && (!closest || distance < Math.abs(closest.x - x))) {
+			closest = character;
+		}
+	}
+	return closest;
+}
+
+/** Where the middle of the trash can is, in pixels from the center of the screen (it's on the left, so negative). */
+export function trashX(screenWidth: number, screenHeight: number) {
+	return TRASH_CENTER * screenHeight - screenWidth / 2;
+}
+
+/**
+ * Moves a falling object along by `seconds`. `height` is how far above the ground it is
+ * (in pixels, so it falls toward 0) and `speed` how fast it's falling; `gravity` speeds it
+ * up. Returns the new height and speed, stopping at the ground.
+ */
+export function fall(height: number, speed: number, gravity: number, seconds: number) {
+	const nextSpeed = speed + gravity * seconds;
+	const nextHeight = height - nextSpeed * seconds;
+	return nextHeight <= 0 ? { height: 0, speed: 0 } : { height: nextHeight, speed: nextSpeed };
+}
+
+/**
+ * Whether sideways position `x` (pixels from the center) is over the trash can, which
+ * counts from edge to edge of the can.
+ */
+export function isOverTrash(x: number, screenWidth: number, screenHeight: number) {
+	return Math.abs(x - trashX(screenWidth, screenHeight)) <= (TRASH_WIDTH * screenHeight) / 2;
+}
+
+/** The characters at the start: the main character in the middle and the friends in their spots, all standing still. */
+export function lineUp(friends: readonly Friend[]): Character[] {
+	const standing: { id: CharacterId; x: number }[] = [
+		{ id: 'me', x: 0 },
+		...friends.map((friend) => ({ id: friend.hair, x: friend.slot * FRIEND_SPACING }))
+	];
+	return standing.map((character) => ({
+		...character,
+		trashed: false,
+		offset: 0,
+		height: 0,
+		speed: 0,
+		tilt: 0
+	}));
+}
+
+/** A CSS transform that moves something by `x` and `y` pixels, then tips it by `tilt` degrees. */
+export function moveAndTilt(x: number, y: number, tilt: number) {
+	return `translate(${x}px, ${y}px) rotate(${tilt}deg)`;
+}

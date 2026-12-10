@@ -148,6 +148,17 @@ describe('Drone dive', () => {
 		expect(drone.phase).toBe('idle');
 	});
 
+	it('reports the frame it reaches the bottom, and only that frame', () => {
+		const drone = makeDrone();
+		expect(drone.update(FRAME)).toBe(false);
+
+		drone.dive();
+		expect(drone.update(DIVE_DURATION / 2)).toBe(false);
+		expect(drone.update(DIVE_DURATION / 2)).toBe(true);
+		expect(drone.update(RISE_DURATION / 2)).toBe(false);
+		expect(drone.update(RISE_DURATION / 2)).toBe(false);
+	});
+
 	it('does not restart while already diving', () => {
 		const drone = makeDrone();
 		drone.dive();

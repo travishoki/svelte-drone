@@ -1,0 +1,97 @@
+import { describe, expect, it } from 'vitest';
+import { characterUnder, fall, isOverTrash, lineUp, moveAndTilt, trashX } from './scene.utils';
+import { FRIEND_SPACING, TRASH_CENTER, TRASH_WIDTH } from './layout.constants';
+
+const LINE_UP = [
+	{ id: 'a', x: -1 },
+	{ id: 'b', x: 0 },
+	{ id: 'c', x: 1 }
+];
+
+describe('characterUnder', () => {
+	it('finds the character right under the drone', () => {
+		expect(characterUnder(LINE_UP, 1, 0.2)?.id).toBe('c');
+	});
+
+	it('finds a character within reach on either side', () => {
+		expect(characterUnder(LINE_UP, -0.8, 0.2)?.id).toBe('a');
+		expect(characterUnder(LINE_UP, 0.2, 0.2)?.id).toBe('b');
+	});
+
+	it('finds nobody when the drone lands between characters', () => {
+		expect(characterUnder(LINE_UP, 0.5, 0.2)).toBeUndefined();
+	});
+
+	it('picks the closest when characters overlap', () => {
+		const sceneed = [
+			{ id: 'a', x: 0 },
+			{ id: 'b', x: 0.1 }
+		];
+		expect(characterUnder(sceneed, 0.08, 0.2)?.id).toBe('b');
+		expect(characterUnder(sceneed, 0.02, 0.2)?.id).toBe('a');
+	});
+});
+
+describe('trashX', () => {
+	it('puts the trash can near the left edge, measured from the center', () => {
+		expect(trashX(2000, 1000)).toBeCloseTo(TRASH_CENTER * 1000 - 1000);
+		expect(trashX(2000, 1000)).toBeLessThan(-800);
+	});
+});
+
+describe('fall', () => {
+	it('speeds up as it falls', () => {
+		const first = fall(100, 0, 1000, 0.1);
+		const second = fall(first.height, first.speed, 1000, 0.1);
+		expect(100 - first.height).toBeLessThan(first.height - second.height);
+	});
+
+	it('stops at the ground', () => {
+		expect(fall(5, 500, 1000, 0.1)).toEqual({ height: 0, speed: 0 });
+	});
+});
+
+describe('isOverTrash', () => {
+	const trash = trashX(2000, 1000);
+	const halfWidth = (TRASH_WIDTH * 1000) / 2;
+
+	it('is true over the middle of the trash can', () => {
+		expect(isOverTrash(trash, 2000, 1000)).toBe(true);
+	});
+
+	it('is true right up to either edge', () => {
+		expect(isOverTrash(trash - halfWidth, 2000, 1000)).toBe(true);
+		expect(isOverTrash(trash + halfWidth, 2000, 1000)).toBe(true);
+	});
+
+	it('is false just past either edge', () => {
+		expect(isOverTrash(trash - halfWidth - 1, 2000, 1000)).toBe(false);
+		expect(isOverTrash(trash + halfWidth + 1, 2000, 1000)).toBe(false);
+	});
+});
+
+describe('lineUp', () => {
+	it('puts the main character in the middle and the friends in their spots', () => {
+		const characters = lineUp([
+			{ hair: 'red', slot: -2 },
+			{ hair: 'blonde', slot: 1 }
+		]);
+		expect(characters.map((c) => [c.id, c.x])).toEqual([
+			['me', 0],
+			['red', -2 * FRIEND_SPACING],
+			['blonde', FRIEND_SPACING]
+		]);
+	});
+
+	it('starts everyone standing still on the ground, out of the trash', () => {
+		for (const character of lineUp([{ hair: 'black', slot: 1 }])) {
+			expect(character).toMatchObject({ trashed: false, offset: 0, height: 0, speed: 0, tilt: 0 });
+		}
+	});
+});
+
+describe('moveAndTilt', () => {
+	it('moves, then tilts', () => {
+		expect(moveAndTilt(12, -30, 8)).toBe('translate(12px, -30px) rotate(8deg)');
+	});
+});
