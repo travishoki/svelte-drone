@@ -1,8 +1,15 @@
 <script lang="ts">
 	import { Drone } from '#lib/drone.svelte.ts';
-	import { DIVE_DEPTH } from '#lib/drone.constants.ts';
+	import {
+		CHARACTER_GAP,
+		CHARACTER_HEIGHT,
+		DRONE_GAP,
+		DRONE_WIDTH,
+		FRIEND_SPACING,
+		dvh
+	} from '#lib/layout.constants.ts';
 	import LegoFriend from '#lib/components/LegoFriend.svelte';
-	import { CHARACTER_FADE_DURATION, FRIEND_SPACING } from '#lib/lego-friend.constants.ts';
+	import { CHARACTER_FADE_DURATION } from '#lib/lego-friend.constants.ts';
 	import { arrangeFriends, type Friend } from '#lib/lego-friend.utils.ts';
 	import { onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
@@ -11,14 +18,16 @@
 
 	const drone = new Drone();
 
-	/**
-	 * Where the characters stand: the top of their heads lines up with the bottom of the
-	 * drone at the end of a dive. `100%` is the drone's height (the box around it is
-	 * exactly as tall as the drone) and the `dvh` part is the dive depth, a fraction of
-	 * the window's height. Plain CSS, so it's right from the very first paint instead of
-	 * waiting for JavaScript to measure the page.
+	/*
+	 * Layout: the page is one screen tall, so `50%` is the center line halfway down it.
+	 * Every size is a share of the screen's height (see layout.constants.ts), so the scene
+	 * keeps its proportions on any screen. The drone's bottom sits one character above the
+	 * line and the characters' heads start half a character below it; a dive covers both,
+	 * landing the drone on the main character's head. Plain CSS, so it's right from the
+	 * very first paint.
 	 */
-	const CHARACTER_TOP = `calc(100% + ${DIVE_DEPTH * 100}dvh)`;
+	const DRONE_BOTTOM = `calc(50% + ${dvh(DRONE_GAP)})`;
+	const CHARACTER_TOP = `calc(50% + ${dvh(CHARACTER_GAP)})`;
 
 	/**
 	 * The friends, in a random order. The page is built once ahead of time (it's a static
@@ -67,25 +76,32 @@
 	onblur={() => drone.releaseAll()}
 />
 
-<div class="relative mx-auto my-8 w-full max-w-56">
-	<img
-		src="/lego-drone.svg"
-		alt="LEGO-style drone"
-		width="476"
-		height="176"
-		class="w-full"
-		style:transform="translate({drone.x}px, {drone.y}px) rotate({drone.tilt}deg)"
-		bind:clientWidth={drone.width}
-	/>
+<div class="relative h-dvh w-full">
+	<div
+		class="absolute left-1/2 -translate-x-1/2"
+		style:bottom={DRONE_BOTTOM}
+		style:width={dvh(DRONE_WIDTH)}
+	>
+		<img
+			src="/lego-drone.svg"
+			alt="LEGO-style drone"
+			width="476"
+			height="176"
+			class="w-full"
+			style:transform="translate({drone.x}px, {drone.y}px) rotate({drone.tilt}deg)"
+			bind:clientWidth={drone.width}
+		/>
+	</div>
 
-	<!-- Top of the character's head lines up with the bottom of the drone at the end of a dive. -->
+	<!-- The main character, in the middle, right where the drone's dive ends. -->
 	<!-- Fades in with the friends, so all the characters appear together. -->
 	{#if mounted}
 		<img
 			src="/lego-character.svg"
 			alt="LEGO character in a maroon cap and hoodie"
-			class="pointer-events-none absolute left-1/2 h-60 max-w-none -translate-x-1/2"
+			class="pointer-events-none absolute left-1/2 max-w-none -translate-x-1/2"
 			style:top={CHARACTER_TOP}
+			style:height={dvh(CHARACTER_HEIGHT)}
 			in:fade={{ duration: CHARACTER_FADE_DURATION }}
 		/>
 	{/if}
@@ -94,10 +110,14 @@
 	{#each friends as friend (friend.slot)}
 		<div
 			class="pointer-events-none absolute -translate-x-1/2"
-			style="top: {CHARACTER_TOP}; left: calc(50% + {friend.slot * FRIEND_SPACING}px)"
+			style="top: {CHARACTER_TOP}; left: calc(50% + {dvh(friend.slot * FRIEND_SPACING)})"
 			in:fade={{ duration: CHARACTER_FADE_DURATION }}
 		>
-			<LegoFriend hair={friend.hair} class="h-60 w-auto max-w-none" />
+			<LegoFriend
+				hair={friend.hair}
+				class="w-auto max-w-none"
+				style="height: {dvh(CHARACTER_HEIGHT)}"
+			/>
 		</div>
 	{/each}
 </div>

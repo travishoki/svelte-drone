@@ -8,12 +8,6 @@ export const HAIR_COLORS: Record<HairColor, { fill: string; stroke: string; brow
 	brunette: { fill: '#5C3A21', stroke: '#3E2614', brows: '#3E2614' }
 };
 
-/**
- * Pixels between the centers of neighboring characters. Characters are about 132px wide,
- * so this leaves room for another character (plus a little space) in each gap.
- */
-export const FRIEND_SPACING = 270;
-
 /** The friends standing around the main character, one per hair color. Their order is shuffled. */
 export const FRIEND_HAIRS: readonly HairColor[] = ['red', 'black', 'blonde', 'brunette'];
 

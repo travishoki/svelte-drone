@@ -1,4 +1,5 @@
 import type { Action } from './drone.svelte';
+import { CHARACTER_GAP, DRONE_GAP } from './layout.constants';
 
 /** Pixels per second the drone moves sideways while a left or right key is held. */
 export const SIDEWAYS_SPEED = 500;
@@ -9,8 +10,12 @@ export const DIVE_DURATION = 0.4;
 /** Seconds to animate back up from the low point. */
 export const RISE_DURATION = 0.8;
 
-/** How far down a dive goes, as a fraction of the container's height. */
-export const DIVE_DEPTH = 0.5;
+/**
+ * How far down a dive goes, as a fraction of the screen's height: from the drone's resting
+ * spot above the center line down to the characters' heads below it, so it lands right on
+ * the main character.
+ */
+export const DIVE_DEPTH = DRONE_GAP + CHARACTER_GAP;
 
 /** Which keys control the drone, and what each one does. */
 export const KEY_ACTIONS: Record<string, Action> = {
