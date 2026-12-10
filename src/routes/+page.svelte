@@ -16,6 +16,7 @@
 	} from '#lib/layout.constants.ts';
 	import LegoFriend from '#lib/components/LegoFriend.svelte';
 	import LegoTrash from '#lib/components/LegoTrash.svelte';
+	import Instructions from '#lib/components/Instructions.svelte';
 	import Pedestal from '#lib/components/Pedestal.svelte';
 	import { CHARACTER_FADE_DURATION } from '#lib/lego-friend.constants.ts';
 	import { arrangeCharacters } from '#lib/lego-friend.utils.ts';
@@ -160,4 +161,15 @@
 			TRASH_HEIGHT
 		)}"
 	/>
+
+	<!-- What to do next: pick someone up, or, while holding one, how to drop them. -->
+	<Instructions carrying={scene.carried !== undefined} />
+
+	<!-- Link to the rest of my work, in the top right corner. -->
+	<a
+		href="https://travishoki.com"
+		class="fixed top-4 right-4 rounded-full border border-stone-300 bg-white/90 px-4 py-2 text-sm font-medium text-stone-800 shadow-sm transition-colors hover:border-stone-400 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-800"
+	>
+		Portfolio <span aria-hidden="true">↗</span>
+	</a>
 </div>
