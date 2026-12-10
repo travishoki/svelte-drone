@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Drone } from '#lib/drone.svelte.ts';
+	import { DIVE_DEPTH } from '#lib/drone.constants.ts';
 	import LegoFriend from '#lib/components/LegoFriend.svelte';
 	import { FRIEND_SPACING } from '#lib/lego-friend.constants.ts';
 	import type { PageProps } from './$types';
@@ -10,8 +11,14 @@
 
 	const drone = new Drone();
 
-	/** Height of the drone image, so the character can stand right below its lowest dive point. */
-	let droneHeight = $state(0);
+	/**
+	 * Where the characters stand: the top of their heads lines up with the bottom of the
+	 * drone at the end of a dive. `100%` is the drone's height (the box around it is
+	 * exactly as tall as the drone) and the `dvh` part is the dive depth, a fraction of
+	 * the window's height. Plain CSS, so it's right from the very first paint instead of
+	 * waiting for JavaScript to measure the page.
+	 */
+	const CHARACTER_TOP = `calc(100% + ${DIVE_DEPTH * 100}dvh)`;
 
 	function handleKeydown(event: KeyboardEvent) {
 		if (drone.keyDown(event.key, event.repeat)) event.preventDefault();
@@ -48,10 +55,11 @@
 	<img
 		src="/lego-drone.svg"
 		alt="LEGO-style drone"
+		width="476"
+		height="176"
 		class="w-full"
 		style:transform="translate({drone.x}px, {drone.y}px) rotate({drone.tilt}deg)"
 		bind:clientWidth={drone.width}
-		bind:clientHeight={droneHeight}
 	/>
 
 	<!-- Top of the character's head lines up with the bottom of the drone at the end of a dive. -->
@@ -59,7 +67,7 @@
 		src="/lego-character.svg"
 		alt="LEGO character in a maroon cap and hoodie"
 		class="pointer-events-none absolute left-1/2 h-60 max-w-none -translate-x-1/2"
-		style:top="{droneHeight + drone.maxY}px"
+		style:top={CHARACTER_TOP}
 	/>
 
 	<!-- Friends in grey shirts, in a random order, spaced evenly on either side, standing on the same ground. -->
@@ -67,7 +75,7 @@
 		<LegoFriend
 			hair={friend.hair}
 			class="pointer-events-none absolute h-60 w-auto max-w-none -translate-x-1/2"
-			style="top: {droneHeight + drone.maxY}px; left: calc(50% + {friend.slot * FRIEND_SPACING}px)"
+			style="top: {CHARACTER_TOP}; left: calc(50% + {friend.slot * FRIEND_SPACING}px)"
 		/>
 	{/each}
 </div>
