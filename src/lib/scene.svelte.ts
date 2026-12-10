@@ -5,6 +5,7 @@ import {
 	fall,
 	isOverPedestal,
 	isOverTrash,
+	isTrashable,
 	lineUp,
 	moveAndTilt,
 	pedestalX,
@@ -82,12 +83,13 @@ export class Scene {
 	}
 
 	/**
-	 * Whether the trash can's lid is open: while a character is carried, and until one
-	 * thrown away has landed inside.
+	 * Whether the trash can's lid is open: while a character that can be thrown away is
+	 * carried (anyone but the main character), and until one has landed inside.
 	 */
 	get trashOpen() {
+		const carried = this.carried;
 		return (
-			this.carried !== undefined ||
+			(carried !== undefined && isTrashable(carried.id)) ||
 			this.characters.some((character) => character.standsOn === 'trash' && character.height > 0)
 		);
 	}
@@ -131,10 +133,12 @@ export class Scene {
 	/**
 	 * Lets go of the carried character, which falls straight down: into the trash can or
 	 * onto the pedestal if the drone is over one, otherwise to the ground right below.
+	 * The main character can't be thrown away, so over the trash can it holds on.
 	 */
 	release() {
 		const carried = this.carried;
 		if (!carried) return;
+		if (this.overTrash && !isTrashable(carried.id)) return;
 		this.#carriedId = null;
 
 		const drone = this.#drone;

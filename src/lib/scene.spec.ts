@@ -61,6 +61,12 @@ function dive(drone: Drone, scene: Scene) {
 	run(drone, scene, 2);
 }
 
+/** Flies over the red-haired friend and picks them up. */
+function pickUpRed(drone: Drone, scene: Scene) {
+	flyTo(drone, scene, -SPACING);
+	dive(drone, scene);
+}
+
 function find(scene: Scene, id: string) {
 	return scene.characters.find((character) => character.id === id)!;
 }
@@ -163,25 +169,40 @@ describe('Scene', () => {
 
 	it('drops a character released over the trash can straight down into it', () => {
 		const { drone, scene } = makeScene();
-		dive(drone, scene);
+		pickUpRed(drone, scene);
 		flyTo(drone, scene, TRASH);
 		expect(scene.overTrash).toBe(true);
 
 		scene.keyDown(' ');
-		const me = find(scene, 'me');
+		const red = find(scene, 'red');
 		expect(scene.carried).toBeUndefined();
-		expect(me.standsOn).toBe('trash');
+		expect(red.standsOn).toBe('trash');
 		// It starts up where the drone let go, with no jump...
-		expect(scene.transform(me)).toMatch(new RegExp(`^translate\\([^,]+, ${-drone.maxY}px\\)`));
+		expect(scene.transform(red)).toMatch(new RegExp(`^translate\\([^,]+, ${-drone.maxY}px\\)`));
 
 		run(drone, scene, 0.1);
-		expect(me.height).toBeGreaterThan(0);
-		expect(me.height).toBeLessThan(drone.maxY);
+		expect(red.height).toBeGreaterThan(0);
+		expect(red.height).toBeLessThan(drone.maxY);
 
 		// ...then sinks into the middle of the trash can, below the ground, out of sight.
 		run(drone, scene, 2);
-		expect(scene.transform(me)).toBe(`translate(0px, ${SINK}px) rotate(0deg)`);
-		expect(scene.clip(me)).toBe(`inset(0 0 ${SINK}px 0)`);
+		expect(scene.transform(red)).toBe(`translate(0px, ${SINK}px) rotate(0deg)`);
+		expect(scene.clip(red)).toBe(`inset(0 0 ${SINK}px 0)`);
+	});
+
+	it("won't let go of the main character over the trash can", () => {
+		const { drone, scene } = makeScene();
+		dive(drone, scene);
+		flyTo(drone, scene, TRASH);
+
+		expect(scene.keyDown(' ')).toBe(true);
+		expect(scene.carried?.id).toBe('me');
+		expect(find(scene, 'me').standsOn).toBe('ground');
+
+		// Away from the trash can, Space lets go as usual.
+		flyTo(drone, scene, -SPACING * 2);
+		scene.keyDown(' ');
+		expect(scene.carried).toBeUndefined();
 	});
 
 	it('sinks a trashed character just far enough to hide its head', () => {
@@ -194,16 +215,25 @@ describe('Scene', () => {
 		for (const character of scene.characters) expect(scene.clip(character)).toBe('none');
 	});
 
-	it('keeps the trash can shut until a character is picked up', () => {
+	it('keeps the trash can shut until a friend is picked up', () => {
 		const { drone, scene } = makeScene();
 		expect(scene.trashOpen).toBe(false);
-		dive(drone, scene);
+		pickUpRed(drone, scene);
 		expect(scene.trashOpen).toBe(true);
+	});
+
+	it('keeps the trash can shut while carrying the main character', () => {
+		const { drone, scene } = makeScene();
+		dive(drone, scene);
+		expect(scene.carried?.id).toBe('me');
+		expect(scene.trashOpen).toBe(false);
+		flyTo(drone, scene, TRASH);
+		expect(scene.trashOpen).toBe(false);
 	});
 
 	it('shuts the trash can once a thrown-away character lands inside', () => {
 		const { drone, scene } = makeScene();
-		dive(drone, scene);
+		pickUpRed(drone, scene);
 		flyTo(drone, scene, TRASH);
 		scene.keyDown(' ');
 		// Still falling, so still open...
@@ -215,7 +245,8 @@ describe('Scene', () => {
 
 	it('shuts the trash can when a character is dropped somewhere else', () => {
 		const { drone, scene } = makeScene();
-		dive(drone, scene);
+		pickUpRed(drone, scene);
+		expect(scene.trashOpen).toBe(true);
 		flyTo(drone, scene, SPACING / 2);
 		scene.keyDown(' ');
 		expect(scene.trashOpen).toBe(false);
@@ -229,13 +260,13 @@ describe('Scene', () => {
 
 	it('leaves characters in the trash can there', () => {
 		const { drone, scene } = makeScene();
-		dive(drone, scene);
+		pickUpRed(drone, scene);
 		flyTo(drone, scene, TRASH);
 		scene.keyDown(' ');
 		run(drone, scene, 2);
 
 		// Diving over the empty spot and the trash can picks up nobody.
-		flyTo(drone, scene, 0);
+		flyTo(drone, scene, -SPACING);
 		dive(drone, scene);
 		expect(scene.carried).toBeUndefined();
 		flyTo(drone, scene, TRASH);

@@ -6,7 +6,7 @@ import {
 	TRASH_WIDTH
 } from './layout.constants';
 import type { Placement } from './lego-friend.utils';
-import type { Character } from './scene.svelte';
+import type { Character, CharacterId } from './scene.svelte';
 
 /**
  * The character standing closest to sideways position `x`, or `undefined` if nobody's
@@ -90,4 +90,9 @@ export function moveAndTilt(x: number, y: number, tilt: number) {
 export function clipBelowGround(height: number, sink: number) {
 	const below = Math.max(0, sink - height);
 	return below > 0 ? `inset(0 0 ${below}px 0)` : 'none';
+}
+
+/** Whether a character can be thrown in the trash: anyone but the main character. */
+export function isTrashable(id: CharacterId) {
+	return id !== 'me';
 }

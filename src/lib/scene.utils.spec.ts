@@ -5,6 +5,7 @@ import {
 	fall,
 	isOverPedestal,
 	isOverTrash,
+	isTrashable,
 	lineUp,
 	moveAndTilt,
 	pedestalX,
@@ -158,5 +159,13 @@ describe('isOverPedestal', () => {
 	it('is false just past either edge', () => {
 		expect(isOverPedestal(pedestal - halfWidth - 1, 2000, 1000)).toBe(false);
 		expect(isOverPedestal(pedestal + halfWidth + 1, 2000, 1000)).toBe(false);
+	});
+});
+
+describe('isTrashable', () => {
+	it('lets the friends be thrown away, but not the main character', () => {
+		expect(isTrashable('red')).toBe(true);
+		expect(isTrashable('blonde')).toBe(true);
+		expect(isTrashable('me')).toBe(false);
 	});
 });
