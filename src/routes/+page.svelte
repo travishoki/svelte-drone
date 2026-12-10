@@ -5,6 +5,9 @@
 
 	const drone = new Drone();
 
+	/** Height of the drone image, so the character can stand right below its lowest dive point. */
+	let droneHeight = $state(0);
+
 	function handleKeydown(event: KeyboardEvent) {
 		if (drone.keyDown(event.key, event.repeat)) event.preventDefault();
 	}
@@ -36,10 +39,21 @@
 	onblur={() => drone.releaseAll()}
 />
 
-<img
-	src="/lego-drone.svg"
-	alt="LEGO-style drone"
-	class="mx-auto my-8 w-full max-w-xs"
-	style:transform="translate({drone.x}px, {drone.y}px) rotate({drone.tilt}deg)"
-	bind:clientWidth={drone.width}
-/>
+<div class="relative mx-auto my-8 w-full max-w-56">
+	<img
+		src="/lego-drone.svg"
+		alt="LEGO-style drone"
+		class="w-full"
+		style:transform="translate({drone.x}px, {drone.y}px) rotate({drone.tilt}deg)"
+		bind:clientWidth={drone.width}
+		bind:clientHeight={droneHeight}
+	/>
+
+	<!-- Top of the character's head lines up with the bottom of the drone at the end of a dive. -->
+	<img
+		src="/lego-character.svg"
+		alt="LEGO character in a maroon cap and hoodie"
+		class="pointer-events-none absolute left-1/2 h-60 max-w-none -translate-x-1/2"
+		style:top="{droneHeight + drone.maxY}px"
+	/>
+</div>
