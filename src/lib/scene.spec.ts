@@ -323,14 +323,21 @@ describe('Scene', () => {
 		pickUpRed(drone, scene);
 		flyTo(drone, scene, PEDESTAL);
 
+		expect(scene.badChoices).toBe(0);
 		expect(scene.keyDown(' ')).toBe(true);
 		expect(scene.carried?.id).toBe('red');
 		expect(find(scene, 'red').standsOn).toBe('ground');
+		expect(scene.badChoices).toBe(1);
 
-		// Away from the pedestal, Space lets go as usual.
+		// Each try counts.
+		scene.keyDown(' ');
+		expect(scene.badChoices).toBe(2);
+
+		// Away from the pedestal, Space lets go as usual, and that's not a bad choice.
 		flyTo(drone, scene, SPACING * 2);
 		scene.keyDown(' ');
 		expect(scene.carried).toBeUndefined();
+		expect(scene.badChoices).toBe(2);
 	});
 
 	it('leaves characters on the pedestal there', () => {

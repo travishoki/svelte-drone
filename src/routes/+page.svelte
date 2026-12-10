@@ -16,13 +16,16 @@
 	} from '#lib/layout.constants.ts';
 	import LegoFriend from '#lib/components/LegoFriend.svelte';
 	import LegoTrash from '#lib/components/LegoTrash.svelte';
+	import BadChoice from '#lib/components/BadChoice.svelte';
 	import HiredModal from '#lib/components/HiredModal.svelte';
 	import Instructions from '#lib/components/Instructions.svelte';
 	import ShirtLabel from '#lib/components/ShirtLabel.svelte';
 	import Pedestal from '#lib/components/Pedestal.svelte';
 	import { CHARACTER_FADE_DURATION } from '#lib/lego-friend.constants.ts';
 	import { arrangeCharacters } from '#lib/lego-friend.utils.ts';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
+	import { BAD_CHOICE_SAYINGS } from '#lib/bad-choice.constants.ts';
+	import { pickSaying } from '#lib/bad-choice.utils.ts';
 	import { fade } from 'svelte/transition';
 
 	const MS_PER_SECOND = 1000;
@@ -72,6 +75,21 @@
 
 	$effect(() => {
 		if (hired) showHired = true;
+	});
+
+	/** The last bad choice whose message has already hidden itself. */
+	let seenBadChoices = $state(0);
+
+	/** What the page says about the latest bad choice, picked at random each time. */
+	let badChoiceSaying = $state<string>(BAD_CHOICE_SAYINGS[0]);
+
+	$effect(() => {
+		if (scene.badChoices === 0) return;
+		// Only a new bad choice picks again; reading the old saying doesn't count.
+		badChoiceSaying = pickSaying(
+			BAD_CHOICE_SAYINGS,
+			untrack(() => badChoiceSaying)
+		);
 	});
 
 	onMount(() => {
@@ -186,6 +204,14 @@
 	<!-- Celebrates the main character landing on the pedestal, then hides itself. -->
 	{#if showHired}
 		<HiredModal onclose={() => (showHired = false)} />
+	{/if}
+
+	<!-- Scolds a try to put a friend on the pedestal with a random saying, then hides
+	     itself. Each new try starts it over with a different saying. -->
+	{#if scene.badChoices > seenBadChoices}
+		{#key scene.badChoices}
+			<BadChoice saying={badChoiceSaying} onclose={() => (seenBadChoices = scene.badChoices)} />
+		{/key}
 	{/if}
 
 	<!-- Link to the rest of my work, in the top right corner. -->
