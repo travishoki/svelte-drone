@@ -1,6 +1,15 @@
-# Hire Hoki!
+# Svelte Drone
 
 A small LEGO-style game for [Travis Hoki's portfolio](https://travishoki.com), built with SvelteKit. A drone flies over a line-up of job candidates: pick the best one for the job and put them on the pedestal, and drop the rest in the trash.
+
+## Powered by
+
+- 2 degrees
+- 15 years of software development experience
+- 10 years of React.js experience
+- 1 day of Svelte
+
+Code assisted by Claude Code.
 
 ![The game: a LEGO drone above four job applicants, standing between a trash can and a pedestal](docs/screenshot.png)
 
@@ -25,15 +34,6 @@ On a phone or tablet, use the buttons along the bottom of the screen.
 - [Vitest](https://vitest.dev) for tests
 
 Settings live in `src/lib/*.constants.ts`. For example, `OTHER_APPLICANTS` in `lego-friend.constants.ts` sets how many friends apply alongside the main character.
-
-## Powered by
-
-- 2 degrees
-- 15 years of software development experience
-- 10 years of React.js experience
-- 1 day of Svelte
-
-Code assisted by Claude Code.
 
 ## Developing
 
