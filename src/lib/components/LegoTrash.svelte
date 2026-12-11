@@ -25,6 +25,17 @@
 	const STUDS = studCenters(LID_LEFT, TRASH_LID_STUDS, STUD_SIZE.spacing).map((x) =>
 		studRects(x, LID_TOP, STUD_SIZE)
 	);
+
+	/**
+	 * The sign on the front: a square tile, centered across the can and halfway down its
+	 * body, with a trash can symbol on it. The symbol is drawn on a 24-unit grid, scaled up
+	 * to fill most of the tile.
+	 */
+	const SIGN_SIZE = 84;
+	const SIGN_LEFT = 235 / 2 - SIGN_SIZE / 2;
+	const SIGN_TOP = (TRASH_BODY.topY + 408) / 2 - SIGN_SIZE / 2;
+	const SYMBOL_SCALE = 2.8;
+	const SYMBOL_INSET = (SIGN_SIZE - 24 * SYMBOL_SCALE) / 2;
 </script>
 
 <!--
@@ -89,6 +100,31 @@
 	</g>
 	<!-- Shine down the left side -->
 	<path d="M33 {LID_TOP + 32} L43 {LID_TOP + 32} L64 408 L57 408 Z" fill="#7A7F84" />
+	<!-- Sign on the front: a light tile with a trash can symbol -->
+	<rect
+		x={SIGN_LEFT}
+		y={SIGN_TOP}
+		width={SIGN_SIZE}
+		height={SIGN_SIZE}
+		rx="10"
+		fill="#E9EAEC"
+		stroke="#3E4247"
+		stroke-width="3"
+	/>
+	<g
+		transform="translate({SIGN_LEFT + SYMBOL_INSET} {SIGN_TOP +
+			SYMBOL_INSET}) scale({SYMBOL_SCALE})"
+		fill="none"
+		stroke="#3E4247"
+		stroke-width="2"
+		stroke-linecap="round"
+		stroke-linejoin="round"
+	>
+		<path d="M3 6h18" />
+		<path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+		<path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+		<path d="M10 11v6M14 11v6" />
+	</g>
 	<!-- Rim along the bottom, two studs wide, centered under the lid -->
 	<rect
 		x="49.83"

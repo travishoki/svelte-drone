@@ -24,6 +24,19 @@
 	const STUDS = studCenters(SLAB_LEFT, PEDESTAL_STUDS, STUD_SIZE.spacing).map((x) =>
 		studRects(x, SLAB_TOP, STUD_SIZE)
 	);
+
+	/**
+	 * The sign on the front: a square marble tile with a gold edge and a gold star, centered
+	 * across the column and halfway down it. It's the same size as the trash can's sign.
+	 */
+	const SIGN_SIZE = 84;
+	const SIGN_LEFT = 235 / 2 - SIGN_SIZE / 2;
+	const SIGN_TOP = (SLAB_TOP + 34 + 374) / 2 - SIGN_SIZE / 2;
+
+	/** A five-pointed star with a radius of 1, pointing up; scaled to fit the sign. */
+	const STAR_POINTS =
+		'0.0000,-1.0000 0.2351,-0.3236 0.9511,-0.3090 0.3804,0.1236 0.5878,0.8090 0.0000,0.4000 -0.5878,0.8090 -0.3804,0.1236 -0.9511,-0.3090 -0.2351,-0.3236';
+	const STAR_RADIUS = 32;
 </script>
 
 <!--
@@ -106,6 +119,29 @@
 		<path d="M145.84 {SLAB_TOP + 44} L153.75 {SLAB_TOP + 44} L166.67 364 L155.94 364 Z" />
 		<path d="M161.98 {SLAB_TOP + 44} L169.9 {SLAB_TOP + 44} L188.57 364 L177.84 364 Z" />
 	</g>
+
+	<!-- Sign on the front: a marble tile with a gold edge and a gold star, a touch low so the
+	     star looks centered -->
+	<rect
+		x={SIGN_LEFT}
+		y={SIGN_TOP}
+		width={SIGN_SIZE}
+		height={SIGN_SIZE}
+		rx="10"
+		fill="url(#pedestal-marble)"
+		stroke="url(#pedestal-gold)"
+		stroke-width="5"
+	/>
+	<polygon
+		points={STAR_POINTS}
+		transform="translate({SIGN_LEFT + SIGN_SIZE / 2} {SIGN_TOP +
+			SIGN_SIZE / 2 +
+			3}) scale({STAR_RADIUS})"
+		fill="url(#pedestal-gold)"
+		stroke="#8A6A12"
+		stroke-width={2 / STAR_RADIUS}
+		stroke-linejoin="round"
+	/>
 
 	<!-- Gold band, then a stepped marble base, three studs wide like the trash can's lid -->
 	<rect
