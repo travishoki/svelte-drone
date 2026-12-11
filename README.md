@@ -2,6 +2,8 @@
 
 A small LEGO-style game for [Travis Hoki's portfolio](https://travishoki.com), built with SvelteKit. A drone flies over a line-up of job candidates: pick the best one for the job and put them on the pedestal, and drop the rest in the trash.
 
+![The game: a LEGO drone above four job applicants, standing between a trash can and a pedestal](docs/screenshot.png)
+
 ## How to play
 
 Fly the drone over a candidate, dive to pick them up, then drop them where they should go.
