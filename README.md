@@ -26,7 +26,7 @@ Fly the drone over a candidate, dive to pick them up, then drop them where they 
 | `S` or `↓`       | Dive         |
 | <kbd>Space</kbd> | Drop         |
 
-On a phone or tablet, use the buttons along the bottom of the screen.
+The game is built desktop first, to be played with a keyboard. On a phone or tablet it still works: use the buttons along the bottom of the screen.
 
 ## How it's built
 
@@ -35,7 +35,9 @@ On a phone or tablet, use the buttons along the bottom of the screen.
 - The drone, characters, trash can and pedestal are drawn as SVGs, sized in LEGO bricks so everything scales together
 - [Vitest](https://vitest.dev) for tests
 
-Settings live in `src/lib/*.constants.ts`. For example, `OTHER_APPLICANTS` in `lego-friend.constants.ts` sets how many friends apply alongside the main character.
+## What I'd do with more time
+
+- **Make it more mobile friendly.** Since it's desktop first, on a phone the whole scene shrinks to fit the screen's width, leaving the characters small and lots of empty space in portrait. I'd give phones a layout of their own, with bigger characters and touch controls that feel at home on a touchscreen.
 
 ## Developing
 
@@ -75,12 +77,14 @@ yarn test    # tests
 
 Component tests (`*.svelte.spec.ts`) run in a real browser through Playwright. There aren't any yet; before adding one, download its browsers once with `npx playwright install`.
 
-## Deploying to Bluehost by FTP
+## Deploying
+
+The built site is just files, so any static web host works. To upload it by FTP:
 
 1. Build the site with `yarn build`.
-2. Connect to your Bluehost account with an FTP client (such as FileZilla or Cyberduck), using the FTP details from your Bluehost control panel.
-3. Open `public_html` on the server (or the folder for your domain or subdomain).
-4. Upload **everything inside** the local `build/` folder (not the `build` folder itself), replacing any old files. `index.html` should end up directly in `public_html`.
+2. Connect to your web host with an FTP client (such as FileZilla or Cyberduck), using the FTP details from your host.
+3. Open the folder your site is served from (often `public_html`).
+4. Upload **everything inside** the local `build/` folder (not the `build` folder itself), replacing any old files. `index.html` should end up directly in that folder.
 5. Visit your domain to check it.
 
 Each time you make changes, build again and re-upload the contents of `build/`. Files whose names contain a random hash (in `_app/immutable/`) change on every build, so you can delete the old `_app` folder on the server before uploading to keep things tidy.
