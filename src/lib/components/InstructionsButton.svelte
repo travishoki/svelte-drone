@@ -30,7 +30,12 @@
 	An Instructions button that opens a modal: what the game is about, then the keys that
 	fly the drone and drop a character, and on touchscreens, the buttons along the bottom.
 -->
-<ModalButton bind:open title="Instructions">
+<ModalButton
+	bind:open
+	title="Instructions"
+	greeting="Hi! Welcome to Travis Hoki's one day Svelte project!"
+	greetingLines={['Have I ever used Svelte? No.', 'Does my React knowledge transfer over? Yes!']}
+>
 	{#snippet icon()}
 		<svg
 			viewBox="0 0 24 24"
@@ -49,7 +54,7 @@
 	<p class="mt-2 max-w-sm text-stone-700">
 		<strong class="font-semibold text-stone-800">Pick the best candidate for the job!</strong>
 		Help sort out the candidates by transporting them with the drone. Put the best candidate on the pedestal,
-		and drop the rest in the trash.
+		and drop the rest in the trash!
 	</p>
 	<!-- The controls: how to move someone, the touch buttons, then the keys. -->
 	<h3 class="mt-5 font-semibold text-stone-800">Controls</h3>

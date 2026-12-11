@@ -7,13 +7,24 @@
 		open?: boolean;
 		/** The button's label and the modal's heading, e.g. "Instructions". */
 		title: string;
+		/** A larger welcome line at the very top of the modal, above its heading, if any. */
+		greeting?: string;
+		/** A short paragraph under the greeting, one line per item, if any. */
+		greetingLines?: readonly string[];
 		/** The picture on the round button. */
 		icon: Snippet;
 		/** What's in the modal, under its heading. */
 		children: Snippet;
 	};
 
-	let { open = $bindable(false), title, icon, children }: Props = $props();
+	let {
+		open = $bindable(false),
+		title,
+		greeting,
+		greetingLines = [],
+		icon,
+		children
+	}: Props = $props();
 
 	/** Ties the heading to the dialog for screen readers. */
 	const titleId = $props.id();
@@ -69,8 +80,14 @@
 	onclose={handleClose}
 	onclick={handleClick}
 >
+	<!-- The top row: the greeting if there is one, otherwise the heading, then the close
+	     button. With a greeting, the heading goes on its own line under it. -->
 	<div class="flex items-center justify-between gap-6">
-		<h2 id={titleId} class="text-lg font-bold">{title}</h2>
+		{#if greeting}
+			<p class="max-w-sm text-2xl leading-tight font-bold text-stone-900">{greeting}</p>
+		{:else}
+			<h2 id={titleId} class="text-lg font-bold">{title}</h2>
+		{/if}
 		<button
 			type="button"
 			class="flex size-8 items-center justify-center rounded-full text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-800 focus-visible:outline-2 focus-visible:outline-stone-800"
@@ -82,5 +99,15 @@
 			</svg>
 		</button>
 	</div>
+	{#if greetingLines.length > 0}
+		<p class="mt-2 max-w-sm text-stone-700">
+			{#each greetingLines as line, i (line)}
+				{#if i > 0}<br />{/if}{line}
+			{/each}
+		</p>
+	{/if}
+	{#if greeting}
+		<h2 id={titleId} class="mt-5 text-lg font-bold">{title}</h2>
+	{/if}
 	{@render children()}
 </dialog>
