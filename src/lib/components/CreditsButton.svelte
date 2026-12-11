@@ -7,6 +7,14 @@
 	};
 
 	let { open = $bindable(false) }: Props = $props();
+
+	/** What powers this page, one per line. */
+	const POWERED_BY = [
+		'2 degrees',
+		'15 years of software development experience',
+		'10 years of React.js experience',
+		'1 day of Svelte'
+	];
 </script>
 
 <!-- A lightning bolt button that opens what powers this page, in a modal. -->
@@ -17,9 +25,10 @@
 		</svg>
 	{/snippet}
 
-	<p class="mt-2 max-w-sm text-stone-600">
-		2 degrees, 15 years of software development experience, 10 years of React.js experience, and 1
-		day of Svelte.
-	</p>
+	<ul class="mt-3 max-w-sm list-disc space-y-1 pl-5 text-stone-600 marker:text-stone-400">
+		{#each POWERED_BY as item (item)}
+			<li>{item}</li>
+		{/each}
+	</ul>
 	<p class="mt-3 max-w-sm text-sm text-stone-500">Code assisted by Claude Code.</p>
 </ModalButton>
