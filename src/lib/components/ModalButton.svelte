@@ -1,10 +1,12 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { onMount, type Snippet } from 'svelte';
 	import { BUTTON_LABEL_CLASS, ROUND_BUTTON_CLASS } from '#lib/button.constants.ts';
 
 	type Props = {
 		/** Whether the modal is showing. Bind to it to know when it's open. */
 		open?: boolean;
+		/** The dialog's id, e.g. for a script that opens it before the page's JavaScript loads. */
+		id?: string;
 		/** The button's label and the modal's heading, e.g. "Instructions". */
 		title: string;
 		/** A larger welcome line at the very top of the modal, above its heading, if any. */
@@ -19,6 +21,7 @@
 
 	let {
 		open = $bindable(false),
+		id,
 		title,
 		greeting,
 		greetingLines = [],
@@ -31,6 +34,15 @@
 
 	let dialog = $state<HTMLDialogElement>();
 	let button = $state<HTMLButtonElement>();
+
+	/*
+	 * If something opened the dialog before this component took over the page (see
+	 * openOnLoadScript), keeps it open instead of closing it to match `open`. Declared before
+	 * the effect below so it runs first.
+	 */
+	onMount(() => {
+		if (dialog?.open) open = true;
+	});
 
 	// Opens and closes the dialog to match `open`, as a modal so the rest of the page waits.
 	$effect(() => {
@@ -75,6 +87,7 @@
 
 <dialog
 	bind:this={dialog}
+	{id}
 	class="m-auto max-w-[calc(100vw-2rem)] rounded-2xl bg-white p-6 text-base font-normal text-stone-800 shadow-xl backdrop:bg-stone-900/40"
 	aria-labelledby={titleId}
 	onclose={handleClose}

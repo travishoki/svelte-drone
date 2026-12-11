@@ -2,7 +2,12 @@
 	import KeyGuide from './KeyGuide.svelte';
 	import ModalButton from './ModalButton.svelte';
 	import { BUTTON_ICON_CLASS } from '#lib/button.constants.ts';
-	import { instructionsHidden, rememberInstructionsHidden } from '#lib/instructions.utils.ts';
+	import { HIDE_INSTRUCTIONS_KEY, INSTRUCTIONS_DIALOG_ID } from '#lib/instructions.constants.ts';
+	import {
+		instructionsHidden,
+		openOnLoadScript,
+		rememberInstructionsHidden
+	} from '#lib/instructions.utils.ts';
 	import { onMount } from 'svelte';
 
 	type Props = {
@@ -15,14 +20,16 @@
 	/** Whether "Don't show on page load" is ticked, so the instructions don't open on page load. */
 	let hidden = $state(false);
 
+	/** Opens the instructions as soon as the page's HTML arrives (see the end of the markup). */
+	const openOnLoad = openOnLoadScript(HIDE_INSTRUCTIONS_KEY, INSTRUCTIONS_DIALOG_ID);
+
 	/*
-	 * Opens the instructions when the page loads, so new visitors see how to play, unless
-	 * they ticked "Don't show on page load" before. The page is built ahead of time, so this has
-	 * to wait for the browser, where the choice is remembered.
+	 * Shows whether "Don't show on page load" is ticked. The page is built ahead of time, so
+	 * this has to wait for the browser, where the choice is remembered. The instructions
+	 * themselves were already opened by openOnLoad, and ModalButton keeps them open.
 	 */
 	onMount(() => {
 		hidden = instructionsHidden(localStorage);
-		if (!hidden) open = true;
 	});
 </script>
 
@@ -32,6 +39,7 @@
 -->
 <ModalButton
 	bind:open
+	id={INSTRUCTIONS_DIALOG_ID}
 	title="Instructions"
 	greeting="Hi! Welcome to Travis Hoki's one day Svelte project!"
 	greetingLines={[
@@ -94,3 +102,11 @@
 		</label>
 	</div>
 </ModalButton>
+
+<!--
+	Opens the instructions for new visitors as soon as the browser reads this, before the page's
+	JavaScript loads, so they don't pop up a moment after everything else. It only runs from
+	the built HTML, which is how this page always loads.
+-->
+<!-- eslint-disable-next-line svelte/no-at-html-tags -- a fixed script built from constants -->
+{@html openOnLoad}

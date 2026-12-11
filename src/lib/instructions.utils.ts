@@ -27,3 +27,17 @@ export function rememberInstructionsHidden(store: Store, hidden: boolean) {
 		// Nothing to do: the choice just isn't remembered.
 	}
 }
+
+/**
+ * A script tag that opens the dialog with `dialogId` as soon as the browser reads it, unless
+ * the visitor ticked "Don't show on page load" (remembered under `key`). Placed right after
+ * the dialog in the page's HTML, it opens the instructions before the rest of the page's
+ * JavaScript has loaded, so they don't pop up a moment after everything else.
+ */
+export function openOnLoadScript(key: string, dialogId: string) {
+	const body =
+		`(function(){var d=document.getElementById(${JSON.stringify(dialogId)});` +
+		`try{if(localStorage.getItem(${JSON.stringify(key)})!==null)return}catch(e){}` +
+		`if(d&&!d.open)d.showModal()})()`;
+	return `<script>${body}</script>`;
+}
