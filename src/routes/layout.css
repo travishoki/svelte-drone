@@ -1,1 +1,16 @@
 @import 'tailwindcss';
+
+/*
+ * On touchscreens, room at the bottom of the screen for the on-screen buttons
+ * (TouchControls.svelte): 64px buttons with 16px around them. The game's frame fits in the
+ * rest (see UNIT_CSS in layout.utils.ts).
+ */
+:root {
+	--touch-controls: 0px;
+}
+
+@media (pointer: coarse) {
+	:root {
+		--touch-controls: 96px;
+	}
+}

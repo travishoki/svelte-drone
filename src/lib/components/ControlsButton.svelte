@@ -77,5 +77,10 @@
 	<p class="mt-1 mb-4 text-sm text-stone-500">
 		Fly the drone over a candidate, dive to pick them up, then drop them.
 	</p>
+	<!-- Touchscreens use the buttons along the bottom instead (see TouchControls.svelte). -->
+	<p class="mb-4 hidden max-w-xs text-sm text-stone-700 pointer-coarse:block">
+		On a touchscreen, use the buttons at the bottom of the screen: hold ← or → to fly, tap ↓ to
+		dive, and tap Drop to let go. With a keyboard:
+	</p>
 	<KeyGuide />
 </dialog>

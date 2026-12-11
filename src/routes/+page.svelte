@@ -25,8 +25,9 @@
 		TRASH_HEIGHT,
 		TRASH_WIDTH
 	} from '#lib/layout.constants.ts';
-	import { UNIT_CSS, fromCenterLine, units } from '#lib/layout.utils.ts';
+	import { GAME_HEIGHT_CSS, UNIT_CSS, fromCenterLine, units } from '#lib/layout.utils.ts';
 	import ControlsButton from '#lib/components/ControlsButton.svelte';
+	import TouchControls from '#lib/components/TouchControls.svelte';
 	import LegoChampion from '#lib/components/LegoChampion.svelte';
 	import LegoClaw from '#lib/components/LegoClaw.svelte';
 	import LegoFriend from '#lib/components/LegoFriend.svelte';
@@ -188,6 +189,17 @@
 		if (controlsOpen) drone.releaseAll();
 	});
 
+	/** A touch button was pressed: works like pressing its key, unless the controls are open. */
+	function handleTouchPress(key: string) {
+		if (controlsOpen) return;
+		scene.keyDown(key);
+	}
+
+	/** A touch button was let go: works like letting go of its key. */
+	function handleTouchRelease(key: string) {
+		drone.keyUp(key);
+	}
+
 	function handleKeydown(event: KeyboardEvent) {
 		if (controlsOpen) return;
 		if (scene.keyDown(event.key, event.repeat)) event.preventDefault();
@@ -217,17 +229,22 @@
 <!-- The keys fly the drone until everyone is placed; then the key listeners come off. -->
 <svelte:window
 	bind:innerWidth={drone.containerWidth}
-	bind:innerHeight={drone.containerHeight}
 	onkeydown={scene.allPlaced ? undefined : handleKeydown}
 	onkeyup={scene.allPlaced ? undefined : handleKeyup}
 	onblur={() => drone.releaseAll()}
 />
 
 <!--
-	The whole game fills the screen and never scrolls: anything that reaches past the edges,
-	like the drone flying out to the trash can or pedestal, is cut off instead.
+	The whole game fills the screen (less room for the on-screen buttons on touchscreens)
+	and never scrolls: anything that reaches past the edges, like the drone flying out to
+	the trash can or pedestal, is cut off instead.
 -->
-<div class="relative h-dvh w-full overflow-hidden" style:--unit={UNIT_CSS}>
+<div
+	class="relative w-full overflow-hidden"
+	style:height={GAME_HEIGHT_CSS}
+	style:--unit={UNIT_CSS}
+	bind:clientHeight={drone.containerHeight}
+>
 	<div
 		class="absolute left-1/2 -translate-x-1/2"
 		style:bottom={DRONE_BOTTOM}
@@ -358,6 +375,12 @@
 	     is over and they stop working. -->
 	{#if !scene.allPlaced}
 		<ControlsButton bind:open={controlsOpen} />
+	{/if}
+
+	<!-- On touchscreens, buttons along the bottom that stand in for the keys, until the game
+	     is over. -->
+	{#if !scene.allPlaced}
+		<TouchControls onpress={handleTouchPress} onrelease={handleTouchRelease} />
 	{/if}
 
 	<!-- Once everyone is where they belong, cheers and points to the portfolio. It waits

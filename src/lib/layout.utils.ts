@@ -11,10 +11,16 @@ export function sceneUnit(screenWidth: number, screenHeight = Infinity) {
 }
 
 /**
- * The CSS for one unit, matching sceneUnit. The page sets it as the `--unit` custom
- * property, which units() uses.
+ * The CSS for the game's height: the screen's, less the room kept at the bottom for the
+ * on-screen buttons on touchscreens (`--touch-controls`, set in layout.css).
  */
-export const UNIT_CSS = `calc(min(100vw, ${SCENE_MAX_WIDTH}px, 100dvh * ${SCENE_WIDTH / SCENE_HEIGHT}) / ${SCENE_WIDTH})`;
+export const GAME_HEIGHT_CSS = 'calc(100dvh - var(--touch-controls))';
+
+/**
+ * The CSS for one unit, matching sceneUnit for the game's width and height. The page sets
+ * it as the `--unit` custom property, which units() uses.
+ */
+export const UNIT_CSS = `calc(min(100vw, ${SCENE_MAX_WIDTH}px, ${GAME_HEIGHT_CSS} * ${SCENE_WIDTH / SCENE_HEIGHT}) / ${SCENE_WIDTH})`;
 
 /** Turns a size in units into a CSS length, e.g. 0.2 → "calc(var(--unit) * 0.2)". */
 export function units(size: number) {

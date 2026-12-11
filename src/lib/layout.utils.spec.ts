@@ -13,7 +13,7 @@ import {
 	TRASH_CENTER,
 	TRASH_WIDTH
 } from './layout.constants';
-import { UNIT_CSS, fromCenterLine, sceneUnit, units } from './layout.utils';
+import { GAME_HEIGHT_CSS, UNIT_CSS, fromCenterLine, sceneUnit, units } from './layout.utils';
 
 describe('SCENE_BRICKS', () => {
 	it('is 8 bricks', () => {
@@ -91,7 +91,7 @@ describe('fromCenterLine', () => {
 describe('UNIT_CSS', () => {
 	it('works it out the same way in CSS', () => {
 		expect(UNIT_CSS).toBe(
-			`calc(min(100vw, ${SCENE_MAX_WIDTH}px, 100dvh * ${SCENE_WIDTH / SCENE_HEIGHT}) / ${SCENE_WIDTH})`
+			`calc(min(100vw, ${SCENE_MAX_WIDTH}px, ${GAME_HEIGHT_CSS} * ${SCENE_WIDTH / SCENE_HEIGHT}) / ${SCENE_WIDTH})`
 		);
 	});
 });

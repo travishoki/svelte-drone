@@ -29,7 +29,7 @@ export class Drone {
 	/** Width of the area the drone flies in. */
 	containerWidth = $state(0);
 
-	/** Height of the screen in pixels; the page binds it. Until then the width alone sets the size. */
+	/** Height of the area the game is laid out in, in pixels; the page binds it. Until then the width alone sets the size. */
 	containerHeight = $state(Infinity);
 	/** Width of the drone itself. */
 	width = $state(0);
