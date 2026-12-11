@@ -2,6 +2,8 @@
 	import KeyGuide from './KeyGuide.svelte';
 	import ModalButton from './ModalButton.svelte';
 	import { BUTTON_ICON_CLASS } from '#lib/button.constants.ts';
+	import { instructionsHidden, rememberInstructionsHidden } from '#lib/instructions.utils.ts';
+	import { onMount } from 'svelte';
 
 	type Props = {
 		/** Whether the instructions are showing. Bind to it to know when they're open. */
@@ -9,6 +11,19 @@
 	};
 
 	let { open = $bindable(false) }: Props = $props();
+
+	/** Whether "Don't show on page load" is ticked, so the instructions don't open on page load. */
+	let hidden = $state(false);
+
+	/*
+	 * Opens the instructions when the page loads, so new visitors see how to play, unless
+	 * they ticked "Don't show on page load" before. The page is built ahead of time, so this has
+	 * to wait for the browser, where the choice is remembered.
+	 */
+	onMount(() => {
+		hidden = instructionsHidden(localStorage);
+		if (!hidden) open = true;
+	});
 </script>
 
 <!--
@@ -48,5 +63,18 @@
 	</p>
 	<div class="text-lg">
 		<KeyGuide />
+	</div>
+	<!-- Stops the instructions opening on page load; the button still opens them. A footer
+	     under a grey line that runs the dialog's full width, past its padding. -->
+	<div class="-mx-6 mt-6 border-t border-stone-200 px-6 pt-4">
+		<label class="mx-auto flex w-fit cursor-pointer items-center gap-2 text-sm text-stone-600">
+			<input
+				type="checkbox"
+				class="size-4 cursor-pointer accent-stone-800"
+				bind:checked={hidden}
+				onchange={() => rememberInstructionsHidden(localStorage, hidden)}
+			/>
+			Don't show on page load
+		</label>
 	</div>
 </ModalButton>

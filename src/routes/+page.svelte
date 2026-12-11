@@ -150,7 +150,10 @@
 		if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
 	}
 
-	/** Whether the instructions or credits dialog is open; the game's keys wait until it's closed. */
+	/**
+	 * Whether the instructions or credits dialog is open; the game's keys wait until it's
+	 * closed. The instructions open on page load (see InstructionsButton.svelte).
+	 */
 	let instructionsOpen = $state(false);
 	let creditsOpen = $state(false);
 	const modalOpen = $derived(instructionsOpen || creditsOpen);
