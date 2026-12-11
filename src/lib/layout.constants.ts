@@ -253,5 +253,11 @@ export const UI_GAP = 0.05;
  */
 export const UI_TEXT_SIZE = 0.0875;
 
+/**
+ * How big the key labels are in the key guide shown in the middle of the frame while the
+ * drone holds a character (16px at full size; the guide is 10 of these tall).
+ */
+export const KEY_GUIDE_TEXT_SIZE = 0.1;
+
 /** How big the big text in the middle of the frame is (48px at full size). */
 export const TITLE_TEXT_SIZE = 0.3;

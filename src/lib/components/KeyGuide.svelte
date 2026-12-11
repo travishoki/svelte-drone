@@ -18,7 +18,10 @@
 	/** The key that drops the character the drone is holding; it matches RELEASE_KEYS in scene.constants.ts. */
 	const DROP_KEY: GuideKey = { label: 'Space', action: 'Drop', name: 'Spacebar' };
 
-	/** How wide the keys are, in `em` of their labels (18px here): 56px, and 180px for the spacebar. */
+	/**
+	 * How wide the keys are, in `em` of their labels: 56px, and 180px for the spacebar, with
+	 * 18px labels as in the Instructions modal.
+	 */
 	const LETTER_WIDTH = 3.1;
 	const SPACEBAR_WIDTH = 10;
 </script>
@@ -28,7 +31,7 @@
 {/snippet}
 
 {#snippet keys(set: GuideKey[])}
-	<div class="flex gap-1.5">
+	<div class="flex gap-[0.33em]">
 		{#each set as key (key.name)}
 			{@render keycap(key, LETTER_WIDTH)}
 		{/each}
@@ -38,12 +41,14 @@
 <!--
 	A guide to the keys that fly the drone, drawn as keycaps laid out like a keyboard: A S D,
 	with "or" under it, then the arrow keys, and the spacebar that drops a character. Each
-	key shows its letter or arrow with what it does underneath.
+	key shows its letter or arrow with what it does underneath. Everything is in `em` of the
+	key labels, so set the font size where it's used: 18px in the Instructions modal, and in
+	units in the middle of the frame, where it scales with the game.
 -->
-<div class="flex flex-col items-center gap-1.5 text-lg" role="group" aria-label="Controls">
+<div class="flex flex-col items-center gap-[0.33em]" role="group" aria-label="Controls">
 	{@render keys(LETTER_KEYS)}
-	<span class="text-xs text-stone-400">or</span>
+	<span class="text-[0.67em] font-normal text-stone-400">or</span>
 	{@render keys(ARROW_KEYS)}
-	<span class="mt-2 text-xs text-stone-400">then</span>
+	<span class="mt-[0.67em] text-[0.67em] font-normal text-stone-400">then</span>
 	{@render keycap(DROP_KEY, SPACEBAR_WIDTH)}
 </div>

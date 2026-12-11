@@ -1,11 +1,11 @@
 <script lang="ts">
-	import Keycap from './Keycap.svelte';
+	import KeyGuide from './KeyGuide.svelte';
 	import { MESSAGE_BOX_CLASS } from '#lib/message.constants.ts';
-	import { TITLE_TEXT_SIZE } from '#lib/layout.constants.ts';
+	import { KEY_GUIDE_TEXT_SIZE, TITLE_TEXT_SIZE } from '#lib/layout.constants.ts';
 	import { units } from '#lib/layout.utils.ts';
 
 	type Props = {
-		/** Whether the drone is holding a character, which switches to the drop instructions. */
+		/** Whether the drone is holding a character, which switches to the key guide. */
 		carrying: boolean;
 		/**
 		 * Whether the main character has been hired. While there are still friends left (this
@@ -21,8 +21,9 @@
 	Big text across the middle of the frame, centered up and down (place it in a box the
 	frame's size): in the open sky between the drone and the characters' heads. Sized in
 	units so it scales with the game, saying what to do next: pick someone up (or, once the
-	main character is hired, clean up the rest), or how to drop the one the drone is
-	holding. It's on a white box so it stands out over the drone and characters. It doesn't
+	main character is hired, clean up the rest), or, while the drone holds someone, the
+	keys that fly it and drop them (the same guide as in the Instructions modal). It's on a
+	white box so it stands out over the drone and characters. It doesn't
 	block anything, and screen readers announce it when it changes. One message swaps for
 	the next at once, with no fade.
 -->
@@ -32,16 +33,15 @@
 	style:font-size={units(TITLE_TEXT_SIZE)}
 >
 	{#if carrying}
-		<p class={MESSAGE_BOX_CLASS}>
-			Press the
-			<!-- The same Space / Drop key as in the Instructions modal (KeyGuide.svelte), a bit
-			     smaller than the text. Screen readers hear "spacebar" instead. -->
-			<span class="mx-[0.2em] text-[0.6em]" aria-hidden="true">
-				<Keycap label="Space" action="Drop" name="Spacebar" width={6} />
-			</span>
-			<span class="sr-only">spacebar</span>
-			to drop
-		</p>
+		<!-- Screen readers hear what to do next instead of the whole guide. -->
+		<div
+			class="rounded-[0.8em] bg-white/80 px-[1em] py-[0.8em]"
+			style:font-size={units(KEY_GUIDE_TEXT_SIZE)}
+			aria-hidden="true"
+		>
+			<KeyGuide />
+		</div>
+		<p class="sr-only">Press the spacebar to drop</p>
 	{:else if hired}
 		<p class={MESSAGE_BOX_CLASS}>Cleanup the rest of the candidates</p>
 	{:else}

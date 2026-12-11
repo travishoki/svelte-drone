@@ -46,5 +46,7 @@
 		On a touchscreen, use the buttons at the bottom of the screen: hold ← or → to fly, tap ↓ to
 		dive, and tap Drop to let go. With a keyboard:
 	</p>
-	<KeyGuide />
+	<div class="text-lg">
+		<KeyGuide />
+	</div>
 </ModalButton>
