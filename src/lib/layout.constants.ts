@@ -108,11 +108,17 @@ export const TARGET_DRAWING_UNIT = TRASH_WIDTH / TARGET_DRAWING_WIDTH;
 export const TARGET_STAND_HEIGHT = CHARACTER_HEIGHT - CHARACTER_DROP;
 
 /**
- * Where the top of the trash can's lid and the pedestal's top slab are in their drawings,
- * in units down from the top: TARGET_STAND_HEIGHT above where they stand, 420 units down
- * (both drawings are TARGET_DRAWING_HEIGHT tall, with a little empty space under them).
+ * Where the trash can and pedestal stand on the ground in their drawings, in units down
+ * from the top. Their drawings are a little taller (TARGET_DRAWING_HEIGHT), with empty
+ * space under them.
  */
-export const TARGET_TOP = 420 - TARGET_STAND_HEIGHT / TARGET_DRAWING_UNIT;
+export const TARGET_GROUND = 420;
+
+/**
+ * Where the top of the trash can's lid and the pedestal's top slab are in their drawings,
+ * in units down from the top: TARGET_STAND_HEIGHT above where they stand (TARGET_GROUND).
+ */
+export const TARGET_TOP = TARGET_GROUND - TARGET_STAND_HEIGHT / TARGET_DRAWING_UNIT;
 
 /**
  * The outline of the trash can's body in its drawing, narrowing from just under the lid to
@@ -137,10 +143,11 @@ export const TRASH_RIM_DEPTH = (TARGET_TOP + 30) / TARGET_DRAWING_HEIGHT;
 
 /**
  * How far the trash can is lowered so it sits snug on the ground's bricks: its drawing
- * has a little empty space under the can (8 units of its TARGET_DRAWING_HEIGHT), which
- * would otherwise leave it hovering.
+ * has a little empty space under the can (from TARGET_GROUND down to the bottom of the
+ * drawing), which would otherwise leave it hovering.
  */
-export const TRASH_DROP = TRASH_HEIGHT * (8 / TARGET_DRAWING_HEIGHT);
+export const TRASH_DROP =
+	TRASH_HEIGHT * ((TARGET_DRAWING_HEIGHT - TARGET_GROUND) / TARGET_DRAWING_HEIGHT);
 
 /**
  * How far below the ground a character sinks into the trash can, so its head ends up

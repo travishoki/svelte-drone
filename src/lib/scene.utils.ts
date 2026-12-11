@@ -13,7 +13,8 @@ import {
 	PEDESTAL_WIDTH,
 	TRASH_CENTER,
 	TRASH_WIDTH,
-	TARGET_DRAWING_CENTER
+	TARGET_DRAWING_CENTER,
+	TARGET_GROUND
 } from './layout.constants';
 import type { Placement } from './lego-friend.utils';
 import type { Character, CharacterId, Target } from './scene.svelte';
@@ -161,10 +162,9 @@ export function trashClip(height: number, offset: number, unit: number) {
 	const canTop = CHARACTER_GAP + CHARACTER_HEIGHT - TRASH_HEIGHT + TRASH_DROP;
 	const toX = (x: number) => ((x - TARGET_DRAWING_CENTER) * TARGET_DRAWING_UNIT - boxLeft) * unit;
 	const toY = (y: number) => (canTop + y * TARGET_DRAWING_UNIT - boxTop) * unit;
-	// The body's sides, from its top edge down to the bottom of the drawing (420, where it
-	// stands on the ground), so nothing shows below the can either.
+	// The body's sides, from its top edge down to where it stands on the ground
+	// (TARGET_GROUND), so nothing shows below the can either.
 	const { topY, topLeft, topRight, bottomY, bottomLeft, bottomRight } = TRASH_BODY;
-	const ground = 420;
 	const along = (top: number, bottom: number, y: number) =>
 		top + ((bottom - top) * (y - topY)) / (bottomY - topY);
 	const point = (x: number, y: number) => `${x.toFixed(2)}px ${y.toFixed(2)}px`;
@@ -174,8 +174,8 @@ export function trashClip(height: number, offset: number, unit: number) {
 		point(width + CLIP_REACH, -CLIP_REACH),
 		point(width + CLIP_REACH, toY(topY)),
 		point(toX(topRight), toY(topY)),
-		point(toX(along(topRight, bottomRight, ground)), toY(ground)),
-		point(toX(along(topLeft, bottomLeft, ground)), toY(ground)),
+		point(toX(along(topRight, bottomRight, TARGET_GROUND)), toY(TARGET_GROUND)),
+		point(toX(along(topLeft, bottomLeft, TARGET_GROUND)), toY(TARGET_GROUND)),
 		point(toX(topLeft), toY(topY)),
 		point(-CLIP_REACH, toY(topY))
 	].join(', ')})`;
