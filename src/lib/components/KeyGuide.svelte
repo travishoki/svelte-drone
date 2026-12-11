@@ -1,6 +1,13 @@
 <script lang="ts">
 	import Keycap from './Keycap.svelte';
 
+	type Props = {
+		/** Whether diving does nothing right now (while carrying someone), which fades out its keys. */
+		diveDisabled?: boolean;
+	};
+
+	let { diveDisabled = false }: Props = $props();
+
 	/** A key on the guide: what's printed on it, what it does, and how to read it aloud. */
 	type GuideKey = { label: string; action: string; name: string };
 
@@ -24,10 +31,21 @@
 	 */
 	const LETTER_WIDTH = 3.1;
 	const SPACEBAR_WIDTH = 10;
+
+	/** Whether a key does nothing right now: the dive keys, while diving is off. */
+	function isDisabled(key: GuideKey) {
+		return diveDisabled && key.action === 'Dive';
+	}
 </script>
 
 {#snippet keycap(key: GuideKey, width: number)}
-	<Keycap label={key.label} action={key.action} name={key.name} {width} />
+	<Keycap
+		label={key.label}
+		action={key.action}
+		name={key.name}
+		{width}
+		disabled={isDisabled(key)}
+	/>
 {/snippet}
 
 {#snippet keys(set: GuideKey[])}
@@ -41,7 +59,8 @@
 <!--
 	A guide to the keys that fly the drone, drawn as keycaps laid out like a keyboard: A S D,
 	with "or" under it, then the arrow keys, and the spacebar that drops a character. Each
-	key shows its letter or arrow with what it does underneath. Everything is in `em` of the
+	key shows its letter or arrow with what it does underneath, and the dive keys fade out
+	while diving does nothing. Everything is in `em` of the
 	key labels, so set the font size where it's used: 18px in the Instructions modal, and in
 	units in the middle of the frame, where it scales with the game.
 -->

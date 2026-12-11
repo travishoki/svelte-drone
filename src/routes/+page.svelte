@@ -369,7 +369,11 @@
 	<!-- On touchscreens, buttons along the bottom that stand in for the keys, until the game
 	     is over. -->
 	{#if !scene.allPlaced}
-		<TouchControls onpress={handleTouchPress} onrelease={handleTouchRelease} />
+		<TouchControls
+			carrying={scene.carried !== undefined}
+			onpress={handleTouchPress}
+			onrelease={handleTouchRelease}
+		/>
 	{/if}
 
 	<!-- Once everyone is where they belong, cheers and points to the portfolio. It waits

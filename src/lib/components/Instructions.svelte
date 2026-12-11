@@ -48,7 +48,7 @@
 				style:font-size={units(KEY_GUIDE_TEXT_SIZE)}
 				aria-hidden="true"
 			>
-				<KeyGuide />
+				<KeyGuide diveDisabled />
 			</div>
 			<p class="sr-only pointer-coarse:hidden">Press the spacebar to drop</p>
 			<p class="sr-only hidden pointer-coarse:block">Tap Drop to drop</p>

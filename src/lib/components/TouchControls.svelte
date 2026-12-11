@@ -9,16 +9,27 @@
 	import { fade } from 'svelte/transition';
 
 	type Props = {
+		/** Whether the drone is holding a character, which turns off the Dive button. */
+		carrying: boolean;
 		/** Called with the matching keyboard key when a button is pressed down. */
 		onpress: (key: string) => void;
 		/** Called with the same key when it's let go (or the touch is cancelled). */
 		onrelease: (key: string) => void;
 	};
 
-	let { onpress, onrelease }: Props = $props();
+	let { carrying, onpress, onrelease }: Props = $props();
 
 	/** Milliseconds it takes to fade away once the game is over. */
 	const FADE_DURATION = 300;
+
+	/**
+	 * Whether a button does nothing right now: Dive, while the drone holds someone (the game
+	 * ignores it then). It's faded and marked disabled for screen readers, but not actually
+	 * disabled, so a finger still on it when someone's picked up is seen letting go.
+	 */
+	function isDisabled(button: TouchButton) {
+		return carrying && button.action === 'Dive';
+	}
 
 	/**
 	 * Presses the button's key, and keeps hold of the touch so letting go is seen even if the
@@ -36,7 +47,8 @@
 		{#each set as button (button.key)}
 			<button
 				type="button"
-				class="{TOUCH_BUTTON_CLASS} size-16 touch-none active:translate-y-0.5 active:border-b-2 active:bg-stone-100"
+				class="{TOUCH_BUTTON_CLASS} size-16 touch-none not-aria-disabled:active:translate-y-0.5 not-aria-disabled:active:border-b-2 not-aria-disabled:active:bg-stone-100 aria-disabled:opacity-40"
+				aria-disabled={isDisabled(button)}
 				aria-label={button.action}
 				onpointerdown={(event) => press(event, button.key)}
 				onpointerup={() => onrelease(button.key)}
