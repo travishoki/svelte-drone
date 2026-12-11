@@ -81,7 +81,8 @@
 	onclick={handleClick}
 >
 	<!-- The top row: the greeting if there is one, otherwise the heading, then the close
-	     button. With a greeting, the heading goes on its own line under it. -->
+	     button, kept in the top corner when the greeting wraps. With a greeting, the heading
+	     goes on its own line under it. -->
 	<div class="flex items-center justify-between gap-6">
 		{#if greeting}
 			<p class="max-w-sm text-2xl leading-tight font-bold text-stone-900">{greeting}</p>
@@ -90,7 +91,7 @@
 		{/if}
 		<button
 			type="button"
-			class="flex size-8 items-center justify-center rounded-full text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-800 focus-visible:outline-2 focus-visible:outline-stone-800"
+			class="flex size-8 shrink-0 items-center justify-center self-start rounded-full text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-800 focus-visible:outline-2 focus-visible:outline-stone-800"
 			aria-label="Close"
 			onclick={() => (open = false)}
 		>
