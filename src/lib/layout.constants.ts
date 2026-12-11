@@ -27,7 +27,7 @@ export const GROUND_STUD_WIDTH = GROUND_BRICK_WIDTH * (48 / 320);
 export const GROUND_STUD_SPACING = GROUND_BRICK_WIDTH * (80 / 320);
 
 /** How many studs wide a character's feet are: two, like a real LEGO minifigure's. */
-export const CHARACTER_FEET_STUDS = 2;
+const CHARACTER_FEET_STUDS = 2;
 
 /**
  * Width of each LEGO character, at true LEGO scale: set so its feet cover exactly
@@ -105,7 +105,7 @@ export const TARGET_DRAWING_UNIT = TRASH_WIDTH / TARGET_DRAWING_WIDTH;
  * can's lid and the pedestal's top slab (the studs stick up above): the same as a
  * character, from its feet to the top of its head.
  */
-export const TARGET_STAND_HEIGHT = CHARACTER_HEIGHT - CHARACTER_DROP;
+const TARGET_STAND_HEIGHT = CHARACTER_HEIGHT - CHARACTER_DROP;
 
 /**
  * Where the trash can and pedestal stand on the ground in their drawings, in units down
@@ -139,7 +139,7 @@ export const TRASH_BODY = {
  * rim ends 30 units below the top of the lid, of its TARGET_DRAWING_HEIGHT). A character in
  * the can has to be below this to hide.
  */
-export const TRASH_RIM_DEPTH = (TARGET_TOP + 30) / TARGET_DRAWING_HEIGHT;
+const TRASH_RIM_DEPTH = (TARGET_TOP + 30) / TARGET_DRAWING_HEIGHT;
 
 /**
  * How far the trash can is lowered so it sits snug on the ground's bricks: its drawing
@@ -162,7 +162,7 @@ export const TRASH_SINK = CHARACTER_HEIGHT - TRASH_HEIGHT * (1 - TRASH_RIM_DEPTH
  * The bottom of the trash can lines up with this seam on the left, and the bottom of the
  * pedestal with it on the right.
  */
-export const TARGET_SEAM = (CHARACTER_COUNT / 2 + 1) * GROUND_BRICK_WIDTH;
+const TARGET_SEAM = (CHARACTER_COUNT / 2 + 1) * GROUND_BRICK_WIDTH;
 
 /** How many studs wide the bottom of the trash can is: it narrows evenly from its lid. */
 export const TRASH_BOTTOM_STUDS = 2;
@@ -226,7 +226,7 @@ export const SCENE_WIDTH = SCENE_BRICKS * GROUND_BRICK_WIDTH;
 export const DRONE_REACH = DRONE_WIDTH * ((320 - 172.5625) / DRONE_DRAWING_WIDTH);
 
 /** How many ground bricks tall the scene is, so the frame is 8 by 5 bricks: 8:5, or 16:10. */
-export const SCENE_BRICKS_HIGH = 5;
+const SCENE_BRICKS_HIGH = 5;
 
 /** How many units tall the scene's frame is. */
 export const SCENE_HEIGHT = SCENE_BRICKS_HIGH * GROUND_BRICK_WIDTH;
