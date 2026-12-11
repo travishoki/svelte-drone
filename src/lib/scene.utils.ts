@@ -111,6 +111,19 @@ export function lineUp(placements: readonly Placement[]): Character[] {
 	}));
 }
 
+/**
+ * How far something hanging from the drone swings as the drone tips by `tilt` degrees around
+ * its middle. `offset` is how far right of the drone's middle it hangs and `depth` how far
+ * below the drone's middle, both in pixels with the drone level. Returns how many pixels to
+ * move it by from where it would hang if the drone were level.
+ */
+export function swingWith(offset: number, depth: number, tilt: number) {
+	const radians = (tilt * Math.PI) / 180;
+	const cos = Math.cos(radians);
+	const sin = Math.sin(radians);
+	return { x: offset * cos - depth * sin, y: offset * sin + depth * cos - depth };
+}
+
 /** A CSS transform that moves something by `x` and `y` pixels, then tips it by `tilt` degrees. */
 export function moveAndTilt(x: number, y: number, tilt: number) {
 	return `translate(${x}px, ${y}px) rotate(${tilt}deg)`;

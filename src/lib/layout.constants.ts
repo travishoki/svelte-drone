@@ -53,6 +53,9 @@ export const CHARACTER_DROP = CHARACTER_HEIGHT * (4 / 342);
  */
 export const DRONE_WIDTH = GROUND_BRICK_WIDTH * (476 / 140);
 
+/** How tall the drone's drawing is: 176 units of its 476 wide. It tips around its middle. */
+export const DRONE_HEIGHT = DRONE_WIDTH * (176 / 476);
+
 /**
  * Distance between the centers of neighboring characters: one of the ground's 1x4 bricks,
  * so each character stands on a brick of its own. The ground is lined up so they stand in

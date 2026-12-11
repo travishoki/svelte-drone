@@ -15,6 +15,7 @@ import {
 	lineUp,
 	moveAndTilt,
 	pedestalX,
+	swingWith,
 	trashClip,
 	trashX
 } from './scene.utils';
@@ -233,6 +234,26 @@ describe('isOverPedestal', () => {
 	it('is false just past either edge', () => {
 		expect(isOverPedestal(pedestal - halfWidth - 1, 1000)).toBe(false);
 		expect(isOverPedestal(pedestal + halfWidth + 1, 1000)).toBe(false);
+	});
+});
+
+describe('swingWith', () => {
+	it("doesn't move anything while the drone is level", () => {
+		const swing = swingWith(5, 100, 0);
+		expect(swing.x).toBeCloseTo(5);
+		expect(swing.y).toBeCloseTo(0);
+	});
+
+	it('swings something hanging below the middle the other way as the drone tips', () => {
+		// Tipping clockwise (to the right) swings what hangs underneath to the left.
+		const swing = swingWith(0, 100, 10);
+		expect(swing.x).toBeCloseTo(-100 * Math.sin(Math.PI / 18));
+		expect(swing.y).toBeLessThan(0);
+	});
+
+	it('keeps it the same distance from the middle of the drone', () => {
+		const swing = swingWith(30, 100, 12);
+		expect(Math.hypot(swing.x, 100 + swing.y)).toBeCloseTo(Math.hypot(30, 100));
 	});
 });
 

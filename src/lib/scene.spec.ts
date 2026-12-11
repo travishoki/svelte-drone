@@ -116,10 +116,30 @@ describe('Scene', () => {
 
 		const carried = scene.carried!;
 		expect(carried.id).toBe('black');
-		// The drone is back up, so the character is lifted by the full dive.
+		// Once the drone has leveled out, the character hangs straight under its middle...
+		run(drone, scene, 2);
+		expect(drone.tilt).toBeCloseTo(0);
+		// ...lifted by the full dive, since the drone is back up.
 		expect(scene.transform(carried)).toMatch(
 			new RegExp(`^translate\\(${drone.x - SPACING}px, ${-drone.maxY}px\\)`)
 		);
+	});
+
+	it('swings the character with the claw as the drone tips', () => {
+		const { drone, scene } = makeScene();
+		flyTo(drone, scene, SPACING);
+		dive(drone, scene);
+		run(drone, scene, 2);
+		const carried = scene.carried!;
+		const level = scene.transform(carried);
+
+		// Flying right tips the drone right, swinging what hangs from it back to the left.
+		drone.keyDown('d');
+		run(drone, scene, 0.2);
+		expect(drone.tilt).toBeGreaterThan(0);
+		const x = (transform: string) => Number(transform.match(/^translate\(([-\d.]+)px/)![1]);
+		expect(x(scene.transform(carried))).toBeLessThan(drone.x - SPACING);
+		expect(scene.transform(carried)).not.toBe(level);
 	});
 
 	it("won't dive while carrying a character", () => {

@@ -84,7 +84,15 @@
 		transform: rotate(-20deg);
 	}
 
-	.finger.closed {
-		transform: rotate(0deg);
+	/*
+	 * Closed, each finger swings in past where it's drawn, so its tip presses against the side
+	 * of the held character's head (the head is 42 units wide, centered under the hinge).
+	 */
+	.left.closed {
+		transform: rotate(-12deg);
+	}
+
+	.right.closed {
+		transform: rotate(12deg);
 	}
 </style>

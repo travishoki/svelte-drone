@@ -12,12 +12,18 @@ import {
 	lineUp,
 	moveAndTilt,
 	pedestalX,
+	swingWith,
 	trashClip,
 	trashX
 } from './scene.utils';
 import type { Drone } from './drone.svelte';
 import { actionForKey, approach } from './drone.utils';
-import { CHARACTER_WIDTH, PEDESTAL_STAND_HEIGHT, TRASH_SINK } from './layout.constants';
+import {
+	CHARACTER_WIDTH,
+	DRONE_HEIGHT,
+	PEDESTAL_STAND_HEIGHT,
+	TRASH_SINK
+} from './layout.constants';
 import type { HairColor } from './lego-friend.constants';
 import type { Placement } from './lego-friend.utils';
 
@@ -306,9 +312,12 @@ export class Scene {
 			);
 		}
 
-		const x = drone.x + character.offset - character.x * drone.unit;
-		// At the bottom of a dive the drone's bottom is level with the characters' heads.
-		const y = drone.y - drone.maxY;
+		// It hangs from the claw under the middle of the drone, its head level with the drone's
+		// bottom (at the bottom of a dive that's where the characters' heads are). The drone
+		// tips around its own middle, so as it tips, the character swings with the claw.
+		const swing = swingWith(character.offset, (DRONE_HEIGHT / 2) * drone.unit, drone.tilt);
+		const x = drone.x + swing.x - character.x * drone.unit;
+		const y = drone.y - drone.maxY + swing.y;
 		return moveAndTilt(x, y, drone.tilt);
 	}
 }
