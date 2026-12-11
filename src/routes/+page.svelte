@@ -404,9 +404,9 @@
 			<Instructions carrying={scene.carried !== undefined} hired={scene.hired} />
 		{/if}
 
-		<!-- Buttons stacked down the top left: Instructions, which explains the game and its
-		     keys (until the game is over and they stop working), Powered By, and Source Code,
-		     a link to the code on GitHub. They all stretch to the widest one's width. -->
+		<!-- Buttons stacked down the top left, always there: Instructions, which explains the
+		     game and its keys, Powered By, and Source Code, a link to the code on GitHub. They
+		     all stretch to the widest one's width. -->
 		<div
 			class="pointer-events-auto absolute flex flex-col"
 			style:top={units(UI_INSET)}
@@ -414,9 +414,7 @@
 			style:gap={units(UI_GAP)}
 			style:font-size={units(UI_TEXT_SIZE)}
 		>
-			{#if !scene.allPlaced}
-				<InstructionsButton bind:open={instructionsOpen} />
-			{/if}
+			<InstructionsButton bind:open={instructionsOpen} />
 			<CreditsButton bind:open={creditsOpen} />
 			<RepoLink />
 		</div>
