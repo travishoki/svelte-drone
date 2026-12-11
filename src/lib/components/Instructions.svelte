@@ -28,7 +28,8 @@
 	units so it scales with the game, saying what to do next: pick someone up (or, once the
 	main character is hired, clean up the rest), or, while the drone holds someone, the
 	keys that fly it and drop them (the same guide as in the Instructions modal), hidden
-	while a key that flies it is held down. It's on a
+	while a key that flies it is held down, and on touchscreens, which use the buttons along
+	the bottom instead. It's on a
 	white box so it stands out over the drone and characters. It doesn't
 	block anything, and screen readers announce it when it changes. One message swaps for
 	the next at once, with no fade.
@@ -39,17 +40,18 @@
 	style:font-size={units(TITLE_TEXT_SIZE)}
 >
 	{#if carrying}
-		<!-- Hidden while flying, so it's out of the way. Screen readers hear what to do next
-		     instead of the whole guide. -->
+		<!-- Hidden while flying, so it's out of the way, and on touchscreens, which have no
+		     keyboard. Screen readers hear what to do next instead of the whole guide. -->
 		{#if !flying}
 			<div
-				class="rounded-[0.8em] bg-white/80 px-[1em] py-[0.8em]"
+				class="rounded-[0.8em] bg-white/80 px-[1em] py-[0.8em] pointer-coarse:hidden"
 				style:font-size={units(KEY_GUIDE_TEXT_SIZE)}
 				aria-hidden="true"
 			>
 				<KeyGuide />
 			</div>
-			<p class="sr-only">Press the spacebar to drop</p>
+			<p class="sr-only pointer-coarse:hidden">Press the spacebar to drop</p>
+			<p class="sr-only hidden pointer-coarse:block">Tap Drop to drop</p>
 		{/if}
 	{:else if hired}
 		<p class={MESSAGE_BOX_CLASS}>Cleanup the rest of the candidates</p>
