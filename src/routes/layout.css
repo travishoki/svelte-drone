@@ -14,3 +14,14 @@
 		--touch-controls: 96px;
 	}
 }
+
+/*
+ * Tailwind v4 leaves buttons with the default arrow cursor; give every button the
+ * pointing hand, like links, so they look clickable.
+ */
+@layer base {
+	button:not(:disabled),
+	[role='button']:not(:disabled) {
+		cursor: pointer;
+	}
+}

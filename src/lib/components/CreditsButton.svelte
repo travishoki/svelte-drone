@@ -18,7 +18,7 @@
 </script>
 
 <!-- A lightning bolt button that opens what powers this page, in a modal. -->
-<ModalButton bind:open label="Show what powers this page" title="Powered by">
+<ModalButton bind:open title="Powered By">
 	{#snippet icon()}
 		<svg viewBox="0 0 24 24" class="size-5" fill="currentColor" aria-hidden="true">
 			<path d="M13.5 2 4.5 13.5h6L9.5 22l9-11.5h-6L13.5 2Z" />

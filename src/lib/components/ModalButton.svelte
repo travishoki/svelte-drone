@@ -1,13 +1,11 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { ROUND_BUTTON_CLASS } from '#lib/button.constants.ts';
+	import { BUTTON_LABEL_CLASS, ROUND_BUTTON_CLASS } from '#lib/button.constants.ts';
 
 	type Props = {
 		/** Whether the modal is showing. Bind to it to know when it's open. */
 		open?: boolean;
-		/** What the button does, read aloud, e.g. "Show the controls". */
-		label: string;
-		/** The modal's heading. */
+		/** The button's label and the modal's heading, e.g. "Instructions". */
 		title: string;
 		/** The picture on the round button. */
 		icon: Snippet;
@@ -15,7 +13,7 @@
 		children: Snippet;
 	};
 
-	let { open = $bindable(false), label, title, icon, children }: Props = $props();
+	let { open = $bindable(false), title, icon, children }: Props = $props();
 
 	/** Ties the heading to the dialog for screen readers. */
 	const titleId = $props.id();
@@ -47,7 +45,8 @@
 </script>
 
 <!--
-	A round button that opens a modal dialog with a heading and whatever's passed in. The
+	A round button (a labeled pill from tablet width up) that opens a modal dialog with the
+	same title as its heading and whatever's passed in. The
 	dialog closes with its close button, Escape, or a click outside it. Place the button with
 	a wrapper; the dialog always shows centered on top of the page.
 -->
@@ -56,10 +55,11 @@
 	type="button"
 	class={ROUND_BUTTON_CLASS}
 	aria-haspopup="dialog"
-	aria-label={label}
+	aria-label={title}
 	onclick={() => (open = true)}
 >
 	{@render icon()}
+	<span class={BUTTON_LABEL_CLASS}>{title}</span>
 </button>
 
 <dialog

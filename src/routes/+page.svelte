@@ -23,7 +23,7 @@
 		TRASH_WIDTH
 	} from '#lib/layout.constants.ts';
 	import { GAME_HEIGHT_CSS, UNIT_CSS, fromCenterLine, units } from '#lib/layout.utils.ts';
-	import ControlsButton from '#lib/components/ControlsButton.svelte';
+	import InstructionsButton from '#lib/components/InstructionsButton.svelte';
 	import CreditsButton from '#lib/components/CreditsButton.svelte';
 	import RepoLink from '#lib/components/RepoLink.svelte';
 	import TouchControls from '#lib/components/TouchControls.svelte';
@@ -179,10 +179,10 @@
 		if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
 	}
 
-	/** Whether the controls or credits dialog is open; the game's keys wait until it's closed. */
-	let controlsOpen = $state(false);
+	/** Whether the instructions or credits dialog is open; the game's keys wait until it's closed. */
+	let instructionsOpen = $state(false);
 	let creditsOpen = $state(false);
-	const modalOpen = $derived(controlsOpen || creditsOpen);
+	const modalOpen = $derived(instructionsOpen || creditsOpen);
 
 	// Opening a dialog lets go of any key that was held, so the drone doesn't keep going.
 	$effect(() => {
@@ -359,12 +359,12 @@
 		<Instructions carrying={scene.carried !== undefined} hired={scene.hired} />
 	{/if}
 
-	<!-- Round buttons in the top left: info, which shows which keys fly the drone (until the
-	     game is over and they stop working), a lightning bolt for what powers this page,
-	     and a GitHub link to the code. -->
-	<div class="fixed top-4 left-4 flex gap-2">
+	<!-- Buttons stacked down the top left: Instructions, which explains the game and its
+	     keys (until the game is over and they stop working), Powered By, and Source Code, a
+	     link to the code on GitHub. They all stretch to the widest one's width. -->
+	<div class="fixed top-4 left-4 flex flex-col gap-2">
 		{#if !scene.allPlaced}
-			<ControlsButton bind:open={controlsOpen} />
+			<InstructionsButton bind:open={instructionsOpen} />
 		{/if}
 		<CreditsButton bind:open={creditsOpen} />
 		<RepoLink />
