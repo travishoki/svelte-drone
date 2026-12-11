@@ -209,11 +209,14 @@ describe('Scene', () => {
 		run(drone, scene, 0.1);
 		expect(red.height).toBeGreaterThan(0);
 		expect(red.height).toBeLessThan(drone.maxY);
-
-		// ...then sinks into the middle of the trash can, below the ground, out of sight.
-		run(drone, scene, 2);
-		expect(scene.transform(red)).toBe(`translate(0px, ${SINK}px) rotate(0deg)`);
+		// Whatever's inside the can is hidden as it falls in.
 		expect(scene.clip(red)).toMatch(/^polygon\(/);
+
+		// ...then sinks into the trash can, out of sight below its rim, and leaves the game.
+		run(drone, scene, 2);
+		expect(red.height).toBe(0);
+		expect(scene.transform(red)).toMatch(new RegExp(`, ${SINK}px\\)`));
+		expect(scene.characters.map((character) => character.id)).toEqual(['me', 'black']);
 	});
 
 	it("won't let go of the main character over the trash can", () => {

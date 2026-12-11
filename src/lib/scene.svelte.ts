@@ -9,6 +9,7 @@ import {
 	isPlaced,
 	isOverTrash,
 	isTrashable,
+	isThrownAway,
 	lineUp,
 	moveAndTilt,
 	pedestalX,
@@ -253,8 +254,9 @@ export class Scene {
 	}
 
 	/**
-	 * Moves characters along by `seconds`: sliding, falling and leveling out. Once everyone
-	 * is placed, sends the drone home. Call once per animation frame.
+	 * Moves characters along by `seconds`: sliding, falling and leveling out. A friend who
+	 * has landed inside the trash can, out of sight below its rim, is taken out of the game.
+	 * Once everyone is placed, sends the drone home. Call once per animation frame.
 	 */
 	update(seconds: number) {
 		const gravity = GRAVITY * this.#drone.unit;
@@ -269,6 +271,10 @@ export class Scene {
 					seconds
 				));
 			}
+		}
+		// Thrown away for good: nothing left to draw or move.
+		if (this.characters.some(isThrownAway)) {
+			this.characters = this.characters.filter((character) => !isThrownAway(character));
 		}
 		// Everyone's where they belong, so the drone heads home and the game is over.
 		if (this.allPlaced) this.#drone.flyHome();
