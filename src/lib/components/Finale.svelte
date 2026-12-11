@@ -1,14 +1,22 @@
 <script lang="ts">
 	import { fade, fly } from 'svelte/transition';
 
+	type Props = {
+		/** Called when the Play again button is pressed. */
+		onplayagain: () => void;
+	};
+
+	let { onplayagain }: Props = $props();
+
 	/** Milliseconds it takes to appear. */
 	const APPEAR_DURATION = 400;
 </script>
 
 <!--
 	The ending, once every character is where it belongs: a smaller green cheer over a big
-	line pointing to the portfolio, in the middle of the screen, with a button under it. It
-	stays up. Only the button takes clicks, so the rest of the page still works around it.
+	line pointing to the portfolio, in the middle of the screen, with a button to the
+	portfolio under it and a smaller one to play again. It stays up until the game starts
+	over. Only the buttons take clicks, so the rest of the page still works around it.
 	Screen readers announce it when it appears.
 -->
 <div
@@ -30,4 +38,12 @@
 	>
 		View Portfolio <span aria-hidden="true">↗</span>
 	</a>
+	<button
+		type="button"
+		class="pointer-events-auto -mt-4 rounded-full border border-stone-300 bg-white/90 px-6 py-2 text-lg font-semibold text-stone-700 shadow-sm transition-colors hover:border-stone-400 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-800"
+		onclick={onplayagain}
+		in:fly={{ y: 24, duration: APPEAR_DURATION, delay: 300 }}
+	>
+		<span aria-hidden="true">↻</span> Play again
+	</button>
 </div>

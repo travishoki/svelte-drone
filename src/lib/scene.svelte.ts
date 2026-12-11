@@ -167,6 +167,16 @@ export class Scene {
 	}
 
 	/**
+	 * Starts a new game: lines the characters up in their spots again and puts the drone
+	 * back in the center, taking keys again. The choice counts keep going, since the page
+	 * only cheers or scolds when they go up.
+	 */
+	restart(placements: readonly Placement[]) {
+		this.#drone.reset();
+		this.place(placements);
+	}
+
+	/**
 	 * Handles a key press: release keys let go of the carried character, and the dive is
 	 * blocked while one is carried. Everything else goes to the drone. Once everyone is
 	 * placed the game is over and no key does anything. Returns true if the key does

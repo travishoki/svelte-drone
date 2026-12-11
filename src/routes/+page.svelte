@@ -168,6 +168,16 @@
 		scene.place(arrangeCharacters());
 	});
 
+	/**
+	 * Starts the game over from the ending: a fresh, shuffled line-up and the drone back in
+	 * the center. Takes focus off the Play again button as it goes away, so the spacebar
+	 * drops a character instead of pressing it.
+	 */
+	function playAgain() {
+		scene.restart(arrangeCharacters());
+		if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+	}
+
 	/** Whether the controls or credits dialog is open; the game's keys wait until it's closed. */
 	let controlsOpen = $state(false);
 	let creditsOpen = $state(false);
@@ -366,7 +376,7 @@
 	<!-- Once everyone is where they belong, cheers and points to the portfolio. It waits
 	     for "Hired!" or "Nice!" to hide first so they don't overlap. -->
 	{#if scene.allPlaced && !showHired && !showGoodChoice}
-		<Finale />
+		<Finale onplayagain={playAgain} />
 	{/if}
 
 	<!-- Celebrates the main character landing on the pedestal, then hides itself. -->

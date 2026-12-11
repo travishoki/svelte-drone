@@ -337,6 +337,28 @@ describe('Drone flying home', () => {
 		expect(drone.x).toBe(0);
 	});
 
+	it('starts over in the center, level and taking keys, once reset', () => {
+		const drone = makeDrone();
+		drone.keyDown('ArrowRight');
+		drone.dive();
+		run(drone, 0.2);
+		drone.flyHome();
+
+		drone.reset();
+		expect(drone.x).toBe(0);
+		expect(drone.y).toBe(0);
+		expect(drone.tilt).toBe(0);
+		expect(drone.phase).toBe('idle');
+		expect(drone.homing).toBe(false);
+
+		// The key held before is let go, and new ones work.
+		run(drone, 0.2);
+		expect(drone.x).toBe(0);
+		expect(drone.keyDown('ArrowLeft')).toBe(true);
+		run(drone, 0.2);
+		expect(drone.x).toBeLessThan(0);
+	});
+
 	it('lets go of held keys and ignores new ones', () => {
 		const drone = makeDrone();
 		drone.keyDown('ArrowRight');

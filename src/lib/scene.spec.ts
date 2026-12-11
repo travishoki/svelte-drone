@@ -377,6 +377,22 @@ describe('Scene', () => {
 		expect(scene.keyDown(' ')).toBe(false);
 		run(drone, scene, 1);
 		expect(drone.x).toBe(0);
+
+		// Playing again lines everyone back up on the ground and the drone takes keys again.
+		scene.restart([
+			{ id: 'black', slot: -1 },
+			{ id: 'me', slot: 0 },
+			{ id: 'red', slot: 1 }
+		]);
+		expect(scene.allPlaced).toBe(false);
+		expect(scene.hired).toBe(false);
+		expect(scene.carried).toBeUndefined();
+		expect(scene.characters.every((character) => character.standsOn === 'ground')).toBe(true);
+		expect(find(scene, 'red').x).toBeCloseTo(SPACING / UNIT);
+		expect(drone.homing).toBe(false);
+		expect(scene.keyDown('ArrowLeft')).toBe(true);
+		run(drone, scene, 0.2);
+		expect(drone.x).toBeLessThan(0);
 	});
 
 	it('knows when the carried character is over the right target', () => {

@@ -90,6 +90,21 @@ export class Drone {
 		this.releaseAll();
 	}
 
+	/**
+	 * Puts the drone back the way it starts, for a new game: level in the center at its
+	 * resting height, holding no keys, and taking keys again after being sent home.
+	 */
+	reset() {
+		this.#homing = false;
+		this.#x = 0;
+		this.#y = 0;
+		this.#tilt = 0;
+		this.#phase = 'idle';
+		this.#elapsed = 0;
+		this.#fromY = 0;
+		this.releaseAll();
+	}
+
 	/** Starts a dive from wherever the drone is. Does nothing if it's already heading down. */
 	dive() {
 		if (this.#phase === 'diving') return;
