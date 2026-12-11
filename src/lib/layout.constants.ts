@@ -207,23 +207,13 @@ export const SCENE_WIDTH = SCENE_BRICKS * GROUND_BRICK_WIDTH;
  */
 export const DRONE_REACH = DRONE_WIDTH * ((320 - 172.5625) / DRONE_DRAWING_WIDTH);
 
-/** How big the "Powered by" credits' text is, and how far under the ground they start. */
-export const CREDITS_TEXT_SIZE = 0.1;
-export const CREDITS_GAP = 0.1;
-
-/**
- * How much room the credits take under the ground: the gap, two lines of text at 1.5 line
- * height, and a little room under them.
- */
-export const CREDITS_HEIGHT = CREDITS_GAP + 2 * 1.5 * CREDITS_TEXT_SIZE + 0.05;
-
 /** How far the scene reaches above the center line: the drone, from its propellers down. */
 export const SCENE_ABOVE = DRONE_GAP + DRONE_REACH;
 
-/** How far the scene reaches below the center line: the characters, the ground and the credits. */
-export const SCENE_BELOW = CHARACTER_GAP + CHARACTER_HEIGHT + GROUND_HEIGHT + CREDITS_HEIGHT;
+/** How far the scene reaches below the center line: the characters and the ground. */
+export const SCENE_BELOW = CHARACTER_GAP + CHARACTER_HEIGHT + GROUND_HEIGHT;
 
-/** How many units tall the scene's frame is, from the drone's propellers down to the credits. */
+/** How many units tall the scene's frame is, from the drone's propellers down to the ground's bottom. */
 export const SCENE_HEIGHT = SCENE_ABOVE + SCENE_BELOW;
 
 /**

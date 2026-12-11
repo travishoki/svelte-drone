@@ -6,8 +6,6 @@
 		CHARACTER_DROP,
 		CHARACTER_GAP,
 		CHARACTER_HEIGHT,
-		CREDITS_GAP,
-		CREDITS_TEXT_SIZE,
 		DRONE_DRAWING_HEIGHT,
 		DRONE_DRAWING_WIDTH,
 		DRONE_GAP,
@@ -19,7 +17,6 @@
 		PEDESTAL_DROP,
 		PEDESTAL_HEIGHT,
 		PEDESTAL_WIDTH,
-		SCENE_HEIGHT,
 		TRASH_CENTER,
 		TRASH_DROP,
 		TRASH_HEIGHT,
@@ -27,6 +24,7 @@
 	} from '#lib/layout.constants.ts';
 	import { GAME_HEIGHT_CSS, UNIT_CSS, fromCenterLine, units } from '#lib/layout.utils.ts';
 	import ControlsButton from '#lib/components/ControlsButton.svelte';
+	import CreditsButton from '#lib/components/CreditsButton.svelte';
 	import TouchControls from '#lib/components/TouchControls.svelte';
 	import LegoChampion from '#lib/components/LegoChampion.svelte';
 	import LegoClaw from '#lib/components/LegoClaw.svelte';
@@ -73,17 +71,6 @@
 	const TRASH_TOP = fromCenterLine(CHARACTER_GAP + CHARACTER_HEIGHT - TRASH_HEIGHT + TRASH_DROP);
 	/** The ground everyone stands on starts where the characters' feet are. */
 	const GROUND_TOP = fromCenterLine(CHARACTER_GAP + CHARACTER_HEIGHT);
-	/** The "Powered by" lines sit under the ground, at the bottom of the frame. */
-	const CREDITS_TOP = fromCenterLine(
-		CHARACTER_GAP + CHARACTER_HEIGHT + GROUND_HEIGHT + CREDITS_GAP
-	);
-	/**
-	 * The credits' text size: CREDITS_TEXT_SIZE, so they fit in the frame, but bigger (up to
-	 * 12px) when the frame is small and there's room below it on the screen to grow into.
-	 * The frame is centered, so half the spare height is below it, and the two lines grow by
-	 * three times the text size (1.5 line height each).
-	 */
-	const CREDITS_FONT_SIZE = `max(${units(CREDITS_TEXT_SIZE)}, min(12px, calc(${units(CREDITS_TEXT_SIZE)} + (100dvh - ${units(SCENE_HEIGHT)}) / 6)))`;
 	/** The pedestal stands on the same ground too, near the right edge, also lowered a touch. */
 	const PEDESTAL_TOP = fromCenterLine(
 		CHARACTER_GAP + CHARACTER_HEIGHT - PEDESTAL_HEIGHT + PEDESTAL_DROP
@@ -181,17 +168,19 @@
 		scene.place(arrangeCharacters());
 	});
 
-	/** Whether the controls dialog is open; the game's keys wait until it's closed. */
+	/** Whether the controls or credits dialog is open; the game's keys wait until it's closed. */
 	let controlsOpen = $state(false);
+	let creditsOpen = $state(false);
+	const modalOpen = $derived(controlsOpen || creditsOpen);
 
-	// Opening the controls lets go of any key that was held, so the drone doesn't keep going.
+	// Opening a dialog lets go of any key that was held, so the drone doesn't keep going.
 	$effect(() => {
-		if (controlsOpen) drone.releaseAll();
+		if (modalOpen) drone.releaseAll();
 	});
 
-	/** A touch button was pressed: works like pressing its key, unless the controls are open. */
+	/** A touch button was pressed: works like pressing its key, unless a dialog is open. */
 	function handleTouchPress(key: string) {
-		if (controlsOpen) return;
+		if (modalOpen) return;
 		scene.keyDown(key);
 	}
 
@@ -201,7 +190,7 @@
 	}
 
 	function handleKeydown(event: KeyboardEvent) {
-		if (controlsOpen) return;
+		if (modalOpen) return;
 		if (scene.keyDown(event.key, event.repeat)) event.preventDefault();
 	}
 
@@ -275,18 +264,6 @@
 			GROUND_BRICK_WIDTH * groundShift(CHARACTER_COUNT)
 		)})"
 	></div>
-
-	<!-- Credits, under the ground. Their text scales with the game. -->
-	<p
-		class="absolute inset-x-0 px-4 text-center leading-normal text-stone-500"
-		style:top={CREDITS_TOP}
-		style:font-size={CREDITS_FONT_SIZE}
-	>
-		Powered by 2 degrees, 15 years of software development experience, 10 years of React.js
-		experience, and 1 day of Svelte.
-		<br />
-		Code assisted by Claude Code.
-	</p>
 
 	<!-- A fancy pedestal near the right edge, behind the characters. It glows green while
 	     the main character is held over it, and red while a friend is, since only the main
@@ -371,11 +348,14 @@
 		<Instructions carrying={scene.carried !== undefined} />
 	{/if}
 
-	<!-- An info button in the top left that shows which keys fly the drone, until the game
-	     is over and they stop working. -->
-	{#if !scene.allPlaced}
-		<ControlsButton bind:open={controlsOpen} />
-	{/if}
+	<!-- Round buttons in the top left: info, which shows which keys fly the drone (until the
+	     game is over and they stop working), and a lightning bolt for what powers this page. -->
+	<div class="fixed top-4 left-4 flex gap-2">
+		{#if !scene.allPlaced}
+			<ControlsButton bind:open={controlsOpen} />
+		{/if}
+		<CreditsButton bind:open={creditsOpen} />
+	</div>
 
 	<!-- On touchscreens, buttons along the bottom that stand in for the keys, until the game
 	     is over. -->

@@ -1,0 +1,25 @@
+<script lang="ts">
+	import ModalButton from './ModalButton.svelte';
+
+	type Props = {
+		/** Whether the credits are showing. Bind to it to know when they're open. */
+		open?: boolean;
+	};
+
+	let { open = $bindable(false) }: Props = $props();
+</script>
+
+<!-- A lightning bolt button that opens what powers this page, in a modal. -->
+<ModalButton bind:open label="Show what powers this page" title="Powered by">
+	{#snippet icon()}
+		<svg viewBox="0 0 24 24" class="size-5" fill="currentColor" aria-hidden="true">
+			<path d="M13.5 2 4.5 13.5h6L9.5 22l9-11.5h-6L13.5 2Z" />
+		</svg>
+	{/snippet}
+
+	<p class="mt-2 max-w-sm text-stone-600">
+		2 degrees, 15 years of software development experience, 10 years of React.js experience, and 1
+		day of Svelte.
+	</p>
+	<p class="mt-3 max-w-sm text-sm text-stone-500">Code assisted by Claude Code.</p>
+</ModalButton>

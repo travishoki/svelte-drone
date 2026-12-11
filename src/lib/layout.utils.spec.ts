@@ -67,12 +67,12 @@ describe('sceneUnit', () => {
 });
 
 describe('SCENE_HEIGHT', () => {
-	it('runs from the top of the drone down to the bottom of the credits', () => {
+	it('runs from the top of the drone down to the bottom of the ground', () => {
 		expect(SCENE_HEIGHT).toBeCloseTo(SCENE_ABOVE + SCENE_BELOW);
 	});
 
-	it('is about 5.25 bricks, a little over half as tall as it is wide', () => {
-		expect(SCENE_HEIGHT / GROUND_BRICK_WIDTH).toBeCloseTo(5.25, 1);
+	it('is about 4.8 bricks, 3/5 as tall as it is wide', () => {
+		expect(SCENE_HEIGHT / GROUND_BRICK_WIDTH).toBeCloseTo(4.8, 1);
 	});
 });
 
