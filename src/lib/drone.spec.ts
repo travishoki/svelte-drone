@@ -15,6 +15,8 @@ const DRONE_WIDTH = 100;
 
 /** How far a full dive goes in the default container. */
 const BOTTOM = sceneUnit(CONTAINER_WIDTH) * DIVE_DEPTH;
+/** Pixels per second the drone moves sideways in the default container. */
+const SPEED = SIDEWAYS_SPEED * sceneUnit(CONTAINER_WIDTH);
 /**
  * How far the drone can go sideways in the default container: to the edge, or to the
  * middle of the farther of the trash can and pedestal if that's farther.
@@ -57,14 +59,21 @@ describe('Drone sideways movement', () => {
 		const drone = makeDrone();
 		drone.keyDown('ArrowRight');
 		drone.update(0.1);
-		expect(drone.x).toBeCloseTo(SIDEWAYS_SPEED * 0.1);
+		expect(drone.x).toBeCloseTo(SPEED * 0.1);
+	});
+
+	it('moves at the same speed in bricks on any screen', () => {
+		const small = makeDrone(400);
+		small.keyDown('d');
+		small.update(0.1);
+		expect(small.x / small.unit).toBeCloseTo(SIDEWAYS_SPEED * 0.1);
 	});
 
 	it('moves left at a steady speed while held', () => {
 		const drone = makeDrone();
 		drone.keyDown('a');
 		drone.update(0.1);
-		expect(drone.x).toBeCloseTo(-SIDEWAYS_SPEED * 0.1);
+		expect(drone.x).toBeCloseTo(-SPEED * 0.1);
 	});
 
 	it('stops when the key is released', () => {
@@ -89,12 +98,12 @@ describe('Drone sideways movement', () => {
 	it('stops at the sides of the container', () => {
 		const drone = makeDrone();
 		drone.keyDown('d');
-		run(drone, 2);
+		run(drone, 4);
 		expect(drone.x).toBe(SIDE_LIMIT);
 
 		drone.keyUp('d');
 		drone.keyDown('a');
-		run(drone, 2);
+		run(drone, 4);
 		expect(drone.x).toBe(-SIDE_LIMIT);
 	});
 
@@ -205,7 +214,7 @@ describe('Drone dive', () => {
 		drone.dive();
 		drone.keyDown('d');
 		drone.update(0.1);
-		expect(drone.x).toBeCloseTo(SIDEWAYS_SPEED * 0.1);
+		expect(drone.x).toBeCloseTo(SPEED * 0.1);
 		expect(drone.y).toBeGreaterThan(0);
 	});
 

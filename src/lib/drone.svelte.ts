@@ -155,7 +155,7 @@ export class Drone {
 
 	#updateSideways(direction: Direction | 0, seconds: number) {
 		if (direction === 0) return;
-		const next = this.x + direction * SIDEWAYS_SPEED * seconds;
+		const next = this.x + direction * SIDEWAYS_SPEED * this.unit * seconds;
 		// Heading home, stop right at the center instead of overshooting it.
 		const overshot = this.#homing && Math.sign(next) !== Math.sign(this.x);
 		this.#x = overshot ? 0 : clamp(next, -this.maxX, this.maxX);

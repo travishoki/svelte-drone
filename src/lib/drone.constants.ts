@@ -1,8 +1,11 @@
 import type { Action } from './drone.svelte';
 import { CHARACTER_DROP, CHARACTER_GAP, DRONE_GAP } from './layout.constants';
 
-/** Pixels per second the drone moves sideways while a left or right key is held. */
-export const SIDEWAYS_SPEED = 500;
+/**
+ * How fast the drone moves sideways while a left or right key (or button) is held, in
+ * ground bricks per second, so it crosses the scene in the same time on any screen.
+ */
+export const SIDEWAYS_SPEED = 3;
 
 /** Seconds to animate down to the low point. */
 export const DIVE_DURATION = 0.4;
