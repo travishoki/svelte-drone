@@ -17,6 +17,8 @@ Code assisted by Claude Code.
 
 Fly the drone over a candidate, dive to pick them up, then drop them where they should go.
 
+<img src="docs/controls.png" width="204" alt="The controls from the Instructions dialog: A, S and D, or the arrow keys, to fly left, dive and fly right, then Space to drop">
+
 | Key              | What it does |
 | ---------------- | ------------ |
 | `A` or `←`       | Fly left     |
