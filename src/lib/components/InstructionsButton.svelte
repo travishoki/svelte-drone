@@ -34,7 +34,10 @@
 	bind:open
 	title="Instructions"
 	greeting="Hi! Welcome to Travis Hoki's one day Svelte project!"
-	greetingLines={['Have I ever used Svelte? No.', 'Does my React knowledge transfer over? Yes!']}
+	greetingLines={[
+		'Has Travis ever used Svelte? No.',
+		"Does Travis' React knowledge transfer over? Yes!"
+	]}
 >
 	{#snippet icon()}
 		<svg
@@ -58,6 +61,14 @@
 	</p>
 	<!-- The controls: how to move someone, the touch buttons, then the keys. -->
 	<h3 class="mt-5 font-semibold text-stone-800">Controls</h3>
+	<!-- The drone, so players know what they're flying. Same drawing as on the page. -->
+	<img
+		src="/lego-drone.svg"
+		alt="The drone: a red LEGO brick with a Hiring Manager name tag and propellers"
+		width="396"
+		height="176"
+		class="mx-auto mt-3 mb-2 w-48"
+	/>
 	<p class="mt-1 mb-4 max-w-sm text-stone-700">
 		Fly the drone over a candidate, dive to pick them up, then drop them where they should go.
 	</p>
