@@ -355,7 +355,7 @@
 	<!-- What to do next: pick someone up, or, while holding one, how to drop them. -->
 	<!-- The top text says what to do next, until there's nothing left to do. -->
 	{#if !scene.allPlaced}
-		<Instructions carrying={scene.carried !== undefined} />
+		<Instructions carrying={scene.carried !== undefined} hired={scene.hired} />
 	{/if}
 
 	<!-- Round buttons in the top left: info, which shows which keys fly the drone (until the
