@@ -85,45 +85,53 @@
 	<span class={BUTTON_LABEL_CLASS}>{title}</span>
 </button>
 
+<!--
+	The dialog doesn't scroll itself: its content scrolls inside it, so the close button,
+	pinned to the top right corner over the content, stays put. It's first so it gets focus
+	when the dialog opens.
+-->
 <dialog
 	bind:this={dialog}
 	{id}
-	class="m-auto max-w-[calc(100vw-2rem)] rounded-2xl bg-white p-6 text-base font-normal text-stone-800 shadow-xl backdrop:bg-stone-900/40"
+	class="relative m-auto max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl bg-white text-base font-normal text-stone-800 shadow-xl backdrop:bg-stone-900/40 open:flex"
 	aria-labelledby={titleId}
 	onclose={handleClose}
 	onclick={handleClick}
 >
-	<!-- The top row: the greeting if there is one, otherwise the heading, then the close
-	     button, kept in the top corner when the greeting wraps. With a greeting, the heading
-	     goes on its own line under it. -->
-	<div class="flex items-center justify-between gap-6">
+	<button
+		type="button"
+		class="absolute top-6 right-6 z-10 flex size-8 items-center justify-center rounded-full bg-white text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-800 focus-visible:outline-2 focus-visible:outline-stone-800"
+		aria-label="Close"
+		onclick={() => (open = false)}
+	>
+		<svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" aria-hidden="true">
+			<path d="M6 6l12 12M18 6L6 18" stroke-width="2.5" stroke-linecap="round" />
+		</svg>
+	</button>
+
+	<div class="min-h-0 overflow-y-auto p-6">
+		<!-- The top row: the greeting if there is one, otherwise the heading, leaving room on
+		     the right for the close button. With a greeting, the heading goes on its own line
+		     under it. -->
+		<div class="pr-14">
+			{#if greeting}
+				<p class="max-w-sm text-2xl leading-tight font-bold text-stone-900">{greeting}</p>
+			{:else}
+				<h2 id={titleId} class="flex min-h-8 items-center text-lg font-bold">{title}</h2>
+			{/if}
+		</div>
+		{#if greetingLines.length > 0}
+			<p class="mt-2 max-w-sm text-stone-700">
+				{#each greetingLines as line, i (line)}
+					{#if i > 0}<br />{/if}{line}
+				{/each}
+			</p>
+		{/if}
 		{#if greeting}
-			<p class="max-w-sm text-2xl leading-tight font-bold text-stone-900">{greeting}</p>
-		{:else}
+			<!-- A grey line between the greeting and the rest. -->
+			<hr class="my-5 border-stone-200" />
 			<h2 id={titleId} class="text-lg font-bold">{title}</h2>
 		{/if}
-		<button
-			type="button"
-			class="flex size-8 shrink-0 items-center justify-center self-start rounded-full text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-800 focus-visible:outline-2 focus-visible:outline-stone-800"
-			aria-label="Close"
-			onclick={() => (open = false)}
-		>
-			<svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" aria-hidden="true">
-				<path d="M6 6l12 12M18 6L6 18" stroke-width="2.5" stroke-linecap="round" />
-			</svg>
-		</button>
+		{@render children()}
 	</div>
-	{#if greetingLines.length > 0}
-		<p class="mt-2 max-w-sm text-stone-700">
-			{#each greetingLines as line, i (line)}
-				{#if i > 0}<br />{/if}{line}
-			{/each}
-		</p>
-	{/if}
-	{#if greeting}
-		<!-- A grey line between the greeting and the rest. -->
-		<hr class="my-5 border-stone-200" />
-		<h2 id={titleId} class="text-lg font-bold">{title}</h2>
-	{/if}
-	{@render children()}
 </dialog>
