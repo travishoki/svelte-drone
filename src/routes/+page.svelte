@@ -44,12 +44,11 @@
 	import { CHARACTER_FADE_DURATION } from '#lib/lego-friend.constants.ts';
 	import { arrangeCharacters } from '#lib/lego-friend.utils.ts';
 	import { CHARACTER_COUNT } from '#lib/lego-friend.constants.ts';
-	import { SHOUT_DURATION, type Tone } from '#lib/message.constants.ts';
 	import { PORTFOLIO_URL } from '#lib/links.constants.ts';
 	import { groundShift, isHired } from '#lib/scene.utils.ts';
 	import { onMount, untrack } from 'svelte';
-	import { BAD_CHOICE_SAYINGS, GOOD_CHOICE_SAYINGS, HIRED_SAYING } from '#lib/sayings.constants.ts';
-	import { pickSaying } from '#lib/sayings.utils.ts';
+	import { Shouts } from '#lib/shouts.svelte.ts';
+	import { targetGlowClasses } from '#lib/glow.utils.ts';
 	import { fade } from 'svelte/transition';
 
 	const MS_PER_SECOND = 1000;
@@ -110,76 +109,31 @@
 		}
 	}
 
-	/**
-	 * The colored message in the middle of the frame, if one is up: "Hired!", a cheer for a
-	 * friend thrown away, or a scolding for a bad choice. Only one shows at a time, in place
-	 * of the text saying what to do next; a new one takes over from the last. `id` counts
-	 * up with each, so the same saying twice in a row still pops in again.
-	 */
-	let shout = $state<{ id: number; text: string; tone: Tone; duration: number } | null>(null);
-	let shoutCount = 0;
-
-	/** Pops up a colored message in the middle of the frame for `duration` milliseconds. */
-	function say(text: string, tone: Tone, duration: number) {
-		shout = { id: ++shoutCount, text, tone, duration };
-	}
-
-	/** Hides the message once it's been up long enough, unless a newer one took over. */
-	function hideShout(id: number) {
-		if (shout?.id === id) shout = null;
-	}
+	/** The colored message in the middle of the frame after a drop (see shouts.svelte.ts). */
+	const shouts = new Shouts();
 
 	/*
-	 * The messages below are picked in $effect.pre, which runs before the page redraws, so
-	 * a message takes the middle in the same frame as the drop that set it off, with no
-	 * other text flashing up in between.
+	 * The scene counts drops; each new one pops up a message. These run in $effect.pre,
+	 * before the page redraws, so a message takes the middle in the same frame as the drop
+	 * that set it off, with no other text flashing up in between.
 	 */
-
 	// Dropping the main character on the pedestal says "Hired!" right away, as they fall.
 	$effect.pre(() => {
-		if (scene.hires === 0) return;
-		untrack(() => say(HIRED_SAYING, 'good', SHOUT_DURATION));
+		if (scene.hires > 0) untrack(() => shouts.hired());
 	});
-
-	/**
-	 * Glows around a target while a character is held over it: green if it's the right
-	 * target for them, red if it's the wrong one.
-	 */
-	const SUCCESS_GLOW =
-		'[filter:drop-shadow(0_0_calc(var(--unit)*0.024)_rgb(34_197_94))_drop-shadow(0_0_calc(var(--unit)*0.072)_rgb(34_197_94))_drop-shadow(0_0_calc(var(--unit)*0.144)_rgb(34_197_94))]';
-	const ERROR_GLOW =
-		'[filter:drop-shadow(0_0_calc(var(--unit)*0.024)_rgb(239_68_68))_drop-shadow(0_0_calc(var(--unit)*0.072)_rgb(239_68_68))_drop-shadow(0_0_calc(var(--unit)*0.144)_rgb(239_68_68))]';
-	/** How quickly a glow comes and goes. */
-	const GLOW_TRANSITION = 'transition-[filter] duration-200';
-
-	/** The classes for a target: always the glow's transition, plus a glow while it's lit up. */
-	function targetClasses(target: Target) {
-		if (scene.wrongTarget === target) return `${GLOW_TRANSITION} ${ERROR_GLOW}`;
-		if (scene.readyTarget === target) return `${GLOW_TRANSITION} ${SUCCESS_GLOW}`;
-		return GLOW_TRANSITION;
-	}
-
-	/** The last sayings used, so the next of each kind is a different one. */
-	let lastBadSaying: string = BAD_CHOICE_SAYINGS[0];
-	let lastGoodSaying: string = GOOD_CHOICE_SAYINGS[0];
-
 	// Each new bad choice scolds with a random red saying.
 	$effect.pre(() => {
-		if (scene.badChoices === 0) return;
-		untrack(() => {
-			lastBadSaying = pickSaying(BAD_CHOICE_SAYINGS, lastBadSaying);
-			say(lastBadSaying, 'bad', SHOUT_DURATION);
-		});
+		if (scene.badChoices > 0) untrack(() => shouts.badChoice());
 	});
-
 	// Each friend thrown in the trash gets a random green cheer.
 	$effect.pre(() => {
-		if (scene.goodChoices === 0) return;
-		untrack(() => {
-			lastGoodSaying = pickSaying(GOOD_CHOICE_SAYINGS, lastGoodSaying);
-			say(lastGoodSaying, 'good', SHOUT_DURATION);
-		});
+		if (scene.goodChoices > 0) untrack(() => shouts.goodChoice());
 	});
+
+	/** The trash can's or pedestal's classes, with a glow while a character is held over it. */
+	function targetClasses(target: Target) {
+		return targetGlowClasses(target, scene.wrongTarget, scene.readyTarget);
+	}
 
 	onMount(() => {
 		scene.place(arrangeCharacters());
@@ -372,14 +326,14 @@
 	>
 		<!-- The big text in the middle says what to do next, until there's nothing left to do.
 		     While a colored message is up, that shows in its place instead. -->
-		{#if shout}
-			{@const current = shout}
+		{#if shouts.current}
+			{@const current = shouts.current}
 			{#key current.id}
 				<Shout
 					text={current.text}
 					tone={current.tone}
 					duration={current.duration}
-					onclose={() => hideShout(current.id)}
+					onclose={() => shouts.hide(current.id)}
 				/>
 			{/key}
 		{:else if !scene.allPlaced}
@@ -429,7 +383,7 @@
 
 	<!-- Once everyone is where they belong, cheers and points to the portfolio. It waits
 	     for the last colored message to hide first so they don't overlap. -->
-	{#if scene.allPlaced && !shout}
+	{#if scene.allPlaced && !shouts.current}
 		<Finale onplayagain={playAgain} />
 	{/if}
 </div>
