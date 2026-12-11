@@ -1,6 +1,7 @@
 <script lang="ts">
 	import KeyGuide from './KeyGuide.svelte';
 	import ModalButton from './ModalButton.svelte';
+	import TouchGuide from './TouchGuide.svelte';
 	import { BUTTON_ICON_CLASS } from '#lib/button.constants.ts';
 	import { HIDE_INSTRUCTIONS_KEY, INSTRUCTIONS_DIALOG_ID } from '#lib/instructions.constants.ts';
 	import {
@@ -67,7 +68,7 @@
 		Help sort out the candidates by transporting them with the drone. Put the best candidate on the pedestal,
 		and drop the rest in the trash!
 	</p>
-	<!-- The controls: how to move someone, the touch buttons, then the keys. -->
+	<!-- The controls: how to move someone, then the keys, or on touchscreens, the buttons. -->
 	<h3 class="mt-5 font-semibold text-stone-800">Controls</h3>
 	<!-- The drone, so players know what they're flying. Same drawing as on the page. -->
 	<img
@@ -80,13 +81,14 @@
 	<p class="mt-1 mb-4 max-w-sm text-stone-700">
 		Fly the drone over a candidate, dive to pick them up, then drop them where they should go.
 	</p>
-	<!-- Touchscreens use the buttons along the bottom instead (see TouchControls.svelte). -->
-	<p class="mb-4 hidden max-w-sm text-stone-700 pointer-coarse:block">
-		On a touchscreen, use the buttons at the bottom of the screen: hold ← or → to fly, tap ↓ to
-		dive, and tap Drop to let go. With a keyboard:
-	</p>
-	<div class="text-lg">
+	<!-- With a mouse, the keys that fly the drone. -->
+	<div class="text-lg pointer-coarse:hidden">
 		<KeyGuide />
+	</div>
+	<!-- Touchscreens have no keyboard, so they show the buttons along the bottom instead. -->
+	<div class="hidden pointer-coarse:block">
+		<p class="mb-4 max-w-sm text-stone-700">Use the buttons along the bottom of the screen:</p>
+		<TouchGuide />
 	</div>
 	<!-- Stops the instructions opening on page load; the button still opens them. A footer
 	     under a grey line that runs the dialog's full width, past its padding. -->
