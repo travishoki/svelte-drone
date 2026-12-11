@@ -2,7 +2,11 @@
 
 A small LEGO-style game for [Travis Hoki's portfolio](https://travishoki.com), built with SvelteKit. A drone flies over a line-up of job candidates: pick the best one for the job and put them on the pedestal, drop the rest in the trash!
 
-## Powered by
+## About
+
+Travis Hoki made this in one day to learn Svelte and put a decade of React experience to the test. You play the hiring manager, and one of these candidates is the obvious hire!
+
+## Powered By
 
 - 2 degrees
 - 15 years of software development experience
@@ -13,26 +17,31 @@ Code assisted by Claude Code.
 
 ![The game: a LEGO drone above four job applicants, standing between a trash can and a pedestal](docs/screenshot.png)
 
-## How to play
+## How To Play
+
+**Pick the best candidate for the job!** Help sort out the candidates by transporting them with the drone. Put the best candidate on the pedestal, and drop the rest in the trash!
+
+<img src="docs/candidates.png" width="340" alt="Hoki, applicant #1, stands by the pedestal with a green check: the best candidate. A friend, applicant #2, stands by the trash can with a red cross: the rest">
+
+### Controls
 
 Fly the drone over a candidate, dive to pick them up, then drop them where they should go.
 
+#### Desktop
+
 <img src="docs/controls.png" width="204" alt="The controls from the Instructions dialog: A, S and D, or the arrow keys, to fly left, dive and fly right, then Space to drop">
 
-| Key              | What it does |
-| ---------------- | ------------ |
-| `A` or `←`       | Fly left     |
-| `D` or `→`       | Fly right    |
-| `S` or `↓`       | Dive         |
-| <kbd>Space</kbd> | Drop         |
+#### Mobile
 
 On a phone or tablet, use the buttons along the bottom of the screen.
 
-## Desktop first
+<img src="docs/touch-controls.png" width="319" alt="The touch controls: left and right buttons to hold to fly, then dive and drop buttons to tap">
+
+## Desktop First
 
 The game is built desktop first, to be played with a keyboard on a big screen. On phones and tablets it still works, with touch buttons standing in for the keys, but it isn't as polished.
 
-## How it's built
+## How It's Built
 
 - [SvelteKit](https://svelte.dev/docs/kit) with Svelte 5 runes and TypeScript, built as a static site
 - [Tailwind CSS](https://tailwindcss.com) for styling
