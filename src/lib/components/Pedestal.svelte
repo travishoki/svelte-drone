@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { SVGAttributes } from 'svelte/elements';
-	import { PEDESTAL_HEIGHT, PEDESTAL_STUDS } from '#lib/layout.constants.ts';
+	import { PEDESTAL_HEIGHT, PEDESTAL_STUDS, TARGET_TOP } from '#lib/layout.constants.ts';
 	import { studCenters, studRects, studSize } from '#lib/stud.utils.ts';
 
 	let { ...rest }: SVGAttributes<SVGSVGElement> = $props();
@@ -13,9 +13,10 @@
 
 	/**
 	 * The top slab: PEDESTAL_STUDS studs wide, centered over the base (the drawing is 235
-	 * wide), with its top level with the trash can's lid.
+	 * wide), with its top level with the trash can's lid, so the pedestal is as tall as a
+	 * character. Everything down to the top of the column hangs off it.
 	 */
-	const SLAB_TOP = 82;
+	const SLAB_TOP = TARGET_TOP;
 	const SLAB_WIDTH = PEDESTAL_STUDS * STUD_SIZE.spacing;
 	const SLAB_LEFT = 235 / 2 - SLAB_WIDTH / 2;
 
@@ -72,7 +73,7 @@
 	/>
 	<rect
 		x={SLAB_LEFT}
-		y="96"
+		y={SLAB_TOP + 14}
 		width={SLAB_WIDTH}
 		height="8"
 		fill="url(#pedestal-gold)"
@@ -81,7 +82,8 @@
 	/>
 	<!-- Curved molding stepping in to the column -->
 	<path
-		d="M54.83 104 H180.17 Q177.17 116 173.17 116 H61.83 Q57.83 116 54.83 104 Z"
+		d="M54.83 {SLAB_TOP + 22} H180.17 Q177.17 {SLAB_TOP + 34} 173.17 {SLAB_TOP +
+			34} H61.83 Q57.83 {SLAB_TOP + 34} 54.83 {SLAB_TOP + 22} Z"
 		fill="url(#pedestal-marble)"
 		stroke="#9E998E"
 		stroke-width="3"
@@ -89,20 +91,20 @@
 
 	<!-- Fluted column, widening evenly toward the base -->
 	<path
-		d="M61.83 116 H173.17 L195 374 H40 Z"
+		d="M61.83 {SLAB_TOP + 34} H173.17 L195 374 H40 Z"
 		fill="url(#pedestal-marble)"
 		stroke="#9E998E"
 		stroke-width="3"
 		stroke-linejoin="round"
 	/>
 	<g fill="#E1DDD4" stroke="#C4BFB4" stroke-width="1.5" stroke-linejoin="round">
-		<path d="M65.1 126 L73.02 126 L57.16 364 L46.43 364 Z" />
-		<path d="M81.25 126 L89.16 126 L79.06 364 L68.33 364 Z" />
-		<path d="M97.4 126 L105.31 126 L100.96 364 L90.23 364 Z" />
-		<path d="M113.54 126 L121.46 126 L122.87 364 L112.13 364 Z" />
-		<path d="M129.69 126 L137.6 126 L144.77 364 L134.04 364 Z" />
-		<path d="M145.84 126 L153.75 126 L166.67 364 L155.94 364 Z" />
-		<path d="M161.98 126 L169.9 126 L188.57 364 L177.84 364 Z" />
+		<path d="M65.1 {SLAB_TOP + 44} L73.02 {SLAB_TOP + 44} L57.16 364 L46.43 364 Z" />
+		<path d="M81.25 {SLAB_TOP + 44} L89.16 {SLAB_TOP + 44} L79.06 364 L68.33 364 Z" />
+		<path d="M97.4 {SLAB_TOP + 44} L105.31 {SLAB_TOP + 44} L100.96 364 L90.23 364 Z" />
+		<path d="M113.54 {SLAB_TOP + 44} L121.46 {SLAB_TOP + 44} L122.87 364 L112.13 364 Z" />
+		<path d="M129.69 {SLAB_TOP + 44} L137.6 {SLAB_TOP + 44} L144.77 364 L134.04 364 Z" />
+		<path d="M145.84 {SLAB_TOP + 44} L153.75 {SLAB_TOP + 44} L166.67 364 L155.94 364 Z" />
+		<path d="M161.98 {SLAB_TOP + 44} L169.9 {SLAB_TOP + 44} L188.57 364 L177.84 364 Z" />
 	</g>
 
 	<!-- Gold band, then a stepped marble base, three studs wide like the trash can's lid -->

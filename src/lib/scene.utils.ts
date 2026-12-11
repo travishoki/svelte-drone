@@ -1,6 +1,15 @@
 import {
+	CHARACTER_DROP,
+	CHARACTER_GAP,
+	CHARACTER_HEIGHT,
+	CHARACTER_WIDTH,
 	FRIEND_SPACING,
 	PEDESTAL_CENTER,
+	TARGET_DRAWING_UNIT,
+	TRASH_BODY,
+	TRASH_DROP,
+	TRASH_HEIGHT,
+	TRASH_SINK,
 	PEDESTAL_WIDTH,
 	TRASH_CENTER,
 	TRASH_WIDTH
@@ -117,6 +126,47 @@ export function clipBelowGround(height: number, sink: number) {
 	return below > 0 ? `inset(0 0 ${below}px 0)` : 'none';
 }
 
+/** How far past a character's box the clip in trashClip reaches, in pixels, so it never cuts off anything above the can. */
+const CLIP_REACH = 10000;
+
+/**
+ * A CSS clip-path for a character dropped in the trash can, so it looks like it's inside:
+ * above the can's body it's all there (it's still falling in), and from there down only
+ * what's within the can's outline shows, so its hands don't poke out past the can's
+ * narrowing sides. `height` is how far the character is above where it'll come to rest
+ * and `offset` how far it still has to slide sideways, both in pixels, as in Character;
+ * `unit` is pixels per brick. The polygon is in the character's own box, which moves with
+ * it.
+ */
+export function trashClip(height: number, offset: number, unit: number) {
+	// Where the character's box is, in bricks: its left edge from the middle of the can,
+	// and its top from the line the page lays things out from.
+	const boxLeft = offset / unit - CHARACTER_WIDTH / 2;
+	const boxTop = CHARACTER_GAP + CHARACTER_DROP + TRASH_SINK - height / unit;
+	// The top of the can's drawing on that same line (see TRASH_TOP in +page.svelte).
+	const canTop = CHARACTER_GAP + CHARACTER_HEIGHT - TRASH_HEIGHT + TRASH_DROP;
+	const toX = (x: number) => ((x - 235 / 2) * TARGET_DRAWING_UNIT - boxLeft) * unit;
+	const toY = (y: number) => (canTop + y * TARGET_DRAWING_UNIT - boxTop) * unit;
+	// The body's sides, from its top edge down to the bottom of the drawing (420, where it
+	// stands on the ground), so nothing shows below the can either.
+	const { topY, topLeft, topRight, bottomY, bottomLeft, bottomRight } = TRASH_BODY;
+	const ground = 420;
+	const along = (top: number, bottom: number, y: number) =>
+		top + ((bottom - top) * (y - topY)) / (bottomY - topY);
+	const point = (x: number, y: number) => `${x.toFixed(2)}px ${y.toFixed(2)}px`;
+	const width = CHARACTER_WIDTH * unit;
+	return `polygon(${[
+		point(-CLIP_REACH, -CLIP_REACH),
+		point(width + CLIP_REACH, -CLIP_REACH),
+		point(width + CLIP_REACH, toY(topY)),
+		point(toX(topRight), toY(topY)),
+		point(toX(along(topRight, bottomRight, ground)), toY(ground)),
+		point(toX(along(topLeft, bottomLeft, ground)), toY(ground)),
+		point(toX(topLeft), toY(topY)),
+		point(-CLIP_REACH, toY(topY))
+	].join(', ')})`;
+}
+
 /** Whether a character can be thrown in the trash: anyone but the main character. */
 export function isTrashable(id: CharacterId) {
 	return id !== 'me';
@@ -127,14 +177,18 @@ export function isHired(character: Pick<Character, 'standsOn' | 'height'>) {
 	return character.standsOn === 'pedestal' && character.height === 0;
 }
 
+/** Whether a character has been thrown away: it has sunk all the way into the trash can. */
+export function isThrownAway(character: Pick<Character, 'standsOn' | 'height'>) {
+	return character.standsOn === 'trash' && character.height === 0;
+}
+
 /**
  * Whether a character has ended up where it belongs: the main character hired on the
- * pedestal, or a friend landed in the trash can.
+ * pedestal, or a friend thrown away in the trash can.
  */
 export function isPlaced(character: Pick<Character, 'id' | 'standsOn' | 'height'>) {
-	return isHireable(character.id)
-		? isHired(character)
-		: character.standsOn === 'trash' && character.height === 0;
+	if (isHireable(character.id)) return isHired(character);
+	return isThrownAway(character);
 }
 
 /**

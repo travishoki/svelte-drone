@@ -12,6 +12,7 @@ import {
 	lineUp,
 	moveAndTilt,
 	pedestalX,
+	trashClip,
 	trashX
 } from './scene.utils';
 import type { Drone } from './drone.svelte';
@@ -264,8 +265,14 @@ export class Scene {
 		return null;
 	}
 
-	/** CSS clip-path that hides whatever part of a character has sunk below the ground. */
+	/**
+	 * CSS clip-path that hides whatever part of a character has sunk below the ground, or for
+	 * one in the trash can, whatever's inside the can.
+	 */
 	clip(character: Character): string {
+		if (character.standsOn === 'trash') {
+			return trashClip(character.height, character.offset, this.#drone.unit);
+		}
 		return clipBelowGround(character.height, this.#sink(character));
 	}
 

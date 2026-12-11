@@ -10,19 +10,25 @@ import {
 	isOverPedestal,
 	isPlaced,
 	isOverTrash,
+	isThrownAway,
 	isTrashable,
 	lineUp,
 	moveAndTilt,
 	pedestalX,
+	trashClip,
 	trashX
 } from './scene.utils';
 import {
+	CHARACTER_DROP,
+	CHARACTER_HEIGHT,
+	CHARACTER_WIDTH,
 	FRIEND_SPACING,
 	GROUND_BRICK_WIDTH,
 	GROUND_STUD_SPACING,
 	PEDESTAL_BASE_STUDS,
 	PEDESTAL_WIDTH,
 	TRASH_BOTTOM_STUDS,
+	TRASH_SINK,
 	TRASH_WIDTH
 } from './layout.constants';
 import { CHARACTER_COUNT } from './lego-friend.constants';
@@ -227,6 +233,59 @@ describe('isOverPedestal', () => {
 	it('is false just past either edge', () => {
 		expect(isOverPedestal(pedestal - halfWidth - 1, 1000)).toBe(false);
 		expect(isOverPedestal(pedestal + halfWidth + 1, 1000)).toBe(false);
+	});
+});
+
+describe('trashClip', () => {
+	const UNIT = 100;
+	/** The clip's corners, in pixels from the top left of the character's box. */
+	function corners(clip: string) {
+		return [...clip.matchAll(/(-?[\d.]+)px (-?[\d.]+)px/g)].map(([, x, y]) => ({
+			x: Number(x),
+			y: Number(y)
+		}));
+	}
+	const atRest = corners(trashClip(0, 0, UNIT));
+	const width = CHARACTER_WIDTH * UNIT;
+	// Its corners: two far above, then down the right of the can's body and up its left.
+	const [, , , topRight, bottomRight, bottomLeft, topLeft] = atRest;
+
+	it("shows only what's within the can's body, narrower than the character at the bottom", () => {
+		expect(bottomLeft.x).toBeGreaterThan(0);
+		expect(bottomRight.x).toBeLessThan(width);
+		expect(bottomRight.x - bottomLeft.x).toBeLessThan(topRight.x - topLeft.x);
+	});
+
+	it('is centered on the can', () => {
+		expect(bottomLeft.x + bottomRight.x).toBeCloseTo(width);
+		expect(topLeft.x + topRight.x).toBeCloseTo(width);
+	});
+
+	it('hides everything below the ground the can stands on', () => {
+		// The character's feet are CHARACTER_DROP up from its box's bottom, and sunk TRASH_SINK.
+		const ground = (CHARACTER_HEIGHT - CHARACTER_DROP - TRASH_SINK) * UNIT;
+		expect(bottomLeft.y).toBeCloseTo(ground, 1);
+		expect(bottomRight.y).toBeCloseTo(ground, 1);
+	});
+
+	it('stays put with the can while the character falls into it', () => {
+		const falling = corners(trashClip(50, 20, UNIT));
+		atRest.slice(3, 7).forEach((corner, i) => {
+			expect(falling[i + 3].y).toBeCloseTo(corner.y + 50, 1);
+			expect(falling[i + 3].x).toBeCloseTo(corner.x - 20, 1);
+		});
+	});
+});
+
+describe('isThrownAway', () => {
+	it('is true once a character has sunk all the way into the trash can', () => {
+		expect(isThrownAway({ standsOn: 'trash', height: 0 })).toBe(true);
+	});
+
+	it('is false while it is still falling in, or anywhere else', () => {
+		expect(isThrownAway({ standsOn: 'trash', height: 10 })).toBe(false);
+		expect(isThrownAway({ standsOn: 'ground', height: 0 })).toBe(false);
+		expect(isThrownAway({ standsOn: 'pedestal', height: 0 })).toBe(false);
 	});
 });
 

@@ -64,18 +64,50 @@ export const FRIEND_SPACING = GROUND_BRICK_WIDTH;
 export const TRASH_LID_STUDS = 3;
 
 /**
- * Size of the trash can, a little bigger than a character, set so its lid is exactly
- * TRASH_LID_STUDS studs wide (the lid is 203 units of the drawing's 235 wide, and the
- * drawing is 428 tall).
+ * Size of the trash can's drawing, set so its lid is exactly TRASH_LID_STUDS studs wide
+ * (the lid is 203 units of the drawing's 235 wide, and the drawing is 428 tall). The can
+ * itself is drawn TARGET_STAND_HEIGHT tall inside it.
  */
 export const TRASH_WIDTH = TRASH_LID_STUDS * GROUND_STUD_SPACING * (235 / 203);
 export const TRASH_HEIGHT = TRASH_WIDTH * (428 / 235);
 
+/** One unit of the trash can's and pedestal's drawings (they're 235 units wide), in bricks. */
+export const TARGET_DRAWING_UNIT = TRASH_WIDTH / 235;
+
+/**
+ * How tall the trash can and pedestal stand on the ground's bricks, up to the top of the
+ * can's lid and the pedestal's top slab (the studs stick up above): the same as a
+ * character, from its feet to the top of its head.
+ */
+export const TARGET_STAND_HEIGHT = CHARACTER_HEIGHT - CHARACTER_DROP;
+
+/**
+ * Where the top of the trash can's lid and the pedestal's top slab are in their drawings,
+ * in units down from the top: TARGET_STAND_HEIGHT above where they stand, 420 units down
+ * (both drawings are 428 tall, with a little empty space under them).
+ */
+export const TARGET_TOP = 420 - TARGET_STAND_HEIGHT / TARGET_DRAWING_UNIT;
+
+/**
+ * The outline of the trash can's body in its drawing, narrowing from just under the lid to
+ * its bottom: the y of its top and bottom edges, and the x of each edge's left and right
+ * ends. A character in the can is clipped to this, so nothing pokes out past its sides.
+ */
+export const TRASH_BODY = {
+	topY: TARGET_TOP + 16,
+	topLeft: 20,
+	topRight: 215,
+	bottomY: 412,
+	bottomLeft: 54,
+	bottomRight: 181
+};
+
 /**
  * How far down the trash can its rim goes, as a share of the can's height (the drawing's
- * rim ends 112 units down its 428). A character in the can has to be below this to hide.
+ * rim ends 30 units below the top of the lid, of its 428). A character in the can has to
+ * be below this to hide.
  */
-export const TRASH_RIM_DEPTH = 112 / 428;
+export const TRASH_RIM_DEPTH = (TARGET_TOP + 30) / 428;
 
 /**
  * How far the trash can is lowered so it sits snug on the ground's bricks: its drawing
@@ -125,11 +157,8 @@ export const PEDESTAL_HEIGHT = TRASH_HEIGHT;
 /** How far the pedestal is lowered so it sits snug on the ground's bricks, like the trash can. */
 export const PEDESTAL_DROP = TRASH_DROP;
 
-/**
- * How high the pedestal's top surface is above the ground, where a hired character stands.
- * The drawing's top slab starts 82 units down and its base ends at 420, of its 428.
- */
-export const PEDESTAL_STAND_HEIGHT = PEDESTAL_HEIGHT * ((420 - 82) / 428);
+/** How high the pedestal's top surface is above the ground, where a hired character stands. */
+export const PEDESTAL_STAND_HEIGHT = TARGET_STAND_HEIGHT;
 
 /** How many studs wide the pedestal's base is: the same as the trash can's lid. */
 export const PEDESTAL_BASE_STUDS = TRASH_LID_STUDS;

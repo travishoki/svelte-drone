@@ -193,7 +193,7 @@ describe('Scene', () => {
 		// ...then sinks into the middle of the trash can, below the ground, out of sight.
 		run(drone, scene, 2);
 		expect(scene.transform(red)).toBe(`translate(0px, ${SINK}px) rotate(0deg)`);
-		expect(scene.clip(red)).toBe(`inset(0 0 ${SINK}px 0)`);
+		expect(scene.clip(red)).toMatch(/^polygon\(/);
 	});
 
 	it("won't let go of the main character over the trash can", () => {
