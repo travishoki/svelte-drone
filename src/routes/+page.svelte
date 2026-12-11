@@ -112,15 +112,37 @@
 		}
 	}
 
-	/** Whether the "Hired!" text is up. It pops up when the main character is hired. */
-	let showHired = $state(false);
+	/**
+	 * The colored message in the middle of the frame, if one is up: "Hired!", a cheer for a
+	 * friend thrown away, or a scolding for a bad choice. Only one shows at a time, in place
+	 * of the text saying what to do next; a new one takes over from the last. `id` counts
+	 * up with each, so the same saying twice in a row still pops in again.
+	 */
+	let shout = $state<{ id: number; text: string; tone: 'good' | 'bad'; duration: number } | null>(
+		null
+	);
+	let shoutCount = 0;
 
-	// Through $derived, the effect only runs when hired changes, not whenever a character
-	// moves, so the text pops up once instead of again after it hides.
-	const hired = $derived(scene.hired);
+	/** Pops up a colored message in the middle of the frame for `duration` milliseconds. */
+	function say(text: string, tone: 'good' | 'bad', duration: number) {
+		shout = { id: ++shoutCount, text, tone, duration };
+	}
 
-	$effect(() => {
-		if (hired) showHired = true;
+	/** Hides the message once it's been up long enough, unless a newer one took over. */
+	function hideShout(id: number) {
+		if (shout?.id === id) shout = null;
+	}
+
+	/*
+	 * The messages below are picked in $effect.pre, which runs before the page redraws, so
+	 * a message takes the middle in the same frame as the drop that set it off, with no
+	 * other text flashing up in between.
+	 */
+
+	// Dropping the main character on the pedestal says "Hired!" right away, as they fall.
+	$effect.pre(() => {
+		if (scene.hires === 0) return;
+		untrack(() => say('Hired!', 'good', 2500));
 	});
 
 	/**
@@ -141,38 +163,27 @@
 		return GLOW_TRANSITION;
 	}
 
-	/** The last bad choice whose message has already hidden itself. */
-	let seenBadChoices = $state(0);
+	/** The last sayings used, so the next of each kind is a different one. */
+	let lastBadSaying: string = BAD_CHOICE_SAYINGS[0];
+	let lastGoodSaying: string = GOOD_CHOICE_SAYINGS[0];
 
-	/** What the page says about the latest bad choice, picked at random each time. */
-	let badChoiceSaying = $state<string>(BAD_CHOICE_SAYINGS[0]);
-
-	$effect(() => {
+	// Each new bad choice scolds with a random red saying.
+	$effect.pre(() => {
 		if (scene.badChoices === 0) return;
-		// Only a new bad choice picks again; reading the old saying doesn't count.
-		badChoiceSaying = pickSaying(
-			BAD_CHOICE_SAYINGS,
-			untrack(() => badChoiceSaying)
-		);
+		untrack(() => {
+			lastBadSaying = pickSaying(BAD_CHOICE_SAYINGS, lastBadSaying);
+			say(lastBadSaying, 'bad', 1500);
+		});
 	});
 
-	/** The last good choice whose message has already hidden itself. */
-	let seenGoodChoices = $state(0);
-
-	/** What the page says about the latest good choice, picked at random each time. */
-	let goodChoiceSaying = $state<string>(GOOD_CHOICE_SAYINGS[0]);
-
-	$effect(() => {
+	// Each friend thrown in the trash gets a random green cheer.
+	$effect.pre(() => {
 		if (scene.goodChoices === 0) return;
-		// Only a new good choice picks again; reading the old saying doesn't count.
-		goodChoiceSaying = pickSaying(
-			GOOD_CHOICE_SAYINGS,
-			untrack(() => goodChoiceSaying)
-		);
+		untrack(() => {
+			lastGoodSaying = pickSaying(GOOD_CHOICE_SAYINGS, lastGoodSaying);
+			say(lastGoodSaying, 'good', 1500);
+		});
 	});
-
-	/** Whether a "Nice!"-style message is up. */
-	const showGoodChoice = $derived(scene.goodChoices > seenGoodChoices);
 
 	onMount(() => {
 		scene.place(arrangeCharacters());
@@ -377,8 +388,19 @@
 		style:width={units(SCENE_WIDTH)}
 		style:height={units(SCENE_HEIGHT)}
 	>
-		<!-- The big text in the middle says what to do next, until there's nothing left to do. -->
-		{#if !scene.allPlaced}
+		<!-- The big text in the middle says what to do next, until there's nothing left to do.
+		     While a colored message is up, that shows in its place instead. -->
+		{#if shout}
+			{@const current = shout}
+			{#key current.id}
+				<Shout
+					text={current.text}
+					tone={current.tone}
+					duration={current.duration}
+					onclose={() => hideShout(current.id)}
+				/>
+			{/key}
+		{:else if !scene.allPlaced}
 			<Instructions carrying={scene.carried !== undefined} hired={scene.hired} />
 		{/if}
 
@@ -422,40 +444,8 @@
 	{/if}
 
 	<!-- Once everyone is where they belong, cheers and points to the portfolio. It waits
-	     for "Hired!" or "Nice!" to hide first so they don't overlap. -->
-	{#if scene.allPlaced && !showHired && !showGoodChoice}
+	     for the last colored message to hide first so they don't overlap. -->
+	{#if scene.allPlaced && !shout}
 		<Finale onplayagain={playAgain} />
-	{/if}
-
-	<!-- Celebrates the main character landing on the pedestal, then hides itself. -->
-	{#if showHired}
-		<Shout text="Hired!" tone="good" duration={2500} onclose={() => (showHired = false)} />
-	{/if}
-
-	<!-- Cheers a friend thrown in the trash with a random green saying, then hides itself.
-	     Each new one starts it over with a different saying. -->
-	{#if showGoodChoice}
-		{#key scene.goodChoices}
-			<Shout
-				text={goodChoiceSaying}
-				tone="good"
-				duration={1500}
-				onclose={() => (seenGoodChoices = scene.goodChoices)}
-			/>
-		{/key}
-	{/if}
-
-	<!-- Scolds a try to throw away the main character or put a friend on the pedestal
-	     with a random saying, then hides itself. Each new try starts it over with a
-	     different saying. -->
-	{#if scene.badChoices > seenBadChoices}
-		{#key scene.badChoices}
-			<Shout
-				text={badChoiceSaying}
-				tone="bad"
-				duration={1500}
-				onclose={() => (seenBadChoices = scene.badChoices)}
-			/>
-		{/key}
 	{/if}
 </div>

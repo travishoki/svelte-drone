@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { fade, scale } from 'svelte/transition';
+	import { scale } from 'svelte/transition';
+	import { TITLE_TEXT_SIZE } from '#lib/layout.constants.ts';
+	import { units } from '#lib/layout.utils.ts';
 
 	type Props = {
 		/** What to say, e.g. "Hired!" or "Bad Choice!". */
@@ -14,7 +16,7 @@
 
 	let { text, tone, duration, onclose }: Props = $props();
 
-	/** Milliseconds it takes to pop in and out. */
+	/** Milliseconds it takes to pop in. It disappears at once, so it never overlaps the next text. */
 	const POP_DURATION = 200;
 
 	const TONE_CLASSES = { good: 'text-green-600', bad: 'text-red-600' } as const;
@@ -26,20 +28,20 @@
 </script>
 
 <!--
-	Big bold text in the middle of the screen, like "Hired!" in green or "Bad Choice!" in
-	red, that hides itself after a moment. It doesn't block anything: the keys keep working
-	while it's up. Screen readers announce it when it appears.
+	Big bold text across the middle of the frame, like "Hired!" in green or "Bad Choice!" in
+	red, that hides itself after a moment. It goes in the same spot and size as the text
+	saying what to do next (Instructions.svelte), which it takes the place of; place it in a
+	box the frame's size. It doesn't block anything: the keys keep working while it's up.
+	Screen readers announce it when it appears.
 -->
 <div
-	class="pointer-events-none fixed inset-0 flex items-center justify-center px-4"
+	class="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center px-[0.3em]"
 	role={tone === 'bad' ? 'alert' : 'status'}
-	transition:fade={{ duration: POP_DURATION }}
+	style:font-size={units(TITLE_TEXT_SIZE)}
 >
 	<p
-		class="text-center text-6xl font-extrabold drop-shadow-[0_2px_0_white] sm:text-8xl {TONE_CLASSES[
-			tone
-		]}"
-		transition:scale={{ start: 1.3, duration: POP_DURATION }}
+		class="text-center font-extrabold drop-shadow-[0_2px_0_white] {TONE_CLASSES[tone]}"
+		in:scale={{ start: 1.3, duration: POP_DURATION }}
 	>
 		{text}
 	</p>

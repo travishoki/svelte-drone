@@ -456,6 +456,25 @@ describe('Scene', () => {
 		expect(scene.goodChoices).toBe(1);
 	});
 
+	it('counts a hire the moment the main character is let go over the pedestal', () => {
+		const { drone, scene } = makeScene();
+		dive(drone, scene);
+
+		// Refused over the trash can doesn't count.
+		flyTo(drone, scene, TRASH);
+		scene.keyDown(' ');
+		expect(scene.hires).toBe(0);
+
+		// Let go over the pedestal counts right away, before they've landed.
+		flyTo(drone, scene, PEDESTAL);
+		scene.keyDown(' ');
+		expect(scene.hires).toBe(1);
+		expect(scene.hired).toBe(false);
+		run(drone, scene, 2);
+		expect(scene.hired).toBe(true);
+		expect(scene.hires).toBe(1);
+	});
+
 	it('knows when the carried character is over the wrong target', () => {
 		const { drone, scene } = makeScene();
 		expect(scene.wrongTarget).toBeNull();

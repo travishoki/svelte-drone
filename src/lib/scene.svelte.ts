@@ -88,6 +88,13 @@ export class Scene {
 	 */
 	goodChoices = $state(0);
 
+	/**
+	 * How many times the main character has been let go over the pedestal, to be hired.
+	 * Goes up by one the moment they're let go (before they land), so the page can say
+	 * "Hired!" right away.
+	 */
+	hires = $state(0);
+
 	#carriedId = $state<CharacterId | null>(null);
 	#drone: Drone;
 
@@ -224,8 +231,8 @@ export class Scene {
 			this.badChoices++;
 			return;
 		}
-		// The main character on the pedestal gets "Hired!" instead.
 		if (target === 'trash') this.goodChoices++;
+		if (target === 'pedestal') this.hires++;
 		this.#carriedId = null;
 
 		const drone = this.#drone;
