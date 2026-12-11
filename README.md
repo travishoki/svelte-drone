@@ -26,6 +26,15 @@ On a phone or tablet, use the buttons along the bottom of the screen.
 
 Settings live in `src/lib/*.constants.ts`. For example, `OTHER_APPLICANTS` in `lego-friend.constants.ts` sets how many friends apply alongside the main character.
 
+## Powered by
+
+- 2 degrees
+- 15 years of software development experience
+- 10 years of React.js experience
+- 1 day of Svelte
+
+Code assisted by Claude Code.
+
 ## Developing
 
 This project uses Yarn and Node 22.23.0 (see `.nvmrc`). Switch to the right Node version and install dependencies:
