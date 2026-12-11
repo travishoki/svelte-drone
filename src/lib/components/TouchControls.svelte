@@ -6,10 +6,11 @@
 		TOUCH_BUTTON_CLASS,
 		type TouchButton
 	} from '#lib/touch-controls.constants.ts';
+	import { touchButtonDisabled } from '#lib/touch-controls.utils.ts';
 	import { fade } from 'svelte/transition';
 
 	type Props = {
-		/** Whether the drone is holding a character, which turns off the Dive button. */
+		/** Whether the drone is holding a character, which turns off Dive and turns on Drop. */
 		carrying: boolean;
 		/** Called with the matching keyboard key when a button is pressed down. */
 		onpress: (key: string) => void;
@@ -23,12 +24,12 @@
 	const FADE_DURATION = 300;
 
 	/**
-	 * Whether a button does nothing right now: Dive, while the drone holds someone (the game
-	 * ignores it then). It's faded and marked disabled for screen readers, but not actually
-	 * disabled, so a finger still on it when someone's picked up is seen letting go.
+	 * Whether a button does nothing right now (see touchButtonDisabled; the game ignores it
+	 * then). It's faded and marked disabled for screen readers, but not actually disabled, so
+	 * a finger still on it when that changes is seen letting go.
 	 */
 	function isDisabled(button: TouchButton) {
-		return carrying && button.action === 'Dive';
+		return touchButtonDisabled(button, carrying);
 	}
 
 	/**
