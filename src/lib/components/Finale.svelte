@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { fade, fly } from 'svelte/transition';
+	import { PORTFOLIO_URL } from '#lib/links.constants.ts';
 
 	type Props = {
 		/** Called when the Play again button is pressed. */
@@ -41,7 +42,7 @@
 			<p class="text-5xl text-stone-800 sm:text-7xl">Go checkout<br />Travis Hoki's Portfolio!</p>
 		</div>
 		<a
-			href="https://travishoki.com"
+			href={PORTFOLIO_URL}
 			target="_blank"
 			rel="noopener noreferrer"
 			class="pointer-events-auto rounded-full bg-green-600 px-10 py-4 text-2xl font-bold text-white shadow-lg transition-colors hover:bg-green-700 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-green-700 sm:text-3xl"

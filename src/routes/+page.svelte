@@ -47,6 +47,7 @@
 	import { arrangeCharacters } from '#lib/lego-friend.utils.ts';
 	import { CHARACTER_COUNT } from '#lib/lego-friend.constants.ts';
 	import { SHOUT_DURATION } from '#lib/message.constants.ts';
+	import { PORTFOLIO_URL } from '#lib/links.constants.ts';
 	import { groundShift, isHired } from '#lib/scene.utils.ts';
 	import { onMount, untrack } from 'svelte';
 	import { BAD_CHOICE_SAYINGS, GOOD_CHOICE_SAYINGS } from '#lib/sayings.constants.ts';
@@ -429,7 +430,7 @@
 		<!-- Link to the rest of my work, in the top right corner. It opens in a new tab, so
 		     the game stays open. -->
 		<a
-			href="https://travishoki.com"
+			href={PORTFOLIO_URL}
 			target="_blank"
 			rel="noopener noreferrer"
 			class="pointer-events-auto absolute flex h-(--ui-button-height) items-center rounded-full border border-stone-300 bg-white/90 px-[1.14em] font-medium text-stone-800 shadow-sm transition-colors hover:border-stone-400 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-800"

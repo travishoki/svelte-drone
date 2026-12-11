@@ -4,9 +4,7 @@
 		BUTTON_LABEL_CLASS,
 		ROUND_BUTTON_CLASS
 	} from '#lib/button.constants.ts';
-
-	/** Where this game's code lives. */
-	const REPO_URL = 'https://github.com/travishoki/svelte-drone';
+	import { REPO_URL } from '#lib/links.constants.ts';
 </script>
 
 <!-- A GitHub button, labeled Source Code from tablet width up, that opens this game's code
