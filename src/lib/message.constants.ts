@@ -5,3 +5,6 @@
  * padding is in `em`, so it scales with the text.
  */
 export const MESSAGE_BOX_CLASS = 'rounded-[0.35em] bg-white/80 px-[0.5em] py-[0.15em] text-center';
+
+/** Milliseconds a colored message ("Hired!", or a red or green saying) stays up after a drop. */
+export const SHOUT_DURATION = 1500;

@@ -46,6 +46,7 @@
 	import { CHARACTER_FADE_DURATION } from '#lib/lego-friend.constants.ts';
 	import { arrangeCharacters } from '#lib/lego-friend.utils.ts';
 	import { CHARACTER_COUNT } from '#lib/lego-friend.constants.ts';
+	import { SHOUT_DURATION } from '#lib/message.constants.ts';
 	import { groundShift, isHired } from '#lib/scene.utils.ts';
 	import { onMount, untrack } from 'svelte';
 	import { BAD_CHOICE_SAYINGS, GOOD_CHOICE_SAYINGS } from '#lib/sayings.constants.ts';
@@ -143,7 +144,7 @@
 	// Dropping the main character on the pedestal says "Hired!" right away, as they fall.
 	$effect.pre(() => {
 		if (scene.hires === 0) return;
-		untrack(() => say('Hired!', 'good', 2500));
+		untrack(() => say('Hired!', 'good', SHOUT_DURATION));
 	});
 
 	/**
@@ -173,7 +174,7 @@
 		if (scene.badChoices === 0) return;
 		untrack(() => {
 			lastBadSaying = pickSaying(BAD_CHOICE_SAYINGS, lastBadSaying);
-			say(lastBadSaying, 'bad', 1500);
+			say(lastBadSaying, 'bad', SHOUT_DURATION);
 		});
 	});
 
@@ -182,7 +183,7 @@
 		if (scene.goodChoices === 0) return;
 		untrack(() => {
 			lastGoodSaying = pickSaying(GOOD_CHOICE_SAYINGS, lastGoodSaying);
-			say(lastGoodSaying, 'good', 1500);
+			say(lastGoodSaying, 'good', SHOUT_DURATION);
 		});
 	});
 
