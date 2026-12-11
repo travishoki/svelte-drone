@@ -45,6 +45,7 @@
 	import { arrangeCharacters } from '#lib/lego-friend.utils.ts';
 	import { CHARACTER_COUNT } from '#lib/lego-friend.constants.ts';
 	import { PORTFOLIO_URL } from '#lib/links.constants.ts';
+	import { PILL_BUTTON_CLASS } from '#lib/button.constants.ts';
 	import { groundShift, isHired } from '#lib/scene.utils.ts';
 	import { onMount, untrack } from 'svelte';
 	import { Shouts } from '#lib/shouts.svelte.ts';
@@ -365,7 +366,7 @@
 			href={PORTFOLIO_URL}
 			target="_blank"
 			rel="noopener noreferrer"
-			class="pointer-events-auto absolute flex h-(--ui-button-height) items-center rounded-full border border-stone-300 bg-white/90 px-[1.14em] font-medium text-stone-800 shadow-sm transition-colors hover:border-stone-400 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-800"
+			class="pointer-events-auto absolute flex h-(--ui-button-height) items-center px-[1.14em] font-medium {PILL_BUTTON_CLASS}"
 			style:top={units(UI_INSET)}
 			style:right={units(UI_INSET)}
 			style:font-size={units(UI_TEXT_SIZE)}

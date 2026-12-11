@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { PILL_BUTTON_CLASS } from '#lib/button.constants.ts';
 	import { fade, fly } from 'svelte/transition';
 	import { PORTFOLIO_URL } from '#lib/links.constants.ts';
 
@@ -53,7 +54,7 @@
 		</a>
 		<button
 			type="button"
-			class="pointer-events-auto -mt-4 rounded-full border border-stone-300 bg-white/90 px-6 py-2 text-lg font-semibold text-stone-700 shadow-sm transition-colors hover:border-stone-400 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-800"
+			class="pointer-events-auto -mt-4 px-6 py-2 text-lg font-semibold {PILL_BUTTON_CLASS}"
 			onclick={onplayagain}
 			in:fly={{ y: FLY_DISTANCE, duration: APPEAR_DURATION, delay: STAGGER * 2 }}
 		>

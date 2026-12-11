@@ -1,4 +1,12 @@
 /**
+ * The look every white pill button shares: the buttons in the top left corner, the
+ * portfolio link in the top right, and Play again at the end. Add the size, spacing and
+ * font weight for each.
+ */
+export const PILL_BUTTON_CLASS =
+	'rounded-full border border-stone-300 bg-white/90 text-stone-700 shadow-sm transition-colors hover:border-stone-400 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-800';
+
+/**
  * Classes for the buttons in the top left corner of the frame (Instructions, Powered By
  * and Source Code), so they all look alike. They're one brick tall (`--ui-button-height`,
  * which the page sets from UI_BUTTON_HEIGHT), their other sizes are in `em`, and the page
@@ -7,8 +15,7 @@
  * (BUTTON_LABEL_CLASS), lined up on the left so the icons line up when the pills are
  * stretched to the same width.
  */
-export const ROUND_BUTTON_CLASS =
-	'flex h-(--ui-button-height) min-w-(--ui-button-height) items-center justify-center gap-[0.57em] rounded-full md:justify-start md:px-[1.14em] border border-stone-300 bg-white/90 font-medium text-stone-700 shadow-sm transition-colors hover:border-stone-400 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-800';
+export const ROUND_BUTTON_CLASS = `flex h-(--ui-button-height) min-w-(--ui-button-height) items-center justify-center gap-[0.57em] md:justify-start md:px-[1.14em] font-medium ${PILL_BUTTON_CLASS}`;
 
 /** Classes for a button's icon: a little bigger than its text. */
 export const BUTTON_ICON_CLASS = 'size-[1.43em] shrink-0';
