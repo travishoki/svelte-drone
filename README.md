@@ -1,36 +1,28 @@
-# sv
+# Hire Hoki!
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+A small LEGO-style game for [Travis Hoki's portfolio](https://travishoki.com), built with SvelteKit. A drone flies over a line-up of job candidates: pick the best one for the job and put them on the pedestal, and drop the rest in the trash.
 
-## Creating a project
+## How to play
 
-If you're seeing this, you've probably already done this step. Congrats!
+Fly the drone over a candidate, dive to pick them up, then drop them where they should go.
 
-```sh
-# create a new project
-npx sv create my-app
-```
+| Key              | What it does |
+| ---------------- | ------------ |
+| `A` or `←`       | Fly left     |
+| `D` or `→`       | Fly right    |
+| `S` or `↓`       | Dive         |
+| <kbd>Space</kbd> | Drop         |
 
-To recreate this project with the same configuration:
+On a phone or tablet, use the buttons along the bottom of the screen.
 
-```sh
-# recreate this project
-npx sv@1.9.0 create --template minimal --types ts --add prettier eslint vitest="usages:unit,component" tailwindcss="plugins:none" devtools="plugins:rolldown,vite,vitest" ai-tools="ide:claude-code+delivery:plugin+optInSkills:none" --install yarn svelte-drone
-```
+## How it's built
 
-## Adding features
+- [SvelteKit](https://svelte.dev/docs/kit) with Svelte 5 runes and TypeScript, built as a static site
+- [Tailwind CSS](https://tailwindcss.com) for styling
+- The drone, characters, trash can and pedestal are drawn as SVGs, sized in LEGO bricks so everything scales together
+- [Vitest](https://vitest.dev) for tests
 
-Add features to your project with `sv add`:
-
-```sh
-npx sv add
-```
-
-For example, to add Tailwind CSS:
-
-```sh
-npx sv add tailwindcss
-```
+Settings live in `src/lib/*.constants.ts`. For example, `OTHER_APPLICANTS` in `lego-friend.constants.ts` sets how many friends apply alongside the main character.
 
 ## Developing
 
@@ -59,6 +51,16 @@ yarn build
 ```
 
 You can preview the production build with `yarn preview`.
+
+## Checking
+
+```sh
+yarn check   # type check
+yarn lint    # Prettier and ESLint
+yarn test    # tests
+```
+
+The component tests run in a real browser through Playwright. Download its browsers once with `npx playwright install`.
 
 ## Deploying to Bluehost by FTP
 
