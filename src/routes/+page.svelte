@@ -399,15 +399,19 @@
 			<RepoLink />
 		</div>
 
-		<!-- Link to the rest of my work, in the top right corner. -->
+		<!-- Link to the rest of my work, in the top right corner. It opens in a new tab, so
+		     the game stays open. -->
 		<a
 			href="https://travishoki.com"
+			target="_blank"
+			rel="noopener noreferrer"
 			class="pointer-events-auto absolute flex h-[2.86em] items-center rounded-full border border-stone-300 bg-white/90 px-[1.14em] font-medium text-stone-800 shadow-sm transition-colors hover:border-stone-400 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-800"
 			style:top={units(UI_INSET)}
 			style:right={units(UI_INSET)}
 			style:font-size={units(UI_TEXT_SIZE)}
 		>
 			Travis Hoki's Portfolio <span class="ml-[0.3em]" aria-hidden="true">↗</span>
+			<span class="sr-only">(opens in a new tab)</span>
 		</a>
 	</div>
 

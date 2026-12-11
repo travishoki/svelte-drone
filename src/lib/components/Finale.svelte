@@ -33,10 +33,13 @@
 	</div>
 	<a
 		href="https://travishoki.com"
+		target="_blank"
+		rel="noopener noreferrer"
 		class="pointer-events-auto rounded-full bg-green-600 px-10 py-4 text-2xl font-bold text-white shadow-lg transition-colors hover:bg-green-700 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-green-700 sm:text-3xl"
 		in:fly={{ y: 24, duration: APPEAR_DURATION, delay: 150 }}
 	>
 		View Portfolio <span aria-hidden="true">↗</span>
+		<span class="sr-only">(opens in a new tab)</span>
 	</a>
 	<button
 		type="button"
