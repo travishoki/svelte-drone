@@ -50,7 +50,7 @@
 	import { PORTFOLIO_URL } from '#lib/links.constants.ts';
 	import { groundShift, isHired } from '#lib/scene.utils.ts';
 	import { onMount, untrack } from 'svelte';
-	import { BAD_CHOICE_SAYINGS, GOOD_CHOICE_SAYINGS } from '#lib/sayings.constants.ts';
+	import { BAD_CHOICE_SAYINGS, GOOD_CHOICE_SAYINGS, HIRED_SAYING } from '#lib/sayings.constants.ts';
 	import { pickSaying } from '#lib/sayings.utils.ts';
 	import { fade } from 'svelte/transition';
 
@@ -143,7 +143,7 @@
 	// Dropping the main character on the pedestal says "Hired!" right away, as they fall.
 	$effect.pre(() => {
 		if (scene.hires === 0) return;
-		untrack(() => say('Hired!', 'good', SHOUT_DURATION));
+		untrack(() => say(HIRED_SAYING, 'good', SHOUT_DURATION));
 	});
 
 	/**
