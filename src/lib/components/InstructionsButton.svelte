@@ -69,7 +69,8 @@
 		and drop the rest in the trash!
 	</p>
 	<!-- The controls: how to move someone, then the keys, or on touchscreens, the buttons. -->
-	<h3 class="mt-5 font-semibold text-stone-800">Controls</h3>
+	<hr class="my-5 border-stone-200" />
+	<h3 class="font-semibold text-stone-800">Controls</h3>
 	<!-- The drone, so players know what they're flying. Same drawing as on the page. -->
 	<img
 		src="/lego-drone.svg"
@@ -90,6 +91,13 @@
 		<p class="mb-4 max-w-sm text-stone-700">Use the buttons along the bottom of the screen:</p>
 		<TouchGuide />
 	</div>
+	<!-- Why the project exists. -->
+	<hr class="my-5 border-stone-200" />
+	<h3 class="font-semibold text-stone-800">About</h3>
+	<p class="mt-1 max-w-sm text-stone-700">
+		Travis Hoki made this in one day to learn Svelte and put a decade of React experience to the
+		test. You play the hiring manager, and one of these candidates is the obvious hire!
+	</p>
 	<!-- Stops the instructions opening on page load; the button still opens them. A footer
 	     under a grey line that runs the dialog's full width, past its padding. -->
 	<div class="-mx-6 mt-6 border-t border-stone-200 px-6 pt-4">

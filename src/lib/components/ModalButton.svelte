@@ -121,7 +121,9 @@
 		</p>
 	{/if}
 	{#if greeting}
-		<h2 id={titleId} class="mt-5 text-lg font-bold">{title}</h2>
+		<!-- A grey line between the greeting and the rest. -->
+		<hr class="my-5 border-stone-200" />
+		<h2 id={titleId} class="text-lg font-bold">{title}</h2>
 	{/if}
 	{@render children()}
 </dialog>
