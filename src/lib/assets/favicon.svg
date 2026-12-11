@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="282 72 116 116">
-	<!-- The main character's head (cap and face), cropped from static/lego-character.svg to a square. -->
+	<!-- The main character's head (cap and face), cropped from Minifig.svelte to a square. -->
 	<title>Hire Hoki!</title>
 	<rect x="302" y="108" width="76" height="78" rx="14" fill="#F2CD37" stroke="#C9A21C" stroke-width="1" />
 	<path d="M299 120 L309 120 L309 146 Q302 142 299 134 Z" fill="#1A1A1A" />

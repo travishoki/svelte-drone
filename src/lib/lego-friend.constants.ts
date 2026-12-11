@@ -1,12 +1,4 @@
-export type HairColor = 'black' | 'red' | 'blonde' | 'brunette';
-
-/** Colors for each hair option: the hair itself, its outline, and matching eyebrows. */
-export const HAIR_COLORS: Record<HairColor, { fill: string; stroke: string; brows: string }> = {
-	black: { fill: '#1A1A1A', stroke: '#000000', brows: '#1A1A1A' },
-	red: { fill: '#B5401F', stroke: '#7E2A13', brows: '#7E2A13' },
-	blonde: { fill: '#E8D08F', stroke: '#B89B55', brows: '#A0803F' },
-	brunette: { fill: '#5C3A21', stroke: '#3E2614', brows: '#3E2614' }
-};
+import type { HairColor } from './minifig.constants';
 
 /** Every friend who could apply alongside the main character, one per hair color. */
 export const FRIEND_HAIRS: readonly HairColor[] = ['red', 'black', 'blonde', 'brunette'];

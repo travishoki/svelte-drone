@@ -25,7 +25,7 @@ import {
 	PEDESTAL_STAND_HEIGHT,
 	TRASH_SINK
 } from './layout.constants';
-import type { HairColor } from './lego-friend.constants';
+import type { HairColor } from './minifig.constants';
 import type { Placement } from './lego-friend.utils';
 
 /** Which character: `'me'` is the main character; the friends go by their hair color. */

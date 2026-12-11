@@ -33,9 +33,8 @@
 	import CreditsButton from '#lib/components/CreditsButton.svelte';
 	import RepoLink from '#lib/components/RepoLink.svelte';
 	import TouchControls from '#lib/components/TouchControls.svelte';
-	import LegoChampion from '#lib/components/LegoChampion.svelte';
 	import LegoClaw from '#lib/components/LegoClaw.svelte';
-	import LegoFriend from '#lib/components/LegoFriend.svelte';
+	import Minifig from '#lib/components/Minifig.svelte';
 	import LegoTrash from '#lib/components/LegoTrash.svelte';
 	import Finale from '#lib/components/Finale.svelte';
 	import Instructions from '#lib/components/Instructions.svelte';
@@ -320,17 +319,7 @@
 			style:clip-path={scene.clip(character)}
 			in:fade={{ duration: CHARACTER_FADE_DURATION }}
 		>
-			{#if isHired(character)}
-				<LegoChampion class="h-full w-auto max-w-none" />
-			{:else if character.id === 'me'}
-				<img
-					src="/lego-character.svg"
-					alt="LEGO character in a maroon cap and hoodie"
-					class="h-full w-auto max-w-none"
-				/>
-			{:else}
-				<LegoFriend hair={character.id} class="h-full w-auto max-w-none" />
-			{/if}
+			<Minifig id={character.id} cheering={isHired(character)} class="h-full w-auto max-w-none" />
 			<ShirtLabel
 				applicant={character.applicant}
 				name={character.id === 'me' ? 'Hoki' : undefined}
