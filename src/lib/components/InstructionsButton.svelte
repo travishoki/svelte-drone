@@ -1,8 +1,14 @@
 <script lang="ts">
 	import KeyGuide from './KeyGuide.svelte';
+	import LegoTrash from './LegoTrash.svelte';
+	import Minifig from './Minifig.svelte';
+	import Pedestal from './Pedestal.svelte';
+	import ShirtLabel from './ShirtLabel.svelte';
 	import ModalButton from './ModalButton.svelte';
 	import TouchGuide from './TouchGuide.svelte';
 	import { BUTTON_ICON_CLASS } from '#lib/button.constants.ts';
+	import { CHARACTER_HEIGHT, TRASH_HEIGHT } from '#lib/layout.constants.ts';
+	import type { CharacterId } from '#lib/scene.svelte.ts';
 	import { HIDE_INSTRUCTIONS_KEY, INSTRUCTIONS_DIALOG_ID } from '#lib/instructions.constants.ts';
 	import {
 		instructionsHidden,
@@ -21,6 +27,15 @@
 	/** Whether "Don't show on page load" is ticked, so the instructions don't open on page load. */
 	let hidden = $state(false);
 
+	/** How tall the pictured characters are, in pixels. */
+	const PICTURE_CHARACTER_HEIGHT = 104;
+
+	/**
+	 * How tall the pictured trash can and pedestal are, in pixels: in proportion to the
+	 * characters, as in the game.
+	 */
+	const PICTURE_TARGET_HEIGHT = PICTURE_CHARACTER_HEIGHT * (TRASH_HEIGHT / CHARACTER_HEIGHT);
+
 	/** Opens the instructions as soon as the page's HTML arrives (see the end of the markup). */
 	const openOnLoad = openOnLoadScript(HIDE_INSTRUCTIONS_KEY, INSTRUCTIONS_DIALOG_ID);
 
@@ -38,6 +53,14 @@
 	An Instructions button that opens a modal: what the game is about, then the keys that
 	fly the drone and drop a character, and on touchscreens, the buttons along the bottom.
 -->
+<!-- A character as in the game, wearing its applicant label. -->
+{#snippet character(id: CharacterId, applicant: number, name?: string)}
+	<div class="relative" style:height="{PICTURE_CHARACTER_HEIGHT}px">
+		<Minifig {id} class="h-full w-auto" />
+		<ShirtLabel {applicant} {name} class="absolute inset-0 h-full w-full" />
+	</div>
+{/snippet}
+
 <ModalButton
 	bind:open
 	id={INSTRUCTIONS_DIALOG_ID}
@@ -68,6 +91,52 @@
 		Help sort out the candidates by transporting them with the drone. Put the best candidate on the pedestal,
 		and drop the rest in the trash!
 	</p>
+	<!-- Where candidates go: the main character by the pedestal, in green with a check, then
+	     a friend with the trash can, in red with a cross. The same drawings as in the game, in
+	     proportion. On narrow screens the two stack. -->
+	<div class="mt-5 flex flex-wrap justify-center gap-x-10 gap-y-5">
+		<figure class="flex flex-col items-center gap-2">
+			<div class="flex items-end gap-1">
+				{@render character('me', 1, 'Hoki')}
+				<Pedestal class="w-auto" style="height: {PICTURE_TARGET_HEIGHT}px" />
+			</div>
+			<figcaption class="flex items-center gap-1 text-sm font-semibold text-green-700">
+				<svg
+					viewBox="0 0 24 24"
+					class="size-4"
+					fill="none"
+					stroke="currentColor"
+					aria-hidden="true"
+				>
+					<path
+						d="M5 12.5l4.5 4.5L19 7"
+						stroke-width="3"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					/>
+				</svg>
+				The best candidate
+			</figcaption>
+		</figure>
+		<figure class="flex flex-col items-center gap-2">
+			<div class="flex items-end gap-1">
+				{@render character('brunette', 2)}
+				<LegoTrash class="w-auto" style="height: {PICTURE_TARGET_HEIGHT}px" />
+			</div>
+			<figcaption class="flex items-center gap-1 text-sm font-semibold text-red-700">
+				<svg
+					viewBox="0 0 24 24"
+					class="size-4"
+					fill="none"
+					stroke="currentColor"
+					aria-hidden="true"
+				>
+					<path d="M6 6l12 12M18 6L6 18" stroke-width="3" stroke-linecap="round" />
+				</svg>
+				The rest
+			</figcaption>
+		</figure>
+	</div>
 	<!-- The controls: how to move someone, then the keys, or on touchscreens, the buttons. -->
 	<hr class="my-5 border-stone-200" />
 	<h3 class="font-semibold text-stone-800">Controls</h3>

@@ -12,6 +12,14 @@
 
 	let { ...rest }: SVGAttributes<SVGSVGElement> = $props();
 
+	/**
+	 * Ids for the marble and gold gradients, unique to this pedestal, so more than one can be
+	 * on the page (the game's and the one pictured in the Instructions).
+	 */
+	const uid = $props.id();
+	const MARBLE_ID = `pedestal-marble-${uid}`;
+	const GOLD_ID = `pedestal-gold-${uid}`;
+
 	/** How much of the layout one unit of this drawing is. */
 	const UNIT = PEDESTAL_HEIGHT / TARGET_DRAWING_HEIGHT;
 
@@ -62,12 +70,12 @@
 >
 	<title>Fancy pedestal</title>
 	<defs>
-		<linearGradient id="pedestal-marble" x1="0" x2="1">
+		<linearGradient id={MARBLE_ID} x1="0" x2="1">
 			<stop offset="0" stop-color="#E4E1DA" />
 			<stop offset="0.35" stop-color="#FBFAF7" />
 			<stop offset="1" stop-color="#D3CFC6" />
 		</linearGradient>
-		<linearGradient id="pedestal-gold" x1="0" x2="0" y1="0" y2="1">
+		<linearGradient id={GOLD_ID} x1="0" x2="0" y1="0" y2="1">
 			<stop offset="0" stop-color="#F6DC7A" />
 			<stop offset="0.5" stop-color="#D4A62A" />
 			<stop offset="1" stop-color="#A97E14" />
@@ -76,7 +84,7 @@
 
 	<!-- LEGO studs along the top, each with a highlight on its left -->
 	{#each STUDS as { body, highlight }, i (i)}
-		<rect {...body} rx="3" fill="url(#pedestal-marble)" stroke="#9E998E" stroke-width="2" />
+		<rect {...body} rx="3" fill="url(#{MARBLE_ID})" stroke="#9E998E" stroke-width="2" />
 		<rect {...highlight} rx="2" fill="#FFFFFF" opacity="0.8" />
 	{/each}
 
@@ -87,7 +95,7 @@
 		width={SLAB_WIDTH}
 		height="14"
 		rx="3"
-		fill="url(#pedestal-marble)"
+		fill="url(#{MARBLE_ID})"
 		stroke="#9E998E"
 		stroke-width="3"
 	/>
@@ -96,7 +104,7 @@
 		y={SLAB_TOP + 14}
 		width={SLAB_WIDTH}
 		height="8"
-		fill="url(#pedestal-gold)"
+		fill="url(#{GOLD_ID})"
 		stroke="#8A6A12"
 		stroke-width="2"
 	/>
@@ -104,7 +112,7 @@
 	<path
 		d="M54.83 {SLAB_TOP + 22} H180.17 Q177.17 {SLAB_TOP + 34} 173.17 {SLAB_TOP +
 			34} H61.83 Q57.83 {SLAB_TOP + 34} 54.83 {SLAB_TOP + 22} Z"
-		fill="url(#pedestal-marble)"
+		fill="url(#{MARBLE_ID})"
 		stroke="#9E998E"
 		stroke-width="3"
 	/>
@@ -112,7 +120,7 @@
 	<!-- Fluted column, widening evenly toward the base -->
 	<path
 		d="M61.83 {SLAB_TOP + 34} H173.17 L195 374 H40 Z"
-		fill="url(#pedestal-marble)"
+		fill="url(#{MARBLE_ID})"
 		stroke="#9E998E"
 		stroke-width="3"
 		stroke-linejoin="round"
@@ -135,8 +143,8 @@
 		width={SIGN_SIZE}
 		height={SIGN_SIZE}
 		rx="10"
-		fill="url(#pedestal-marble)"
-		stroke="url(#pedestal-gold)"
+		fill="url(#{MARBLE_ID})"
+		stroke="url(#{GOLD_ID})"
 		stroke-width="5"
 	/>
 	<polygon
@@ -144,7 +152,7 @@
 		transform="translate({SIGN_LEFT + SIGN_SIZE / 2} {SIGN_TOP +
 			SIGN_SIZE / 2 +
 			3}) scale({STAR_RADIUS})"
-		fill="url(#pedestal-gold)"
+		fill="url(#{GOLD_ID})"
 		stroke="#8A6A12"
 		stroke-width={2 / STAR_RADIUS}
 		stroke-linejoin="round"
@@ -156,13 +164,13 @@
 		y="374"
 		width="155"
 		height="7"
-		fill="url(#pedestal-gold)"
+		fill="url(#{GOLD_ID})"
 		stroke="#8A6A12"
 		stroke-width="2"
 	/>
 	<path
 		d="M40 381 H195 Q205 381 207 396 H28 Q30 381 40 381 Z"
-		fill="url(#pedestal-marble)"
+		fill="url(#{MARBLE_ID})"
 		stroke="#9E998E"
 		stroke-width="3"
 	/>
@@ -172,9 +180,9 @@
 		width="203"
 		height="24"
 		rx="3"
-		fill="url(#pedestal-marble)"
+		fill="url(#{MARBLE_ID})"
 		stroke="#9E998E"
 		stroke-width="3"
 	/>
-	<rect x="16" y="410" width="203" height="6" fill="url(#pedestal-gold)" />
+	<rect x="16" y="410" width="203" height="6" fill="url(#{GOLD_ID})" />
 </svg>
