@@ -23,6 +23,7 @@
 		TRASH_DROP,
 		TRASH_HEIGHT,
 		TRASH_WIDTH,
+		UI_BUTTON_HEIGHT,
 		UI_GAP,
 		UI_INSET,
 		UI_TEXT_SIZE
@@ -387,6 +388,7 @@
 		class="pointer-events-none absolute top-1/2 left-1/2 -translate-1/2"
 		style:width={units(SCENE_WIDTH)}
 		style:height={units(SCENE_HEIGHT)}
+		style:--ui-button-height={units(UI_BUTTON_HEIGHT)}
 	>
 		<!-- The big text in the middle says what to do next, until there's nothing left to do.
 		     While a colored message is up, that shows in its place instead. -->
@@ -425,7 +427,7 @@
 			href="https://travishoki.com"
 			target="_blank"
 			rel="noopener noreferrer"
-			class="pointer-events-auto absolute flex h-[2.86em] items-center rounded-full border border-stone-300 bg-white/90 px-[1.14em] font-medium text-stone-800 shadow-sm transition-colors hover:border-stone-400 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-800"
+			class="pointer-events-auto absolute flex h-(--ui-button-height) items-center rounded-full border border-stone-300 bg-white/90 px-[1.14em] font-medium text-stone-800 shadow-sm transition-colors hover:border-stone-400 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-800"
 			style:top={units(UI_INSET)}
 			style:right={units(UI_INSET)}
 			style:font-size={units(UI_TEXT_SIZE)}

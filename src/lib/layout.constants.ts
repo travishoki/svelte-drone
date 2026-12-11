@@ -238,12 +238,18 @@ export const CENTER_LINE_DROP = SCENE_ABOVE - SCENE_HEIGHT / 2;
 /** How far the buttons and the portfolio link sit in from the frame's corners. */
 export const UI_INSET = 0.1;
 
+/**
+ * How tall the buttons and the portfolio link are: one LEGO brick, the same height as the
+ * ground's bricks (48px at full size).
+ */
+export const UI_BUTTON_HEIGHT = GROUND_HEIGHT;
+
 /** The space between the stacked buttons. */
 export const UI_GAP = 0.05;
 
 /**
- * The buttons' and the portfolio link's text size (14px at full size). Everything else
- * about them (height, padding, icons) is in `em`, so it scales along with it.
+ * The buttons' and the portfolio link's text size (14px at full size). Their padding and
+ * icons are in `em`, so they scale along with it.
  */
 export const UI_TEXT_SIZE = 0.0875;
 
