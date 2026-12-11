@@ -25,6 +25,7 @@
 	import { GAME_HEIGHT_CSS, UNIT_CSS, fromCenterLine, units } from '#lib/layout.utils.ts';
 	import ControlsButton from '#lib/components/ControlsButton.svelte';
 	import CreditsButton from '#lib/components/CreditsButton.svelte';
+	import RepoLink from '#lib/components/RepoLink.svelte';
 	import TouchControls from '#lib/components/TouchControls.svelte';
 	import LegoChampion from '#lib/components/LegoChampion.svelte';
 	import LegoClaw from '#lib/components/LegoClaw.svelte';
@@ -359,12 +360,14 @@
 	{/if}
 
 	<!-- Round buttons in the top left: info, which shows which keys fly the drone (until the
-	     game is over and they stop working), and a lightning bolt for what powers this page. -->
+	     game is over and they stop working), a lightning bolt for what powers this page,
+	     and a GitHub link to the code. -->
 	<div class="fixed top-4 left-4 flex gap-2">
 		{#if !scene.allPlaced}
 			<ControlsButton bind:open={controlsOpen} />
 		{/if}
 		<CreditsButton bind:open={creditsOpen} />
+		<RepoLink />
 	</div>
 
 	<!-- On touchscreens, buttons along the bottom that stand in for the keys, until the game

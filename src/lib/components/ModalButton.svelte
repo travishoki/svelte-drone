@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { ROUND_BUTTON_CLASS } from '#lib/button.constants.ts';
 
 	type Props = {
 		/** Whether the modal is showing. Bind to it to know when it's open. */
@@ -53,7 +54,7 @@
 <button
 	bind:this={button}
 	type="button"
-	class="flex size-10 items-center justify-center rounded-full border border-stone-300 bg-white/90 text-stone-700 shadow-sm transition-colors hover:border-stone-400 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-800"
+	class={ROUND_BUTTON_CLASS}
 	aria-haspopup="dialog"
 	aria-label={label}
 	onclick={() => (open = true)}
