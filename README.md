@@ -62,7 +62,7 @@ yarn lint    # Prettier and ESLint
 yarn test    # tests
 ```
 
-The component tests run in a real browser through Playwright. Download its browsers once with `npx playwright install`.
+Component tests (`*.svelte.spec.ts`) run in a real browser through Playwright. There aren't any yet; before adding one, download its browsers once with `npx playwright install`.
 
 ## Deploying to Bluehost by FTP
 
