@@ -22,11 +22,7 @@
 		TRASH_CENTER,
 		TRASH_DROP,
 		TRASH_HEIGHT,
-		TRASH_WIDTH,
-		UI_BUTTON_HEIGHT,
-		UI_GAP,
-		UI_INSET,
-		UI_TEXT_SIZE
+		TRASH_WIDTH
 	} from '#lib/layout.constants.ts';
 	import { GAME_HEIGHT_CSS, UNIT_CSS, fromCenterLine, units } from '#lib/layout.utils.ts';
 	import InstructionsButton from '#lib/components/InstructionsButton.svelte';
@@ -45,7 +41,7 @@
 	import { arrangeCharacters } from '#lib/lego-friend.utils.ts';
 	import { CHARACTER_COUNT } from '#lib/lego-friend.constants.ts';
 	import { PORTFOLIO_URL } from '#lib/links.constants.ts';
-	import { PILL_BUTTON_CLASS } from '#lib/button.constants.ts';
+	import { PILL_BUTTON_CLASS, UI_BUTTON_SIZE_CLASS } from '#lib/button.constants.ts';
 	import { groundShift, isHired } from '#lib/scene.utils.ts';
 	import { onMount, untrack } from 'svelte';
 	import { Shouts } from '#lib/shouts.svelte.ts';
@@ -318,15 +314,14 @@
 	/>
 
 	<!--
-		The UI, inside a box the size of the frame and centered like it, so it stays with the
-		game on any screen. It's sized in units, so it scales with the game too. Only the
-		buttons and the link take clicks.
+		The big text in the middle, inside a box the size of the frame and centered like it, so
+		it stays with the game on any screen. It's sized in units, so it scales with the game
+		too, and doesn't take clicks.
 	-->
 	<div
 		class="pointer-events-none absolute top-1/2 left-1/2 -translate-1/2"
 		style:width={units(SCENE_WIDTH)}
 		style:height={units(SCENE_HEIGHT)}
-		style:--ui-button-height={units(UI_BUTTON_HEIGHT)}
 	>
 		<!-- The big text in the middle says what to do next, until there's nothing left to do.
 		     While a colored message is up, that shows in its place instead. -->
@@ -347,37 +342,29 @@
 				flying={drone.holdingKey}
 			/>
 		{/if}
-
-		<!-- Buttons stacked down the top left, always there: Instructions, which explains the
-		     game and its keys, Powered By, and Source Code, a link to the code on GitHub. They
-		     all stretch to the widest one's width. -->
-		<div
-			class="pointer-events-auto absolute flex flex-col"
-			style:top={units(UI_INSET)}
-			style:left={units(UI_INSET)}
-			style:gap={units(UI_GAP)}
-			style:font-size={units(UI_TEXT_SIZE)}
-		>
-			<InstructionsButton bind:open={instructionsOpen} />
-			<CreditsButton bind:open={creditsOpen} />
-			<RepoLink />
-		</div>
-
-		<!-- Link to the rest of my work, in the top right corner. It opens in a new tab, so
-		     the game stays open. -->
-		<a
-			href={PORTFOLIO_URL}
-			target="_blank"
-			rel="noopener noreferrer"
-			class="pointer-events-auto absolute flex h-(--ui-button-height) items-center px-[1.14em] font-medium {PILL_BUTTON_CLASS}"
-			style:top={units(UI_INSET)}
-			style:right={units(UI_INSET)}
-			style:font-size={units(UI_TEXT_SIZE)}
-		>
-			Travis Hoki's Portfolio <span class="ml-[0.3em]" aria-hidden="true">↗</span>
-			<span class="sr-only">(opens in a new tab)</span>
-		</a>
 	</div>
+
+	<!-- Buttons stacked down the screen's top left corner, always there: Instructions, which
+	     explains the game and its keys, Powered By, and Source Code, a link to the code on
+	     GitHub. They're pinned to the screen at a fixed size, not to the game, and all
+	     stretch to the widest one's width. -->
+	<div class="fixed top-4 left-4 flex flex-col gap-2">
+		<InstructionsButton bind:open={instructionsOpen} />
+		<CreditsButton bind:open={creditsOpen} />
+		<RepoLink />
+	</div>
+
+	<!-- Link to the rest of my work, pinned to the screen's top right corner. It opens in a
+	     new tab, so the game stays open. -->
+	<a
+		href={PORTFOLIO_URL}
+		target="_blank"
+		rel="noopener noreferrer"
+		class="fixed top-4 right-4 flex items-center px-[1.14em] font-medium {UI_BUTTON_SIZE_CLASS} {PILL_BUTTON_CLASS}"
+	>
+		Travis Hoki's Portfolio <span class="ml-[0.3em]" aria-hidden="true">↗</span>
+		<span class="sr-only">(opens in a new tab)</span>
+	</a>
 
 	<!-- On touchscreens, buttons along the bottom that stand in for the keys, until the game
 	     is over. -->

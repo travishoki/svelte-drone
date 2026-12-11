@@ -248,28 +248,10 @@ export const SCENE_ABOVE = SCENE_HEIGHT - SCENE_BELOW;
 export const CENTER_LINE_DROP = SCENE_ABOVE - SCENE_HEIGHT / 2;
 
 /*
- * The UI inside the frame (the buttons, the portfolio link and the big text in the middle),
- * sized in units too, so it scales with the game. At the 1280px-wide frame a unit is
- * 160px, so 0.1 is 16px.
+ * The big text in the middle of the frame, sized in units too, so it scales with the game.
+ * At the 1280px-wide frame a unit is 160px. (The buttons and the portfolio link are pinned
+ * to the screen's corners at a fixed size instead; see button.constants.ts.)
  */
-
-/** How far the buttons and the portfolio link sit in from the frame's corners. */
-export const UI_INSET = 0.1;
-
-/**
- * How tall the buttons and the portfolio link are: one LEGO brick, the same height as the
- * ground's bricks (48px at full size).
- */
-export const UI_BUTTON_HEIGHT = GROUND_HEIGHT;
-
-/** The space between the stacked buttons. */
-export const UI_GAP = 0.05;
-
-/**
- * The buttons' and the portfolio link's text size (14px at full size). Their padding and
- * icons are in `em`, so they scale along with it.
- */
-export const UI_TEXT_SIZE = 0.0875;
 
 /**
  * How big the key labels are in the key guide shown in the middle of the frame while the
