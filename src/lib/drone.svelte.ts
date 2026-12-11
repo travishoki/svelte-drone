@@ -7,6 +7,7 @@ import {
 	TILT_RATE
 } from './drone.constants';
 import { actionForKey, approach, canMove, clamp, easeInOut } from './drone.utils';
+import { TARGET_REACH } from './layout.constants';
 import { sceneUnit } from './layout.utils';
 
 /** What a key does to the drone. */
@@ -42,11 +43,15 @@ export class Drone {
 	/** Sideways keys being held, oldest first, so the most recent one wins. */
 	#heldSideways: { key: string; direction: Direction }[] = [];
 
-	/** Farthest the drone can go from the center without leaving the container. */
-	maxX = $derived(Math.max(0, (this.containerWidth - this.width) / 2));
-
 	/** How many pixels one unit of the layout is (see layout.constants.ts), set by the container's width. */
 	unit = $derived(sceneUnit(this.containerWidth));
+
+	/**
+	 * Farthest the drone can go from the center: as far as it can without leaving the
+	 * container, but always far enough to reach the middle of the trash can and of the
+	 * pedestal (TARGET_REACH), even if part of the drone goes off the edge to get there.
+	 */
+	maxX = $derived(Math.max(0, (this.containerWidth - this.width) / 2, TARGET_REACH * this.unit));
 
 	/** How far down a dive goes, in pixels. */
 	maxY = $derived(Math.max(0, this.unit * DIVE_DEPTH));

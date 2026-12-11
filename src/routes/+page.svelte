@@ -76,8 +76,9 @@
 	 * would briefly see one order, then watch the characters swap places.
 	 */
 	/**
-	 * CSS `left` for the middle of the trash can and of the pedestal, a brick out from either
-	 * end of the line-up (trashX and pedestalX in scene.utils.ts match these for the game).
+	 * CSS `left` for the middle of the trash can and of the pedestal, on the bricks just past
+	 * either end of the line-up (trashX and pedestalX in scene.utils.ts match these for the
+	 * game).
 	 */
 	const TRASH_LEFT = `calc(50% - ${units(TRASH_CENTER)})`;
 	const PEDESTAL_LEFT = `calc(50% + ${units(PEDESTAL_CENTER)})`;

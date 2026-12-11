@@ -41,7 +41,8 @@ export function groundShift(characterCount: number) {
 
 /**
  * Where the middle of the trash can is, in pixels from the center of the screen (it's on
- * the left, so negative): ending a brick before the first character's.
+ * the left, so negative): on the brick past the first character's, the left edge of its bottom
+ * on that brick's left seam. A character thrown away drops in here.
  */
 export function trashX(unit: number) {
 	return -TRASH_CENTER * unit;
@@ -59,8 +60,9 @@ export function fall(height: number, speed: number, gravity: number, seconds: nu
 }
 
 /**
- * Where the middle of the pedestal is, in pixels from the center of the screen (it's on the
- * right, so positive): starting a brick after the last character's.
+ * Where a hired character stands on the pedestal, in pixels from the center of the screen
+ * (it's on the right, so positive): the middle of its top, on the brick past the last character's,
+ * with the right edge of the pedestal's base on that brick's right seam.
  */
 export function pedestalX(unit: number) {
 	return PEDESTAL_CENTER * unit;
@@ -76,7 +78,7 @@ export function isOverTrash(x: number, unit: number) {
 
 /**
  * Whether sideways position `x` (pixels from the center) is over the pedestal, which
- * counts from edge to edge of its top.
+ * counts from edge to edge of its drawing, base included.
  */
 export function isOverPedestal(x: number, unit: number) {
 	return Math.abs(x - pedestalX(unit)) <= (PEDESTAL_WIDTH * unit) / 2;

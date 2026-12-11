@@ -20,13 +20,21 @@ import {
 	FRIEND_SPACING,
 	GROUND_BRICK_WIDTH,
 	GROUND_STUD_SPACING,
-	LINE_UP_GAP_STUDS,
-	PEDESTAL_STUDS,
+	PEDESTAL_BASE_STUDS,
 	PEDESTAL_WIDTH,
-	TRASH_LID_STUDS,
+	TRASH_BOTTOM_STUDS,
 	TRASH_WIDTH
 } from './layout.constants';
 import { CHARACTER_COUNT } from './lego-friend.constants';
+
+/** The outer seam of the brick just past the last character's, from the middle. */
+const OUTER_SEAM = ((CHARACTER_COUNT - 1) / 2) * FRIEND_SPACING + GROUND_BRICK_WIDTH * 1.5;
+
+/** How far `x` is from the nearest of the ground's stud lines (seams included), in studs. */
+function offStudGrid(x: number) {
+	const studs = (x / GROUND_BRICK_WIDTH - groundShift(CHARACTER_COUNT) + 0.5) * 4;
+	return Math.abs(studs - Math.round(studs));
+}
 
 const LINE_UP = [
 	{ id: 'a', x: -1 },
@@ -59,12 +67,10 @@ describe('characterUnder', () => {
 });
 
 describe('trashX', () => {
-	it('mirrors the pedestal across the middle of the screen', () => {
-		const lidLeft = trashX(1) - (TRASH_LID_STUDS * GROUND_STUD_SPACING) / 2;
-		const lidRight = trashX(1) + (TRASH_LID_STUDS * GROUND_STUD_SPACING) / 2;
-		const topLeft = pedestalX(1) - (PEDESTAL_STUDS * GROUND_STUD_SPACING) / 2;
-		expect(lidRight).toBeCloseTo(-topLeft);
-		expect(lidLeft).toBeLessThan(lidRight);
+	it("puts the left edge of the can's bottom on the left seam of the brick past the first character's", () => {
+		const bottomLeft = trashX(1) - (TRASH_BOTTOM_STUDS * GROUND_STUD_SPACING) / 2;
+		expect(bottomLeft).toBeCloseTo(-OUTER_SEAM);
+		expect(offStudGrid(bottomLeft)).toBeCloseTo(0);
 	});
 
 	it('scales with the screen', () => {
@@ -196,20 +202,10 @@ describe('clipBelowGround', () => {
 });
 
 describe('pedestalX', () => {
-	it("leaves a 2-stud gap between the last character's brick and the pedestal", () => {
-		const lastCharacter = ((CHARACTER_COUNT - 1) / 2) * FRIEND_SPACING;
-		const lastBrickEnd = lastCharacter + GROUND_BRICK_WIDTH / 2;
-		const topLeft = pedestalX(1) - (PEDESTAL_STUDS * GROUND_STUD_SPACING) / 2;
-		expect(topLeft - lastBrickEnd).toBeCloseTo(LINE_UP_GAP_STUDS * GROUND_STUD_SPACING);
-		expect(LINE_UP_GAP_STUDS).toBe(2);
-	});
-
-	it("starts a whole number of studs from a seam, so its studs line up with the ground's", () => {
-		const topLeft = pedestalX(1) - (PEDESTAL_STUDS * GROUND_STUD_SPACING) / 2;
-		// Seams are a whole number of bricks from the middle, moved by groundShift.
-		const bricks = topLeft / GROUND_BRICK_WIDTH - groundShift(CHARACTER_COUNT) + 0.5;
-		const studs = (bricks * GROUND_BRICK_WIDTH) / GROUND_STUD_SPACING;
-		expect(studs - Math.round(studs)).toBeCloseTo(0);
+	it("puts the right edge of the pedestal's base on the right seam of the brick past the last character's", () => {
+		const baseRight = pedestalX(1) + (PEDESTAL_BASE_STUDS * GROUND_STUD_SPACING) / 2;
+		expect(baseRight).toBeCloseTo(OUTER_SEAM);
+		expect(offStudGrid(baseRight)).toBeCloseTo(0);
 	});
 
 	it('scales with the screen', () => {

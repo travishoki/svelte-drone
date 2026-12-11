@@ -7,6 +7,7 @@ import {
 	SIDEWAYS_SPEED
 } from './drone.constants';
 import { Drone } from './drone.svelte';
+import { TARGET_REACH } from './layout.constants';
 import { sceneUnit } from './layout.utils';
 
 const CONTAINER_WIDTH = 500;
@@ -14,8 +15,14 @@ const DRONE_WIDTH = 100;
 
 /** How far a full dive goes in the default container. */
 const BOTTOM = sceneUnit(CONTAINER_WIDTH) * DIVE_DEPTH;
-/** How far the drone can go sideways in the default container. */
-const SIDE_LIMIT = (CONTAINER_WIDTH - DRONE_WIDTH) / 2;
+/**
+ * How far the drone can go sideways in the default container: to the edge, or to the
+ * middle of the farther of the trash can and pedestal if that's farther.
+ */
+const SIDE_LIMIT = Math.max(
+	(CONTAINER_WIDTH - DRONE_WIDTH) / 2,
+	TARGET_REACH * sceneUnit(CONTAINER_WIDTH)
+);
 /** Length of one animation frame at 60 frames per second. */
 const FRAME = 1 / 60;
 
@@ -91,11 +98,18 @@ describe('Drone sideways movement', () => {
 		expect(drone.x).toBe(-SIDE_LIMIT);
 	});
 
-	it('cannot move when the container is narrower than the drone', () => {
-		const drone = makeDrone(DRONE_WIDTH - 20);
+	it('stays fully inside a container with room to spare', () => {
+		const drone = makeDrone(2000, 100);
 		drone.keyDown('d');
-		drone.update(0.1);
-		expect(drone.x).toBe(0);
+		run(drone, 5);
+		expect(drone.x).toBe(950);
+	});
+
+	it('can always reach the middle of the trash can and pedestal, even if the drone hangs off the edge', () => {
+		const drone = makeDrone(CONTAINER_WIDTH, CONTAINER_WIDTH);
+		drone.keyDown('d');
+		run(drone, 2);
+		expect(drone.x).toBeCloseTo(TARGET_REACH * sceneUnit(CONTAINER_WIDTH));
 	});
 
 	it('stops after releaseAll', () => {

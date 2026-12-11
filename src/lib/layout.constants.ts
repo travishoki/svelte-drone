@@ -46,8 +46,12 @@ export const CHARACTER_GAP = CHARACTER_HEIGHT / 2;
  */
 export const CHARACTER_DROP = CHARACTER_HEIGHT * (4 / 342);
 
-/** Width of the drone. Keeps the drone the same size next to the characters as before (224px to 240px). */
-export const DRONE_WIDTH = CHARACTER_HEIGHT * (224 / 240);
+/**
+ * Width of the drone, at the same LEGO scale as the ground: its red body is drawn as a 1x4
+ * brick (140 units of the drawing's 476 wide), so this makes that brick exactly one ground
+ * brick, with studs matching the ground's.
+ */
+export const DRONE_WIDTH = GROUND_BRICK_WIDTH * (476 / 140);
 
 /**
  * Distance between the centers of neighboring characters: one of the ground's 1x4 bricks,
@@ -87,61 +91,68 @@ export const TRASH_DROP = TRASH_HEIGHT * (8 / 428);
 export const TRASH_SINK = CHARACTER_HEIGHT - TRASH_HEIGHT * (1 - TRASH_RIM_DEPTH) + TRASH_DROP;
 
 /**
- * How many studs of empty ground are between the line-up and the trash can on the left,
- * and between the line-up and the pedestal on the right, counted from the end of the
- * outermost character's brick.
+ * How far from the middle of the screen the outer seam is of the brick just past each end
+ * of the line-up. The characters stand one to a brick centered on the middle, so the last
+ * one's brick ends CHARACTER_COUNT / 2 bricks out, and the next brick ends one more out.
+ * The bottom of the trash can lines up with this seam on the left, and the bottom of the
+ * pedestal with it on the right.
  */
-export const LINE_UP_GAP_STUDS = 2;
+export const TARGET_SEAM = (CHARACTER_COUNT / 2 + 1) * GROUND_BRICK_WIDTH;
+
+/** How many studs wide the bottom of the trash can is: it narrows evenly from its lid. */
+export const TRASH_BOTTOM_STUDS = 2;
 
 /**
- * How far the trash can and pedestal start from the middle of the screen: past the
- * characters, who stand one to a brick centered on the middle (so the last one's brick ends
- * CHARACTER_COUNT / 2 bricks out), and the gap. That's always a whole number of studs from
- * a seam, so their studs line up with the ground's.
+ * How far the middle of the trash can is left of the middle of the screen: the left edge
+ * of its bottom is on TARGET_SEAM, and the can is centered over its bottom.
  */
-export const LINE_UP_EDGE =
-	(CHARACTER_COUNT / 2) * GROUND_BRICK_WIDTH + LINE_UP_GAP_STUDS * GROUND_STUD_SPACING;
-
-/** How far the middle of the trash can is left of the middle of the screen: its lid ends at LINE_UP_EDGE. */
-export const TRASH_CENTER = LINE_UP_EDGE + (TRASH_LID_STUDS / 2) * GROUND_STUD_SPACING;
-
-/** How many studs wide the pedestal's top slab is. */
-export const PEDESTAL_STUDS = 6;
+export const TRASH_CENTER = TARGET_SEAM - (TRASH_BOTTOM_STUDS / 2) * GROUND_STUD_SPACING;
 
 /**
- * Size of the fancy pedestal, set so its top slab is exactly PEDESTAL_STUDS studs wide (the
- * slab is 192 units of the drawing's 200 wide), and half as high as it is wide.
+ * How many studs wide the pedestal's top slab is: the same as a character's feet, so the
+ * hired character stands squarely on it. The pedestal widens evenly below to its base.
  */
-export const PEDESTAL_WIDTH = PEDESTAL_STUDS * GROUND_STUD_SPACING * (200 / 192);
-export const PEDESTAL_HEIGHT = PEDESTAL_WIDTH / 2;
+export const PEDESTAL_STUDS = 2;
 
 /**
- * How far the pedestal is lowered so it sits snug on the ground's bricks: its drawing has
- * a little empty space under it (2 units of its 100), which would otherwise leave it
- * hovering.
+ * Size of the fancy pedestal: the same as the trash can. Its drawing uses the can's frame
+ * (235 by 428), with its top slab level with the can's lid and its base where the can's
+ * bottom is.
  */
-export const PEDESTAL_DROP = PEDESTAL_HEIGHT * (2 / 100);
+export const PEDESTAL_WIDTH = TRASH_WIDTH;
+export const PEDESTAL_HEIGHT = TRASH_HEIGHT;
+
+/** How far the pedestal is lowered so it sits snug on the ground's bricks, like the trash can. */
+export const PEDESTAL_DROP = TRASH_DROP;
 
 /**
  * How high the pedestal's top surface is above the ground, where a hired character stands.
- * The drawing's top starts 2 units down and its bottom ends 2 units up, of its 100.
+ * The drawing's top slab starts 82 units down and its base ends at 420, of its 428.
  */
-export const PEDESTAL_STAND_HEIGHT = PEDESTAL_HEIGHT * (96 / 100);
+export const PEDESTAL_STAND_HEIGHT = PEDESTAL_HEIGHT * ((420 - 82) / 428);
 
-/** How far the middle of the pedestal is right of the middle of the screen: its top starts at LINE_UP_EDGE. */
-export const PEDESTAL_CENTER = LINE_UP_EDGE + (PEDESTAL_STUDS / 2) * GROUND_STUD_SPACING;
+/** How many studs wide the pedestal's base is: the same as the trash can's lid. */
+export const PEDESTAL_BASE_STUDS = TRASH_LID_STUDS;
+
+/**
+ * How far the middle of the pedestal is right of the middle of the screen, where a hired
+ * character stands: the right edge of its base is on TARGET_SEAM, and its top is centered
+ * over its base.
+ */
+export const PEDESTAL_CENTER = TARGET_SEAM - (PEDESTAL_BASE_STUDS / 2) * GROUND_STUD_SPACING;
+
+/** How far from the middle the drone has to be able to go: to the farther of the trash can's and pedestal's middles. */
+export const TARGET_REACH = Math.max(TRASH_CENTER, PEDESTAL_CENTER);
 
 /** Widest the scene gets, in pixels: on wider screens it stops growing and stays centered. */
 export const SCENE_MAX_WIDTH = 1280;
 
 /**
- * How many units wide the scene is: out to the pedestal's far edge (the wider of the two
- * ends), doubled so the scene stays centered.
+ * How many ground bricks wide the scene is. With four characters the line-up and the bricks
+ * the trash can and pedestal stand on take 6 bricks; 8 leaves a brick of ground showing
+ * past them at each end.
  */
-export const SCENE_WIDTH = 2 * (LINE_UP_EDGE + PEDESTAL_STUDS * GROUND_STUD_SPACING);
+export const SCENE_BRICKS = 8;
 
-/**
- * How many ground bricks wide the scene is: the line-up of characters (a brick each), the
- * 2-stud gaps and the pedestal at each end. With four characters it's 8.
- */
-export const SCENE_BRICKS = SCENE_WIDTH / GROUND_BRICK_WIDTH;
+/** How many units wide the scene is. */
+export const SCENE_WIDTH = SCENE_BRICKS * GROUND_BRICK_WIDTH;

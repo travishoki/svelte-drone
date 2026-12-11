@@ -25,8 +25,9 @@
 </script>
 
 <!--
-	A LEGO trash can with a lid on a hinge at the left. The size you give it is the can
-	itself; when open, the lid sticks up above it (and a little to the left), outside that
+	A LEGO trash can with a lid on a hinge at the left. It narrows evenly from the 3-stud lid
+	to 2 studs at the bottom.
+	The size you give it is the can itself; when open, the lid sticks up above it (and a little to the left), outside that
 	box. Extra attributes (class, style) go on the <svg>.
 -->
 <svg
@@ -37,9 +38,9 @@
 	{...rest}
 >
 	<title>LEGO trash can</title>
-	<!-- Body, narrowing toward the bottom -->
+	<!-- Body, narrowing evenly on both sides to two studs at the bottom -->
 	<path
-		d="M20 98 H215 L200 420 H35 Z"
+		d="M20 98 H215 L181 412 H54 Z"
 		fill="#5A5E63"
 		stroke="#3E4247"
 		stroke-width="3"
@@ -79,17 +80,17 @@
 	<circle cx="18" cy="97" r="6" fill="#4A4E53" stroke="#3E4247" stroke-width="2" />
 	<!-- Ridges -->
 	<g stroke="#4A4E53" stroke-width="8" stroke-linecap="round">
-		<line x1="62" y1="122" x2="68" y2="396" />
+		<line x1="68" y1="122" x2="86" y2="396" />
 		<line x1="117.5" y1="122" x2="117.5" y2="396" />
-		<line x1="173" y1="122" x2="167" y2="396" />
+		<line x1="167" y1="122" x2="149" y2="396" />
 	</g>
 	<!-- Shine down the left side -->
-	<path d="M34 114 L44 114 L54 410 L46 410 Z" fill="#7A7F84" />
-	<!-- Rim along the bottom -->
+	<path d="M33 114 L43 114 L64 408 L57 408 Z" fill="#7A7F84" />
+	<!-- Rim along the bottom, two studs wide, centered under the lid -->
 	<rect
-		x="30"
+		x="49.83"
 		y="408"
-		width="175"
+		width="135.33"
 		height="16"
 		rx="4"
 		fill="#4A4E53"
