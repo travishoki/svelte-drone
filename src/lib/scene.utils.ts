@@ -12,7 +12,8 @@ import {
 	TRASH_SINK,
 	PEDESTAL_WIDTH,
 	TRASH_CENTER,
-	TRASH_WIDTH
+	TRASH_WIDTH,
+	TARGET_DRAWING_CENTER
 } from './layout.constants';
 import type { Placement } from './lego-friend.utils';
 import type { Character, CharacterId, Target } from './scene.svelte';
@@ -158,7 +159,7 @@ export function trashClip(height: number, offset: number, unit: number) {
 	const boxTop = CHARACTER_GAP + CHARACTER_DROP + TRASH_SINK - height / unit;
 	// The top of the can's drawing on that same line (see TRASH_TOP in +page.svelte).
 	const canTop = CHARACTER_GAP + CHARACTER_HEIGHT - TRASH_HEIGHT + TRASH_DROP;
-	const toX = (x: number) => ((x - 235 / 2) * TARGET_DRAWING_UNIT - boxLeft) * unit;
+	const toX = (x: number) => ((x - TARGET_DRAWING_CENTER) * TARGET_DRAWING_UNIT - boxLeft) * unit;
 	const toY = (y: number) => (canTop + y * TARGET_DRAWING_UNIT - boxTop) * unit;
 	// The body's sides, from its top edge down to the bottom of the drawing (420, where it
 	// stands on the ground), so nothing shows below the can either.

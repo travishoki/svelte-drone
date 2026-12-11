@@ -1,6 +1,14 @@
 <script lang="ts">
 	import type { SVGAttributes } from 'svelte/elements';
-	import { TARGET_TOP, TRASH_BODY, TRASH_HEIGHT, TRASH_LID_STUDS } from '#lib/layout.constants.ts';
+	import {
+		TARGET_DRAWING_CENTER,
+		TARGET_DRAWING_HEIGHT,
+		TARGET_DRAWING_WIDTH,
+		TARGET_TOP,
+		TRASH_BODY,
+		TRASH_HEIGHT,
+		TRASH_LID_STUDS
+	} from '#lib/layout.constants.ts';
 	import { studCenters, studRects, studSize } from '#lib/stud.utils.ts';
 
 	type Props = SVGAttributes<SVGSVGElement> & {
@@ -10,8 +18,8 @@
 
 	let { open = false, ...rest }: Props = $props();
 
-	/** How much of the screen's height one unit of this drawing is (it's 428 units tall). */
-	const UNIT = TRASH_HEIGHT / 428;
+	/** How much of the screen's height one unit of this drawing is. */
+	const UNIT = TRASH_HEIGHT / TARGET_DRAWING_HEIGHT;
 
 	/**
 	 * Where the lid's top and left edges are, in the drawing. The lid's top is set so the can
@@ -32,7 +40,7 @@
 	 * to fill most of the tile.
 	 */
 	const SIGN_SIZE = 84;
-	const SIGN_LEFT = 235 / 2 - SIGN_SIZE / 2;
+	const SIGN_LEFT = TARGET_DRAWING_CENTER - SIGN_SIZE / 2;
 	const SIGN_TOP = (TRASH_BODY.topY + 408) / 2 - SIGN_SIZE / 2;
 	const SYMBOL_SCALE = 2.8;
 	const SYMBOL_INSET = (SIGN_SIZE - 24 * SYMBOL_SCALE) / 2;
@@ -46,7 +54,7 @@
 -->
 <svg
 	xmlns="http://www.w3.org/2000/svg"
-	viewBox="0 0 235 428"
+	viewBox="0 0 {TARGET_DRAWING_WIDTH} {TARGET_DRAWING_HEIGHT}"
 	overflow="visible"
 	role="img"
 	{...rest}

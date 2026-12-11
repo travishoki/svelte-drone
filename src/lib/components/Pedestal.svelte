@@ -1,24 +1,31 @@
 <script lang="ts">
 	import type { SVGAttributes } from 'svelte/elements';
-	import { PEDESTAL_HEIGHT, PEDESTAL_STUDS, TARGET_TOP } from '#lib/layout.constants.ts';
+	import {
+		PEDESTAL_HEIGHT,
+		PEDESTAL_STUDS,
+		TARGET_DRAWING_CENTER,
+		TARGET_DRAWING_HEIGHT,
+		TARGET_DRAWING_WIDTH,
+		TARGET_TOP
+	} from '#lib/layout.constants.ts';
 	import { studCenters, studRects, studSize } from '#lib/stud.utils.ts';
 
 	let { ...rest }: SVGAttributes<SVGSVGElement> = $props();
 
-	/** How much of the layout one unit of this drawing is (it's 428 units tall). */
-	const UNIT = PEDESTAL_HEIGHT / 428;
+	/** How much of the layout one unit of this drawing is. */
+	const UNIT = PEDESTAL_HEIGHT / TARGET_DRAWING_HEIGHT;
 
 	/** The LEGO studs' size and spacing, the same as the ground's, in the drawing's units. */
 	const STUD_SIZE = studSize(UNIT);
 
 	/**
-	 * The top slab: PEDESTAL_STUDS studs wide, centered over the base (the drawing is 235
-	 * wide), with its top level with the trash can's lid, so the pedestal is as tall as a
+	 * The top slab: PEDESTAL_STUDS studs wide, centered over the base (on the drawing's
+	 * TARGET_DRAWING_CENTER), with its top level with the trash can's lid, so the pedestal is as tall as a
 	 * character. Everything down to the top of the column hangs off it.
 	 */
 	const SLAB_TOP = TARGET_TOP;
 	const SLAB_WIDTH = PEDESTAL_STUDS * STUD_SIZE.spacing;
-	const SLAB_LEFT = 235 / 2 - SLAB_WIDTH / 2;
+	const SLAB_LEFT = TARGET_DRAWING_CENTER - SLAB_WIDTH / 2;
 
 	/** The studs along the top slab. */
 	const STUDS = studCenters(SLAB_LEFT, PEDESTAL_STUDS, STUD_SIZE.spacing).map((x) =>
@@ -30,7 +37,7 @@
 	 * across the column and halfway down it. It's the same size as the trash can's sign.
 	 */
 	const SIGN_SIZE = 84;
-	const SIGN_LEFT = 235 / 2 - SIGN_SIZE / 2;
+	const SIGN_LEFT = TARGET_DRAWING_CENTER - SIGN_SIZE / 2;
 	const SIGN_TOP = (SLAB_TOP + 34 + 374) / 2 - SIGN_SIZE / 2;
 
 	/** A five-pointed star with a radius of 1, pointing up; scaled to fit the sign. */
@@ -43,12 +50,12 @@
 	A fancy display pedestal: white marble with gold trim, a fluted column that widens evenly
 	from a two-stud top slab, centered over it, down to a three-stud base, and LEGO studs on
 	top, just right for one character's feet. It's drawn on the same frame as the trash can
-	(235 by 428), with its top slab level with the can's lid and its base where the can's
+	(TARGET_DRAWING_WIDTH by TARGET_DRAWING_HEIGHT), with its top slab level with the can's lid and its base where the can's
 	bottom is, so the two are the same size. Extra attributes (class, style) go on the <svg>.
 -->
 <svg
 	xmlns="http://www.w3.org/2000/svg"
-	viewBox="0 0 235 428"
+	viewBox="0 0 {TARGET_DRAWING_WIDTH} {TARGET_DRAWING_HEIGHT}"
 	overflow="visible"
 	role="img"
 	{...rest}
