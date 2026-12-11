@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
 	CENTER_LINE_DROP,
+	DRONE_GAP,
+	DRONE_REACH,
 	GROUND_BRICK_WIDTH,
 	SCENE_ABOVE,
 	SCENE_BELOW,
@@ -67,12 +69,17 @@ describe('sceneUnit', () => {
 });
 
 describe('SCENE_HEIGHT', () => {
-	it('runs from the top of the drone down to the bottom of the ground', () => {
+	it('runs from above the drone down to the bottom of the ground', () => {
 		expect(SCENE_HEIGHT).toBeCloseTo(SCENE_ABOVE + SCENE_BELOW);
 	});
 
-	it('is about 4.8 bricks, 3/5 as tall as it is wide', () => {
-		expect(SCENE_HEIGHT / GROUND_BRICK_WIDTH).toBeCloseTo(4.8, 1);
+	it('is 5 bricks, 5/8 as tall as it is wide', () => {
+		expect(SCENE_HEIGHT / GROUND_BRICK_WIDTH).toBe(5);
+		expect(SCENE_WIDTH / SCENE_HEIGHT).toBe(1.6);
+	});
+
+	it('has room above the drone, with its propellers inside the frame', () => {
+		expect(SCENE_ABOVE).toBeGreaterThan(DRONE_GAP + DRONE_REACH);
 	});
 });
 

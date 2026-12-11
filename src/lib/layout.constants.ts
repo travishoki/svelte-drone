@@ -207,17 +207,45 @@ export const SCENE_WIDTH = SCENE_BRICKS * GROUND_BRICK_WIDTH;
  */
 export const DRONE_REACH = DRONE_WIDTH * ((320 - 172.5625) / DRONE_DRAWING_WIDTH);
 
-/** How far the scene reaches above the center line: the drone, from its propellers down. */
-export const SCENE_ABOVE = DRONE_GAP + DRONE_REACH;
+/** How many ground bricks tall the scene is, so the frame is 8 by 5 bricks: 8:5, or 16:10. */
+export const SCENE_BRICKS_HIGH = 5;
+
+/** How many units tall the scene's frame is. */
+export const SCENE_HEIGHT = SCENE_BRICKS_HIGH * GROUND_BRICK_WIDTH;
 
 /** How far the scene reaches below the center line: the characters and the ground. */
 export const SCENE_BELOW = CHARACTER_GAP + CHARACTER_HEIGHT + GROUND_HEIGHT;
 
-/** How many units tall the scene's frame is, from the drone's propellers down to the ground's bottom. */
-export const SCENE_HEIGHT = SCENE_ABOVE + SCENE_BELOW;
+/**
+ * How far the scene reaches above the center line: the rest of the frame. That's the drone
+ * from its propellers down (DRONE_GAP + DRONE_REACH), plus some room above the propellers
+ * for the UI along the top.
+ */
+export const SCENE_ABOVE = SCENE_HEIGHT - SCENE_BELOW;
 
 /**
  * How far below the middle of the screen the center line is, so the frame is centered
  * (negative if it's above the middle).
  */
 export const CENTER_LINE_DROP = SCENE_ABOVE - SCENE_HEIGHT / 2;
+
+/*
+ * The UI inside the frame (the buttons, the portfolio link and the big text in the middle),
+ * sized in units too, so it scales with the game. At the 1280px-wide frame a unit is
+ * 160px, so 0.1 is 16px.
+ */
+
+/** How far the buttons and the portfolio link sit in from the frame's corners. */
+export const UI_INSET = 0.1;
+
+/** The space between the stacked buttons. */
+export const UI_GAP = 0.05;
+
+/**
+ * The buttons' and the portfolio link's text size (14px at full size). Everything else
+ * about them (height, padding, icons) is in `em`, so it scales along with it.
+ */
+export const UI_TEXT_SIZE = 0.0875;
+
+/** How big the big text in the middle of the frame is (48px at full size). */
+export const TITLE_TEXT_SIZE = 0.3;

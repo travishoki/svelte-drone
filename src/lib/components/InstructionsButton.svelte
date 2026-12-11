@@ -1,6 +1,7 @@
 <script lang="ts">
 	import KeyGuide from './KeyGuide.svelte';
 	import ModalButton from './ModalButton.svelte';
+	import { BUTTON_ICON_CLASS } from '#lib/button.constants.ts';
 
 	type Props = {
 		/** Whether the instructions are showing. Bind to it to know when they're open. */
@@ -16,7 +17,13 @@
 -->
 <ModalButton bind:open title="Instructions">
 	{#snippet icon()}
-		<svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" aria-hidden="true">
+		<svg
+			viewBox="0 0 24 24"
+			class={BUTTON_ICON_CLASS}
+			fill="none"
+			stroke="currentColor"
+			aria-hidden="true"
+		>
 			<circle cx="12" cy="12" r="10" stroke-width="2" />
 			<path d="M12 11v6" stroke-width="2.5" stroke-linecap="round" />
 			<circle cx="12" cy="7.5" r="1.25" fill="currentColor" stroke="none" />

@@ -17,10 +17,15 @@
 		PEDESTAL_DROP,
 		PEDESTAL_HEIGHT,
 		PEDESTAL_WIDTH,
+		SCENE_HEIGHT,
+		SCENE_WIDTH,
 		TRASH_CENTER,
 		TRASH_DROP,
 		TRASH_HEIGHT,
-		TRASH_WIDTH
+		TRASH_WIDTH,
+		UI_GAP,
+		UI_INSET,
+		UI_TEXT_SIZE
 	} from '#lib/layout.constants.ts';
 	import { GAME_HEIGHT_CSS, UNIT_CSS, fromCenterLine, units } from '#lib/layout.utils.ts';
 	import InstructionsButton from '#lib/components/InstructionsButton.svelte';
@@ -357,26 +362,53 @@
 		)}"
 	/>
 
-	<!-- What to do next: pick someone up, or, while holding one, how to drop them. -->
-	<!-- The top text says what to do next, until there's nothing left to do. -->
-	{#if !scene.allPlaced}
-		<Instructions carrying={scene.carried !== undefined} hired={scene.hired} />
-	{/if}
-
 	<!-- TEMPORARY: outlines of the frame and the drone's reach, for checking the layout. -->
 	{#if SHOW_PLAY_AREA}
 		<PlayAreaOutline maxX={drone.maxX} droneWidth={drone.width} />
 	{/if}
 
-	<!-- Buttons stacked down the top left: Instructions, which explains the game and its
-	     keys (until the game is over and they stop working), Powered By, and Source Code, a
-	     link to the code on GitHub. They all stretch to the widest one's width. -->
-	<div class="fixed top-4 left-4 flex flex-col gap-2">
+	<!--
+		The UI, inside a box the size of the frame and centered like it, so it stays with the
+		game on any screen. It's sized in units, so it scales with the game too. Only the
+		buttons and the link take clicks.
+	-->
+	<div
+		class="pointer-events-none absolute top-1/2 left-1/2 -translate-1/2"
+		style:width={units(SCENE_WIDTH)}
+		style:height={units(SCENE_HEIGHT)}
+	>
+		<!-- The big text in the middle says what to do next, until there's nothing left to do. -->
 		{#if !scene.allPlaced}
-			<InstructionsButton bind:open={instructionsOpen} />
+			<Instructions carrying={scene.carried !== undefined} hired={scene.hired} />
 		{/if}
-		<CreditsButton bind:open={creditsOpen} />
-		<RepoLink />
+
+		<!-- Buttons stacked down the top left: Instructions, which explains the game and its
+		     keys (until the game is over and they stop working), Powered By, and Source Code,
+		     a link to the code on GitHub. They all stretch to the widest one's width. -->
+		<div
+			class="pointer-events-auto absolute flex flex-col"
+			style:top={units(UI_INSET)}
+			style:left={units(UI_INSET)}
+			style:gap={units(UI_GAP)}
+			style:font-size={units(UI_TEXT_SIZE)}
+		>
+			{#if !scene.allPlaced}
+				<InstructionsButton bind:open={instructionsOpen} />
+			{/if}
+			<CreditsButton bind:open={creditsOpen} />
+			<RepoLink />
+		</div>
+
+		<!-- Link to the rest of my work, in the top right corner. -->
+		<a
+			href="https://travishoki.com"
+			class="pointer-events-auto absolute flex h-[2.86em] items-center rounded-full border border-stone-300 bg-white/90 px-[1.14em] font-medium text-stone-800 shadow-sm transition-colors hover:border-stone-400 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-800"
+			style:top={units(UI_INSET)}
+			style:right={units(UI_INSET)}
+			style:font-size={units(UI_TEXT_SIZE)}
+		>
+			Travis Hoki's Portfolio <span class="ml-[0.3em]" aria-hidden="true">↗</span>
+		</a>
 	</div>
 
 	<!-- On touchscreens, buttons along the bottom that stand in for the keys, until the game
@@ -422,12 +454,4 @@
 			/>
 		{/key}
 	{/if}
-
-	<!-- Link to the rest of my work, in the top right corner. -->
-	<a
-		href="https://travishoki.com"
-		class="fixed top-4 right-4 rounded-full border border-stone-300 bg-white/90 px-4 py-2 text-sm font-medium text-stone-800 shadow-sm transition-colors hover:border-stone-400 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-800"
-	>
-		Travis Hoki's Portfolio <span aria-hidden="true">↗</span>
-	</a>
 </div>

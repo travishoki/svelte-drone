@@ -64,7 +64,7 @@
 
 <dialog
 	bind:this={dialog}
-	class="m-auto max-w-[calc(100vw-2rem)] rounded-2xl bg-white p-6 text-stone-800 shadow-xl backdrop:bg-stone-900/40"
+	class="m-auto max-w-[calc(100vw-2rem)] rounded-2xl bg-white p-6 text-base font-normal text-stone-800 shadow-xl backdrop:bg-stone-900/40"
 	aria-labelledby={titleId}
 	onclose={handleClose}
 	onclick={handleClick}
