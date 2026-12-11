@@ -46,7 +46,7 @@
 	import { CHARACTER_FADE_DURATION } from '#lib/lego-friend.constants.ts';
 	import { arrangeCharacters } from '#lib/lego-friend.utils.ts';
 	import { CHARACTER_COUNT } from '#lib/lego-friend.constants.ts';
-	import { SHOUT_DURATION } from '#lib/message.constants.ts';
+	import { SHOUT_DURATION, type Tone } from '#lib/message.constants.ts';
 	import { PORTFOLIO_URL } from '#lib/links.constants.ts';
 	import { groundShift, isHired } from '#lib/scene.utils.ts';
 	import { onMount, untrack } from 'svelte';
@@ -121,13 +121,11 @@
 	 * of the text saying what to do next; a new one takes over from the last. `id` counts
 	 * up with each, so the same saying twice in a row still pops in again.
 	 */
-	let shout = $state<{ id: number; text: string; tone: 'good' | 'bad'; duration: number } | null>(
-		null
-	);
+	let shout = $state<{ id: number; text: string; tone: Tone; duration: number } | null>(null);
 	let shoutCount = 0;
 
 	/** Pops up a colored message in the middle of the frame for `duration` milliseconds. */
-	function say(text: string, tone: 'good' | 'bad', duration: number) {
+	function say(text: string, tone: Tone, duration: number) {
 		shout = { id: ++shoutCount, text, tone, duration };
 	}
 

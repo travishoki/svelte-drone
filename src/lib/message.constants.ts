@@ -8,3 +8,6 @@ export const MESSAGE_BOX_CLASS = 'rounded-[0.35em] bg-white/80 px-[0.5em] py-[0.
 
 /** Milliseconds a colored message ("Hired!", or a red or green saying) stays up after a drop. */
 export const SHOUT_DURATION = 1500;
+
+/** What a colored message is: good news in green, or a bad choice in red. */
+export type Tone = 'good' | 'bad';

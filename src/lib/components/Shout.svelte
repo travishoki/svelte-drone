@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { scale } from 'svelte/transition';
-	import { MESSAGE_BOX_CLASS } from '#lib/message.constants.ts';
+	import { MESSAGE_BOX_CLASS, type Tone } from '#lib/message.constants.ts';
 	import { TITLE_TEXT_SIZE } from '#lib/layout.constants.ts';
 	import { units } from '#lib/layout.utils.ts';
 
@@ -8,7 +8,7 @@
 		/** What to say, e.g. "Hired!" or "Bad Choice!". */
 		text: string;
 		/** Green for good news, red for a bad choice. */
-		tone: 'good' | 'bad';
+		tone: Tone;
 		/** Milliseconds it stays up before `onclose` is called. */
 		duration: number;
 		/** Called once it has been up long enough, so the page can hide it. */
