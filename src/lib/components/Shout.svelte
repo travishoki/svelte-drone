@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { scale } from 'svelte/transition';
+	import { MESSAGE_BOX_CLASS } from '#lib/message.constants.ts';
 	import { TITLE_TEXT_SIZE } from '#lib/layout.constants.ts';
 	import { units } from '#lib/layout.utils.ts';
 
@@ -31,8 +32,9 @@
 	Big bold text across the middle of the frame, like "Hired!" in green or "Bad Choice!" in
 	red, that hides itself after a moment. It goes in the same spot and size as the text
 	saying what to do next (Instructions.svelte), which it takes the place of; place it in a
-	box the frame's size. It doesn't block anything: the keys keep working while it's up.
-	Screen readers announce it when it appears.
+	box the frame's size. It's on the same white box, so it stands out. It doesn't block
+	anything: the keys keep working while it's up. Screen readers announce it when it
+	appears.
 -->
 <div
 	class="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center px-[0.3em]"
@@ -40,7 +42,7 @@
 	style:font-size={units(TITLE_TEXT_SIZE)}
 >
 	<p
-		class="text-center font-extrabold drop-shadow-[0_2px_0_white] {TONE_CLASSES[tone]}"
+		class="{MESSAGE_BOX_CLASS} font-extrabold {TONE_CLASSES[tone]}"
 		in:scale={{ start: 1.3, duration: POP_DURATION }}
 	>
 		{text}
