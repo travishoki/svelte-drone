@@ -1,6 +1,6 @@
 # Svelte Drone
 
-A small LEGO-style game for [Travis Hoki's portfolio](https://travishoki.com), built with SvelteKit. A drone flies over a line-up of job candidates: pick the best one for the job and put them on the pedestal, and drop the rest in the trash.
+A small LEGO-style game for [Travis Hoki's portfolio](https://travishoki.com), built with SvelteKit. A drone flies over a line-up of job candidates: pick the best one for the job and put them on the pedestal, drop the rest in the trash!
 
 ## Powered by
 
@@ -26,7 +26,11 @@ Fly the drone over a candidate, dive to pick them up, then drop them where they 
 | `S` or `↓`       | Dive         |
 | <kbd>Space</kbd> | Drop         |
 
-The game is built desktop first, to be played with a keyboard. On a phone or tablet it still works: use the buttons along the bottom of the screen.
+On a phone or tablet, use the buttons along the bottom of the screen.
+
+## Desktop first
+
+The game is built desktop first, to be played with a keyboard on a big screen. On phones and tablets it still works, with touch buttons standing in for the keys, but it isn't as polished (see [What I'd do with more time](#what-id-do-with-more-time)).
 
 ## How it's built
 
