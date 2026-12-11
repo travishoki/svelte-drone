@@ -65,7 +65,7 @@
 	bind:open
 	id={INSTRUCTIONS_DIALOG_ID}
 	title="Instructions"
-	greeting="Hi! Welcome to Travis Hoki's one day Svelte project!"
+	greeting="Hi! Welcome to Travis Hoki's one day Svelte game!"
 	greetingLines={[
 		'Has Travis ever used Svelte? No.',
 		"Does Travis' React knowledge transfer over? Yes!"
