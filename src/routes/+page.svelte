@@ -194,7 +194,11 @@
 	onblur={() => drone.releaseAll()}
 />
 
-<div class="relative h-dvh w-full" style:--unit={UNIT_CSS}>
+<!--
+	The whole game fills the screen and never scrolls: anything that reaches past the edges,
+	like the drone flying out to the trash can or pedestal, is cut off instead.
+-->
+<div class="relative h-dvh w-full overflow-hidden" style:--unit={UNIT_CSS}>
 	<div
 		class="absolute left-1/2 -translate-x-1/2"
 		style:bottom={DRONE_BOTTOM}
