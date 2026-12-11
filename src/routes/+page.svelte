@@ -26,7 +26,7 @@
 		TRASH_WIDTH
 	} from '#lib/layout.constants.ts';
 	import { UNIT_CSS, fromCenterLine, units } from '#lib/layout.utils.ts';
-	import KeyGuide from '#lib/components/KeyGuide.svelte';
+	import ControlsButton from '#lib/components/ControlsButton.svelte';
 	import LegoChampion from '#lib/components/LegoChampion.svelte';
 	import LegoClaw from '#lib/components/LegoClaw.svelte';
 	import LegoFriend from '#lib/components/LegoFriend.svelte';
@@ -180,7 +180,16 @@
 		scene.place(arrangeCharacters());
 	});
 
+	/** Whether the controls dialog is open; the game's keys wait until it's closed. */
+	let controlsOpen = $state(false);
+
+	// Opening the controls lets go of any key that was held, so the drone doesn't keep going.
+	$effect(() => {
+		if (controlsOpen) drone.releaseAll();
+	});
+
 	function handleKeydown(event: KeyboardEvent) {
+		if (controlsOpen) return;
 		if (scene.keyDown(event.key, event.repeat)) event.preventDefault();
 	}
 
@@ -345,10 +354,10 @@
 		<Instructions carrying={scene.carried !== undefined} />
 	{/if}
 
-	<!-- Which keys fly the drone, in the top left, until the game is over and they stop
-	     working. -->
+	<!-- An info button in the top left that shows which keys fly the drone, until the game
+	     is over and they stop working. -->
 	{#if !scene.allPlaced}
-		<KeyGuide />
+		<ControlsButton bind:open={controlsOpen} />
 	{/if}
 
 	<!-- Once everyone is where they belong, cheers and points to the portfolio. It waits
