@@ -45,6 +45,8 @@ export class Drone {
 
 	/** Sideways keys being held, oldest first, so the most recent one wins. */
 	#heldSideways: { key: string; direction: Direction }[] = [];
+	/** Every key being held that flies the drone: left, right or dive. */
+	#heldKeys = $state<string[]>([]);
 
 	/** How many pixels one unit of the layout is (see layout.constants.ts), set by the container's width. */
 	unit = $derived(sceneUnit(this.containerWidth, this.containerHeight));
@@ -120,6 +122,7 @@ export class Drone {
 		const action = actionForKey(key);
 		if (action === null || this.#homing) return false;
 
+		if (!this.#heldKeys.includes(key)) this.#heldKeys = [...this.#heldKeys, key];
 		if (action === 'dive') {
 			if (!repeat) this.dive();
 		} else if (!this.#heldSideways.some((held) => held.key === key)) {
@@ -131,11 +134,19 @@ export class Drone {
 	/** Handles a key release, so the drone stops and levels out once no sideways key is held. */
 	keyUp(key: string) {
 		this.#heldSideways = this.#heldSideways.filter((held) => held.key !== key);
+		if (this.#heldKeys.includes(key))
+			this.#heldKeys = this.#heldKeys.filter((held) => held !== key);
+	}
+
+	/** Whether any key that flies the drone (left, right or dive) is being held down. */
+	get holdingKey(): boolean {
+		return this.#heldKeys.length > 0;
 	}
 
 	/** Lets go of every key, e.g. when the window loses focus and key releases go unseen. */
 	releaseAll() {
 		this.#heldSideways = [];
+		this.#heldKeys = [];
 	}
 
 	/**

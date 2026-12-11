@@ -306,6 +306,47 @@ describe('Drone tilt', () => {
 	});
 });
 
+describe('Drone held keys', () => {
+	it('holds no key to start with', () => {
+		expect(new Drone().holdingKey).toBe(false);
+	});
+
+	it('is holding a key while a left, right or dive key is down', () => {
+		for (const key of ['a', 'ArrowRight', 's', 'ArrowDown']) {
+			const drone = new Drone();
+			drone.keyDown(key);
+			expect(drone.holdingKey).toBe(true);
+			drone.keyUp(key);
+			expect(drone.holdingKey).toBe(false);
+		}
+	});
+
+	it("doesn't count keys that don't fly the drone", () => {
+		const drone = new Drone();
+		drone.keyDown(' ');
+		drone.keyDown('x');
+		expect(drone.holdingKey).toBe(false);
+	});
+
+	it('is still holding a key until every held key is let go', () => {
+		const drone = new Drone();
+		drone.keyDown('a');
+		drone.keyDown('s');
+		drone.keyUp('a');
+		expect(drone.holdingKey).toBe(true);
+		drone.keyUp('s');
+		expect(drone.holdingKey).toBe(false);
+	});
+
+	it('lets go of every key after releaseAll', () => {
+		const drone = new Drone();
+		drone.keyDown('d');
+		drone.keyDown('ArrowDown');
+		drone.releaseAll();
+		expect(drone.holdingKey).toBe(false);
+	});
+});
+
 describe('Drone flying home', () => {
 	it('flies back to the center on its own and stops there', () => {
 		const drone = makeDrone();

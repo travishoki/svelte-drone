@@ -403,7 +403,11 @@
 				/>
 			{/key}
 		{:else if !scene.allPlaced}
-			<Instructions carrying={scene.carried !== undefined} hired={scene.hired} />
+			<Instructions
+				carrying={scene.carried !== undefined}
+				hired={scene.hired}
+				flying={drone.holdingKey}
+			/>
 		{/if}
 
 		<!-- Buttons stacked down the top left, always there: Instructions, which explains the
