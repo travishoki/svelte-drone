@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Keycap from './Keycap.svelte';
+
 	/** A key on the guide: what's printed on it, what it does, and how to read it aloud. */
 	type GuideKey = { label: string; action: string; name: string };
 
@@ -15,24 +17,20 @@
 	];
 	/** The key that drops the character the drone is holding; it matches RELEASE_KEYS in scene.constants.ts. */
 	const DROP_KEY: GuideKey = { label: 'Space', action: 'Drop', name: 'Spacebar' };
+
+	/** How wide the keys are, in `em` of their labels (18px here): 56px, and 180px for the spacebar. */
+	const LETTER_WIDTH = 3.1;
+	const SPACEBAR_WIDTH = 10;
 </script>
 
-{#snippet keycap(key: GuideKey, width: string)}
-	<kbd
-		class="flex {width} flex-col items-center rounded-lg border border-b-4 border-stone-300 bg-stone-50 pt-1 pb-1.5 font-sans text-stone-800"
-		aria-label="{key.name}: {key.action}"
-	>
-		<span class="text-lg leading-tight font-bold">{key.label}</span>
-		<span class="text-[0.65rem] font-semibold tracking-wide text-stone-500 uppercase">
-			{key.action}
-		</span>
-	</kbd>
+{#snippet keycap(key: GuideKey, width: number)}
+	<Keycap label={key.label} action={key.action} name={key.name} {width} />
 {/snippet}
 
 {#snippet keys(set: GuideKey[])}
 	<div class="flex gap-1.5">
 		{#each set as key (key.name)}
-			{@render keycap(key, 'w-14')}
+			{@render keycap(key, LETTER_WIDTH)}
 		{/each}
 	</div>
 {/snippet}
@@ -42,10 +40,10 @@
 	with "or" under it, then the arrow keys, and the spacebar that drops a character. Each
 	key shows its letter or arrow with what it does underneath.
 -->
-<div class="flex flex-col items-center gap-1.5" role="group" aria-label="Controls">
+<div class="flex flex-col items-center gap-1.5 text-lg" role="group" aria-label="Controls">
 	{@render keys(LETTER_KEYS)}
 	<span class="text-xs text-stone-400">or</span>
 	{@render keys(ARROW_KEYS)}
 	<span class="mt-2 text-xs text-stone-400">then</span>
-	{@render keycap(DROP_KEY, 'w-[11.25rem]')}
+	{@render keycap(DROP_KEY, SPACEBAR_WIDTH)}
 </div>

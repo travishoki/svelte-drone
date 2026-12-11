@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Keycap from './Keycap.svelte';
 	import { MESSAGE_BOX_CLASS } from '#lib/message.constants.ts';
 	import { TITLE_TEXT_SIZE } from '#lib/layout.constants.ts';
 	import { units } from '#lib/layout.utils.ts';
@@ -33,11 +34,12 @@
 	{#if carrying}
 		<p class={MESSAGE_BOX_CLASS}>
 			Press the
-			<kbd
-				class="mx-[0.25em] rounded-[0.3em] border-[0.05em] border-b-[0.2em] border-stone-300 bg-stone-50 px-[0.6em] py-[0.1em] font-mono text-[0.8em] text-stone-800"
-			>
-				spacebar
-			</kbd>
+			<!-- The same Space / Drop key as in the Instructions modal (KeyGuide.svelte), a bit
+			     smaller than the text. Screen readers hear "spacebar" instead. -->
+			<span class="mx-[0.2em] text-[0.6em]" aria-hidden="true">
+				<Keycap label="Space" action="Drop" name="Spacebar" width={6} />
+			</span>
+			<span class="sr-only">spacebar</span>
 			to drop
 		</p>
 	{:else if hired}
