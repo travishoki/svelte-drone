@@ -26,6 +26,7 @@
 	import InstructionsButton from '#lib/components/InstructionsButton.svelte';
 	import CreditsButton from '#lib/components/CreditsButton.svelte';
 	import RepoLink from '#lib/components/RepoLink.svelte';
+	import PlayAreaOutline from '#lib/components/PlayAreaOutline.svelte';
 	import TouchControls from '#lib/components/TouchControls.svelte';
 	import LegoChampion from '#lib/components/LegoChampion.svelte';
 	import LegoClaw from '#lib/components/LegoClaw.svelte';
@@ -62,6 +63,9 @@
 	 * covers both, landing the drone on the main character's head. Plain CSS, so it's right
 	 * from the very first paint.
 	 */
+	/** TEMPORARY: outlines the frame and how far the drone can fly (PlayAreaOutline.svelte). */
+	const SHOW_PLAY_AREA = true;
+
 	/** CSS `bottom` for the drone: one character above the center line. */
 	const DRONE_BOTTOM = `calc(50% + ${units(DRONE_GAP - CENTER_LINE_DROP)})`;
 	const CHARACTER_TOP = fromCenterLine(CHARACTER_GAP + CHARACTER_DROP);
@@ -357,6 +361,11 @@
 	<!-- The top text says what to do next, until there's nothing left to do. -->
 	{#if !scene.allPlaced}
 		<Instructions carrying={scene.carried !== undefined} hired={scene.hired} />
+	{/if}
+
+	<!-- TEMPORARY: outlines of the frame and the drone's reach, for checking the layout. -->
+	{#if SHOW_PLAY_AREA}
+		<PlayAreaOutline maxX={drone.maxX} droneWidth={drone.width} />
 	{/if}
 
 	<!-- Buttons stacked down the top left: Instructions, which explains the game and its
