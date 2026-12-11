@@ -278,8 +278,9 @@ describe('trashClip', () => {
 	});
 
 	it('is centered on the can', () => {
-		expect(bottomLeft.x + bottomRight.x).toBeCloseTo(width);
-		expect(topLeft.x + topRight.x).toBeCloseTo(width);
+		// The corners are rounded to hundredths of a pixel.
+		expect(bottomLeft.x + bottomRight.x).toBeCloseTo(width, 1);
+		expect(topLeft.x + topRight.x).toBeCloseTo(width, 1);
 	});
 
 	it('hides everything below the ground the can stands on', () => {

@@ -18,7 +18,7 @@
 -->
 <svg
 	xmlns="http://www.w3.org/2000/svg"
-	viewBox="105 144 476 216"
+	viewBox="145 144 396 216"
 	overflow="visible"
 	aria-hidden="true"
 	{...rest}

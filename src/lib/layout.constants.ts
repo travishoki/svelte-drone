@@ -1,12 +1,14 @@
 import { CHARACTER_COUNT } from './lego-friend.constants';
 
 /**
- * The page is laid out around a center line halfway down the screen. Every size here is in
+ * The game is laid out in a frame SCENE_WIDTH wide and SCENE_HEIGHT tall, centered on the
+ * screen, around a center line between the drone and the characters. Every size here is in
  * ground bricks: one unit is the width of one of the ground's 1x4 LEGO bricks, and
- * everything else, the characters included, is sized from it. The scene is SCENE_BRICKS
- * bricks wide and fills the screen's width (up to SCENE_MAX_WIDTH), so one unit is that
- * width divided by SCENE_WIDTH (see sceneUnit in layout.utils.ts). That keeps the whole
- * scene in proportion and on screen at any width. In CSS, use units() from layout.utils.ts.
+ * everything else, the characters included, is sized from it. The frame is as big as fits
+ * on the screen, up to SCENE_MAX_WIDTH wide: on a tall screen it fills the width, and on a
+ * wide one the height (see sceneUnit in layout.utils.ts). That keeps the whole game in
+ * proportion and on screen at any size. In CSS, use units() and fromCenterLine() from
+ * layout.utils.ts.
  */
 
 /** Width of one of the ground's 1x4 LEGO bricks: the unit every other size is measured in. */
@@ -24,11 +26,15 @@ export const GROUND_STUD_HEIGHT = GROUND_BRICK_WIDTH * (17 / 320);
 export const GROUND_STUD_WIDTH = GROUND_BRICK_WIDTH * (48 / 320);
 export const GROUND_STUD_SPACING = GROUND_BRICK_WIDTH * (80 / 320);
 
+/** How many studs wide a character's feet are: two, like a real LEGO minifigure's. */
+export const CHARACTER_FEET_STUDS = 2;
+
 /**
- * Width of each LEGO character, from the ground brick's width: two thirds of the brick it
- * stands on, leaving a sixth of a brick of ground showing either side.
+ * Width of each LEGO character, at true LEGO scale: set so its feet cover exactly
+ * CHARACTER_FEET_STUDS of the ground's studs (the shoes are 124 units of the drawing's 188
+ * wide). Its arms and hands reach a little wider.
  */
-export const CHARACTER_WIDTH = GROUND_BRICK_WIDTH * (2 / 3);
+export const CHARACTER_WIDTH = CHARACTER_FEET_STUDS * GROUND_STUD_SPACING * (188 / 124);
 
 /** Height of each LEGO character, from its width and the shape of its drawing (188 wide by 342 tall). */
 export const CHARACTER_HEIGHT = CHARACTER_WIDTH * (342 / 188);
@@ -47,14 +53,20 @@ export const CHARACTER_GAP = CHARACTER_HEIGHT / 2;
 export const CHARACTER_DROP = CHARACTER_HEIGHT * (4 / 342);
 
 /**
- * Width of the drone, at the same LEGO scale as the ground: its red body is drawn as a 1x4
- * brick (140 units of the drawing's 476 wide), so this makes that brick exactly one ground
- * brick, with studs matching the ground's.
+ * The drone's drawing (lego-drone.svg) is DRONE_DRAWING_WIDTH units wide and
+ * DRONE_DRAWING_HEIGHT tall. The claw's drawing (LegoClaw.svelte) uses the same units.
  */
-export const DRONE_WIDTH = GROUND_BRICK_WIDTH * (476 / 140);
+export const DRONE_DRAWING_WIDTH = 396;
+export const DRONE_DRAWING_HEIGHT = 176;
 
-/** How tall the drone's drawing is: 176 units of its 476 wide. It tips around its middle. */
-export const DRONE_HEIGHT = DRONE_WIDTH * (176 / 476);
+/**
+ * Width of the drone, at true LEGO scale: its red body is a 1x4 brick (140 units of its
+ * drawing wide), so this makes that brick exactly one ground brick wide.
+ */
+export const DRONE_WIDTH = GROUND_BRICK_WIDTH * (DRONE_DRAWING_WIDTH / 140);
+
+/** How tall the drone's drawing is. It tips around its middle. */
+export const DRONE_HEIGHT = DRONE_WIDTH * (DRONE_DRAWING_HEIGHT / DRONE_DRAWING_WIDTH);
 
 /**
  * Distance between the centers of neighboring characters: one of the ground's 1x4 bricks,
@@ -188,3 +200,34 @@ export const SCENE_BRICKS = 8;
 
 /** How many units wide the scene is. */
 export const SCENE_WIDTH = SCENE_BRICKS * GROUND_BRICK_WIDTH;
+
+/**
+ * How far the drone's propellers reach above its bottom: the drawing's propeller hubs start
+ * 172.6 units down and its bottom is at 320 (it has some empty space above them).
+ */
+export const DRONE_REACH = DRONE_WIDTH * ((320 - 172.5625) / DRONE_DRAWING_WIDTH);
+
+/** How big the "Powered by" credits' text is, and how far under the ground they start. */
+export const CREDITS_TEXT_SIZE = 0.1;
+export const CREDITS_GAP = 0.1;
+
+/**
+ * How much room the credits take under the ground: the gap, two lines of text at 1.5 line
+ * height, and a little room under them.
+ */
+export const CREDITS_HEIGHT = CREDITS_GAP + 2 * 1.5 * CREDITS_TEXT_SIZE + 0.05;
+
+/** How far the scene reaches above the center line: the drone, from its propellers down. */
+export const SCENE_ABOVE = DRONE_GAP + DRONE_REACH;
+
+/** How far the scene reaches below the center line: the characters, the ground and the credits. */
+export const SCENE_BELOW = CHARACTER_GAP + CHARACTER_HEIGHT + GROUND_HEIGHT + CREDITS_HEIGHT;
+
+/** How many units tall the scene's frame is, from the drone's propellers down to the credits. */
+export const SCENE_HEIGHT = SCENE_ABOVE + SCENE_BELOW;
+
+/**
+ * How far below the middle of the screen the center line is, so the frame is centered
+ * (negative if it's above the middle).
+ */
+export const CENTER_LINE_DROP = SCENE_ABOVE - SCENE_HEIGHT / 2;

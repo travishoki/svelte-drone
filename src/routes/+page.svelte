@@ -2,24 +2,30 @@
 	import { Scene, type Character, type Target } from '#lib/scene.svelte.ts';
 	import { Drone } from '#lib/drone.svelte.ts';
 	import {
+		CENTER_LINE_DROP,
 		CHARACTER_DROP,
 		CHARACTER_GAP,
 		CHARACTER_HEIGHT,
+		CREDITS_GAP,
+		CREDITS_TEXT_SIZE,
+		DRONE_DRAWING_HEIGHT,
+		DRONE_DRAWING_WIDTH,
 		DRONE_GAP,
 		DRONE_WIDTH,
 		GROUND_BRICK_WIDTH,
 		GROUND_HEIGHT,
 		GROUND_STUD_HEIGHT,
+		PEDESTAL_CENTER,
 		PEDESTAL_DROP,
 		PEDESTAL_HEIGHT,
-		PEDESTAL_CENTER,
 		PEDESTAL_WIDTH,
+		SCENE_HEIGHT,
 		TRASH_CENTER,
 		TRASH_DROP,
 		TRASH_HEIGHT,
 		TRASH_WIDTH
 	} from '#lib/layout.constants.ts';
-	import { UNIT_CSS, units } from '#lib/layout.utils.ts';
+	import { UNIT_CSS, fromCenterLine, units } from '#lib/layout.utils.ts';
 	import KeyGuide from '#lib/components/KeyGuide.svelte';
 	import LegoChampion from '#lib/components/LegoChampion.svelte';
 	import LegoClaw from '#lib/components/LegoClaw.svelte';
@@ -48,26 +54,39 @@
 	const droneTransform = $derived(`translate(${drone.x}px, ${drone.y}px) rotate(${drone.tilt}deg)`);
 
 	/*
-	 * Layout: the page is one screen tall, so `50%` is the center line halfway down it.
-	 * Every size is in units set by the screen's width (see layout.constants.ts), so the
-	 * scene keeps its proportions and fits on any screen. The drone's bottom sits one character above the
-	 * line and the characters' heads start half a character below it (plus a touch, so their
-	 * shoes sit snug on the bricks); a dive covers both, landing the drone on the main
-	 * character's head. Plain CSS, so it's right from the very first paint.
+	 * Layout: the game fits in a frame centered on the screen, laid out around a center line
+	 * across it (see fromCenterLine). Every size is in units set by the screen's size (see
+	 * layout.constants.ts), so the game keeps its proportions and fits on any screen. The
+	 * drone's bottom sits one character above the line and the characters' heads start half
+	 * a character below it (plus a touch, so their shoes sit snug on the bricks); a dive
+	 * covers both, landing the drone on the main character's head. Plain CSS, so it's right
+	 * from the very first paint.
 	 */
-	const DRONE_BOTTOM = `calc(50% + ${units(DRONE_GAP)})`;
-	const CHARACTER_TOP = `calc(50% + ${units(CHARACTER_GAP + CHARACTER_DROP)})`;
+	/** CSS `bottom` for the drone: one character above the center line. */
+	const DRONE_BOTTOM = `calc(50% + ${units(DRONE_GAP - CENTER_LINE_DROP)})`;
+	const CHARACTER_TOP = fromCenterLine(CHARACTER_GAP + CHARACTER_DROP);
 	/**
 	 * The trash can stands on the same ground as the characters, near the left edge,
 	 * lowered a touch so it sits snug on the bricks.
 	 */
-	const TRASH_TOP = `calc(50% + ${units(CHARACTER_GAP + CHARACTER_HEIGHT - TRASH_HEIGHT + TRASH_DROP)})`;
+	const TRASH_TOP = fromCenterLine(CHARACTER_GAP + CHARACTER_HEIGHT - TRASH_HEIGHT + TRASH_DROP);
 	/** The ground everyone stands on starts where the characters' feet are. */
-	const GROUND_TOP = `calc(50% + ${units(CHARACTER_GAP + CHARACTER_HEIGHT)})`;
-	/** The "Powered by" line sits under the ground. */
-	const CREDITS_TOP = `calc(50% + ${units(CHARACTER_GAP + CHARACTER_HEIGHT + GROUND_HEIGHT)})`;
+	const GROUND_TOP = fromCenterLine(CHARACTER_GAP + CHARACTER_HEIGHT);
+	/** The "Powered by" lines sit under the ground, at the bottom of the frame. */
+	const CREDITS_TOP = fromCenterLine(
+		CHARACTER_GAP + CHARACTER_HEIGHT + GROUND_HEIGHT + CREDITS_GAP
+	);
+	/**
+	 * The credits' text size: CREDITS_TEXT_SIZE, so they fit in the frame, but bigger (up to
+	 * 12px) when the frame is small and there's room below it on the screen to grow into.
+	 * The frame is centered, so half the spare height is below it, and the two lines grow by
+	 * three times the text size (1.5 line height each).
+	 */
+	const CREDITS_FONT_SIZE = `max(${units(CREDITS_TEXT_SIZE)}, min(12px, calc(${units(CREDITS_TEXT_SIZE)} + (100dvh - ${units(SCENE_HEIGHT)}) / 6)))`;
 	/** The pedestal stands on the same ground too, near the right edge, also lowered a touch. */
-	const PEDESTAL_TOP = `calc(50% + ${units(CHARACTER_GAP + CHARACTER_HEIGHT - PEDESTAL_HEIGHT + PEDESTAL_DROP)})`;
+	const PEDESTAL_TOP = fromCenterLine(
+		CHARACTER_GAP + CHARACTER_HEIGHT - PEDESTAL_HEIGHT + PEDESTAL_DROP
+	);
 
 	/*
 	 * The characters, in a random order. The page is built once ahead of
@@ -189,6 +208,7 @@
 <!-- The keys fly the drone until everyone is placed; then the key listeners come off. -->
 <svelte:window
 	bind:innerWidth={drone.containerWidth}
+	bind:innerHeight={drone.containerHeight}
 	onkeydown={scene.allPlaced ? undefined : handleKeydown}
 	onkeyup={scene.allPlaced ? undefined : handleKeyup}
 	onblur={() => drone.releaseAll()}
@@ -207,8 +227,8 @@
 		<img
 			src="/lego-drone.svg"
 			alt="LEGO-style drone"
-			width="476"
-			height="176"
+			width={DRONE_DRAWING_WIDTH}
+			height={DRONE_DRAWING_HEIGHT}
 			class="w-full"
 			style:transform={droneTransform}
 			bind:clientWidth={drone.width}
@@ -230,10 +250,11 @@
 		)})"
 	></div>
 
-	<!-- Credits, under the ground. -->
+	<!-- Credits, under the ground. Their text scales with the game. -->
 	<p
-		class="absolute inset-x-0 mt-4 px-4 text-center text-sm text-stone-500 sm:text-base"
+		class="absolute inset-x-0 px-4 text-center leading-normal text-stone-500"
 		style:top={CREDITS_TOP}
+		style:font-size={CREDITS_FONT_SIZE}
 	>
 		Powered by 2 degrees, 15 years of software development experience, 10 years of React.js
 		experience, and 1 day of Svelte.
@@ -297,7 +318,11 @@
 		style:bottom={DRONE_BOTTOM}
 		style:width={units(DRONE_WIDTH)}
 	>
-		<div class="relative aspect-[476/176] w-full" style:transform={droneTransform}>
+		<div
+			class="relative w-full"
+			style:aspect-ratio="{DRONE_DRAWING_WIDTH} / {DRONE_DRAWING_HEIGHT}"
+			style:transform={droneTransform}
+		>
 			<LegoClaw closed={scene.carried !== undefined} class="absolute top-0 left-0 w-full" />
 		</div>
 	</div>

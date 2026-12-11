@@ -28,6 +28,9 @@ export type Direction = -1 | 1;
 export class Drone {
 	/** Width of the area the drone flies in. */
 	containerWidth = $state(0);
+
+	/** Height of the screen in pixels; the page binds it. Until then the width alone sets the size. */
+	containerHeight = $state(Infinity);
 	/** Width of the drone itself. */
 	width = $state(0);
 
@@ -44,7 +47,7 @@ export class Drone {
 	#heldSideways: { key: string; direction: Direction }[] = [];
 
 	/** How many pixels one unit of the layout is (see layout.constants.ts), set by the container's width. */
-	unit = $derived(sceneUnit(this.containerWidth));
+	unit = $derived(sceneUnit(this.containerWidth, this.containerHeight));
 
 	/**
 	 * Farthest the drone can go from the center: as far as it can without leaving the
