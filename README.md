@@ -30,7 +30,7 @@ On a phone or tablet, use the buttons along the bottom of the screen.
 
 ## Desktop first
 
-The game is built desktop first, to be played with a keyboard on a big screen. On phones and tablets it still works, with touch buttons standing in for the keys, but it isn't as polished (see [What I'd do with more time](#what-id-do-with-more-time)).
+The game is built desktop first, to be played with a keyboard on a big screen. On phones and tablets it still works, with touch buttons standing in for the keys, but it isn't as polished.
 
 ## How it's built
 
@@ -38,10 +38,6 @@ The game is built desktop first, to be played with a keyboard on a big screen. O
 - [Tailwind CSS](https://tailwindcss.com) for styling
 - The drone, characters, trash can and pedestal are drawn as SVGs, sized in LEGO bricks so everything scales together
 - [Vitest](https://vitest.dev) for tests
-
-## What I'd do with more time
-
-- **Make it more mobile friendly.** Since it's desktop first, on a phone the whole scene shrinks to fit the screen's width, leaving the characters small and lots of empty space in portrait. I'd give phones a layout of their own, with bigger characters and touch controls that feel at home on a touchscreen.
 
 ## Developing
 
